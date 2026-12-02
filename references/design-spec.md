@@ -1,0 +1,28 @@
+# Design spec — what the PM hands engineering
+
+Read when a brief touches UI. The engineering lead checks for this **before** dispatching builders; it does not draft or approve design.
+
+`{KRU_HOME}/kru` below is the install dir: the directory above `references/`, when you `read` this file rather than have it injected.
+
+## What counts as a design spec
+
+An **approved design spec** is two parts the PM received from the designer (a separate bot or human) and attached to the brief:
+
+1. **Mockups** — a link or path the build can open: Figma, PNGs, a published canvas, PDF, or equivalent. Every screen and state named in the build slice appears at **desktop (1440px)** and **mobile (375px)** unless the build spec says a screen is desktop-only or marks a state no mockup. Each frame is one screen with no explanatory text on it; the notes live beside the canvas and in the build spec (`{KRU_HOME}/kru/references/designer-handoff.md` → *Draw it right*).
+2. **Build spec** — prose or structured notes the builder transcribes from, not paraphrase: **user flows and IA** (screen inventory, entry/exit, critical paths); **render conditions** — for each element the exact condition under which the product renders it, and per state the behavior tests the builder writes (what renders, not pixels, which stay PM acceptance), so a frame that drifts from the product shows as a failing test; token values or a pointer to the token file the design settled; component/variant names; required states (empty, loading, error, disabled, focus); for a failure the person didn't cause and can't fix, or one they have a reason to retry (such as going offline), what `{KRU_HOME}/skill/kru-ui-patterns/reference/forms-and-mutations.md` → *The control that caused the mutation reports its outcome* says the spec carries in place of a mockup; motion intent; **in-product and on-screen copy** the design approved; breakpoints; anything the mockup alone does not pin (spacing steps, type scale, icon set); **`design/conventions.md`** in header era when the repo uses it; and **brand/imagery paths** (marks, icons, illustration, generated or cutout assets) the build must wire without hunting.
+
+**Current state only.** One canvas and one spec, each describing the product as it is now; a change replaces the old frame and the old wording.
+
+Mockups on a doop canvas (a `/c/<id>` link): `{KRU_HOME}/skill/kru-doop/SKILL.md`.
+
+Optional but useful: motion dials, coverage-ledger gaps handed to the PM as builder slices.
+
+## What engineering does with it
+
+- **Build** to the spec — the UI component builders implement components and screens; the token file and conformance gate stay the repo's (`{KRU_HOME}/kru/references/ui-practice.md`, `{KRU_HOME}/kru/references/ui-handoff.md`).
+- **Verify** — `visual-reviewer` compares the running UI to the mockups at 1440 and 375 and reports mismatches back to the builder (`{KRU_HOME}/skill/kru-visual-review/SKILL.md`). `accessibility-reviewer` and `ux-auditor` run on the built UI as before.
+- **Gaps** — a value the approved spec does not cover is a **named gap** to the PM (with the token name it would need), not an invention in code.
+
+## What is out of scope for the lead
+
+The lead **never** runs the bundled opencode `design` skill (designer loads), `composition` for mockups, or a design/mockup step. Design skills in the plugin library are for the **designer** session; their output is the spec above, approved by the PM before engineering starts.

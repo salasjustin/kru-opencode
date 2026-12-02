@@ -14,7 +14,7 @@ input=$(cat) || exit 0
 seat=$(printf '%s' "$input" | jq -r '.tool_input.subagent_type // empty' 2>/dev/null)
 seat="${seat#kru/}"
 [ -z "$seat" ] && exit 0
-# the auditor's own dispatch would re-create the ledger it just deleted
+# the auditor's own dispatch would re-create the ledger its stop deletes
 [ "$seat" = "dispatch-auditor" ] && exit 0
 # only team seats are auditable against the lead contract
 [ -f "$plugin_root/agent/kru/${seat}.md" ] || exit 0
@@ -28,15 +28,12 @@ grep -q '^## The return pass' "$plugin_root/agent/kru/${seat}.md" 2>/dev/null &&
 sid=$(printf '%s' "$input" | jq -r '.session_id // empty' 2>/dev/null)
 [ -z "$sid" ] && exit 0
 
-# the git root is the engagement stamp, same walk as check-handoff.sh
+# the store's slug is the engagement stamp, same as check-handoff.sh
 cwd=$(printf '%s' "$input" | jq -r '.cwd // empty' 2>/dev/null)
-cwd_slug=""
-d="$cwd"
-while [ -n "$d" ] && [ "$d" != "/" ] && [ "$d" != "." ]; do
-  [ -e "$d/.git" ] && { cwd_slug=$(basename "$d"); break; }
-  d=$(dirname "$d")
-done
-[ -z "$cwd_slug" ] && [ -n "$cwd" ] && cwd_slug=$(basename "$cwd")
+cwd_slug=$(
+  if [ -n "$cwd" ]; then cd "$cwd" 2>/dev/null || { printf '%s' "${KRU_PROJECT:-$(basename "$cwd")}"; exit 0; }; fi
+  unset GIT_DIR GIT_WORK_TREE
+  kru_slug)
 
 dir="$(kru_path audit)"
 mkdir -p "$dir" 2>/dev/null || exit 0

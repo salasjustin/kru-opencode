@@ -2,8 +2,8 @@
 
 The rules the seats carry as prose that a static check in the product repo can enforce instead. Prose
 holds only when its reader notices and complies; a failing gate holds without either. Three callers:
-**`/kru/setup`** diffs each row against a repo's config and proposes the gap, **the row's owner**
-wires what the user accepts, and **`/kru/roster learn`** adds a row when a shortfall recurs (`learn.md` →
+**`skill/kru-setup/SKILL.md`** diffs each row against a repo's config and proposes the gap, **the row's owner**
+wires what the user accepts, and **`skill/kru-roster/learn.md` (PM or lead loads)** adds a row when a shortfall recurs (`learn.md` →
 *Encode it*).
 
 Every mechanism here is a tool the team already runs. A rule the repo's own tool can't express stays
@@ -11,7 +11,7 @@ prose in its seat.
 
 ## Wiring a row
 - **The owner by tool**: Biome, ESLint (brownfield), GritQL plugins, `tsconfig` flags and the
-  script rows → `toolchain-engineer`; `ruff`/`mypy` → `python-developer`; `go vet`/`golangci-lint`
+  script rows → `toolchain-engineer`; `ruff`/`mypy` → `python-developer`; `zig fmt` → `zig-developer`; `go vet`/`golangci-lint`
   → `go-fullstack-builder`; `sveltekit({...})` in `vite.config.ts` → `sveltekit-builder`.
 - **Strongest first.** A compiler or config flag, then a built-in rule, then a GritQL plugin, then a
   script. Take the first the repo's tool can express.
@@ -47,7 +47,7 @@ prose in its seat.
 | class names are whole literals | template literal inside `class` / `className` | `tailwind` → *The scan is text*; `panda-css` |
 | full-height sections use `dvh` | `h-screen` in a class literal | UI builders → *Quality floor* |
 | no legacy Stripe surface | `stripe.charges.create`, Card Element, Sources/Tokens | `stripe-specialist` → *Product choices* |
-| a crossing `CustomEvent` is `composed` | `new CustomEvent` without `composed: true` | `web-components-builder` → *The seam* |
+| a crossing `CustomEvent` is `composed` | `new CustomEvent` without `composed: true`, in a file that defines a custom element (`customElements.define` or `attachShadow`) | `web-components-builder` → *The seam* |
 | no `transition: all` | `language css;` declaration `transition: all` | UI builders → *Motion*; `design-system` |
 
 ## TypeScript — compiler

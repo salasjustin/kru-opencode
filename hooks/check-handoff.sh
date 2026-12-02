@@ -11,7 +11,7 @@
 # is the one item it supplies rather than refuses over (see the tail). fail open on anything that isn't a clear hit — a gate that misfires
 # costs more than one it lets through.
 # a new scan lands in shadow: its hits go to the refusal log marked shadow and
-# the dispatch goes through, until /kru/roster learn reads them clean across repos
+# the dispatch goes through, until `skill/kru-roster/learn.md` (PM or lead loads) reads them clean across repos
 # and moves the scan into reasons.
 command -v jq >/dev/null 2>&1 || exit 0
 plugin_root="${1:-}"
@@ -32,16 +32,16 @@ prompt=$(printf '%s' "$input" | jq -r '.tool_input.prompt // empty' 2>/dev/null)
 [ -z "$prompt" ] && exit 0
 
 cwd=$(printf '%s' "$input" | jq -r '.cwd // empty' 2>/dev/null)
-# the engagement stamp /kru/roster learn counts distinct repos with — the last path
-# segment names whichever subdirectory the lead ran from, so one repo reads as
-# several engagements and a team-wide preference grades as one client's.
-cwd_slug=""
-d="$cwd"
-while [ -n "$d" ] && [ "$d" != "/" ] && [ "$d" != "." ]; do
-  [ -e "$d/.git" ] && { cwd_slug=$(basename "$d"); break; }
-  d=$(dirname "$d")
-done
-[ -z "$cwd_slug" ] && [ -n "$cwd" ] && cwd_slug=$(basename "$cwd")
+# the engagement stamp `skill/kru-roster/learn.md` (PM or lead loads) counts distinct repos with — the store's
+# own slug, since a directory name differs by clone and by the subdirectory the
+# lead ran from, so one repo reads as several engagements and a team-wide
+# preference grades as one client's. a leaked GIT_DIR would point git at another repo.
+# KRU_PROJECT, an explicit pin, wins in every case: kru_slug returns it first, and a
+# dispatch cwd that is gone falls back to its directory name only when it is unset.
+cwd_slug=$(
+  if [ -n "$cwd" ]; then cd "$cwd" 2>/dev/null || { printf '%s' "${KRU_PROJECT:-$(basename "$cwd")}"; exit 0; }; fi
+  unset GIT_DIR GIT_WORK_TREE
+  kru_slug)
 
 reasons=""
 # a coordinate is a stale cache: file.ext:NN, its approximate "file.ext ~:NN" /
@@ -141,8 +141,9 @@ if [ -n "$cctx" ]; then
   # quantifiers are what the standard itself spends, so they hold the refusal
   # even where a nearby identifier is backticked —
   # "existing" only on the plural, since "its existing comment" names one.
-  # a singular "the comment" or "a one-line comment" is one comment too.
-  if printf '%s' "$cctx" | grep -qiE '`|\b(above|below|beside)\b|\b(its|this|that|each|whose|a) comments?\b|\b(the|a|an)( [a-z-]+){0,2} comment\b' &&
+  # a singular "the comment" or "a one-line comment" is one comment too, and
+  # "keep its hand edits: lock_timeout, comments" lists one file's contents.
+  if printf '%s' "$cctx" | grep -qiE '`|\b(above|below|beside)\b|\b(its|this|that|each|whose|a) comments?\b|\b(the|a|an)( [a-z-]+){0,2} comment\b|\bits\b[^.]{0,60}\bcomments?\b' &&
     ! printf '%s' "$cctx" | grep -qiE '\b(every|all|any) comments?\b|\bexisting comments\b'; then
     comments=""
   fi
@@ -150,7 +151,7 @@ fi
 # the return-pass line is Block O's, already in every code-writing seat's prompt — a
 # brief asking for it is a second source of that block (scan 2).
 retpass=$(printf '%s' "$prompt" | grep -oiE 'return pass:?[^.]{0,40}' | head -1)
-[ -n "$retpass" ] && reasons="${reasons}restates Block O: \"${retpass}\" — the seat prompt carries the return pass; cut the clause (scan 2). "
+[ -n "$retpass" ] && reasons="${reasons}restates Block O: \"${retpass}\" — the seat prompt carries the return pass; cut that mention and keep the slice's own return items (item 7, scan 2). "
 [ -n "$comments" ] && reasons="${reasons}paraphrases the comment standard: \"${comments}\" — Block I rides in the seat prompt; cut that clause, keep the rest of the sentence (scan 2). "
 
 # a review seat writes its report where the brief says and returns a pointer —
@@ -190,19 +191,6 @@ for f in $USER_CANON "$plugin_root/skill/kru-roster/shared-blocks.md"; do
 done
 # the plan store's contract is the file a planner brief re-types (lead step 2.6)
 [ "$seat" = "planner" ] && [ -f "$plugin_root/kru/TRACKER.md" ] && canon="$canon $plugin_root/kru/TRACKER.md"
-# a file the brief names is only shadow canon: the seat doesn't load it on its
-# own, and a passage the slice edits or the invariant it codes against is quoted
-# from exactly that file — slice content, not a second source. resolved under
-# cwd, capped so a brief listing a tree doesn't turn the check into a
-# full-corpus read.
-named=""
-if [ -n "$cwd" ]; then
-  for rel in $(printf '%s' "$prompt" | grep -oE '[A-Za-z0-9_./-]+\.md\b' | sed 's#^\./##' | sort -u | head -10); do
-    f="$cwd/$rel"
-    case " $canon $named " in *" $f "*) continue ;; esac
-    [ -f "$f" ] && named="$named $f"
-  done
-fi
 # a path and a backticked identifier are the pointer scan 2 asks for in place
 # of the text, and stripping punctuation turns one of them into a six-word run
 # any repo's own path map already spends — the gate refusing its own remedy.
@@ -236,34 +224,12 @@ fi
 
 # planner reads a written brief.md (lead step 2.6)
 if [ "$seat" = "planner" ] && ! printf '%s' "$prompt" | grep -q 'brief\.md'; then
-  reasons="${reasons}planner brief names no brief.md: run /kru/brief first and point the seat at the written file (step 2.6). "
+  # single-quoted: in double quotes the backticks run as command substitution and the path drops out of the reason
+  reasons="${reasons}"'planner brief names no brief.md: run `skill/kru-brief/SKILL.md` first and point the seat at the written file (step 2.6). '
 fi
 
 # shadow scans — logged, never refused.
 shadow=""
-# the named-file shingle: a brief quoting a file it names is usually the passage
-# under edit, so a hit is shadow only until its rate against real paraphrase is proven.
-if [ -n "$named" ]; then
-  nhit=$(shingle "$named")
-  [ -n "$nhit" ] && shadow="${shadow}quotes a named file: \"${nhit#*	}\" is in ${nhit%%	*} — fine for a passage the slice edits or its invariant; a rule the seat already loads is a pointer (scan 2). "
-fi
-# a version pin re-typed beside the sheet line that carries it is a second
-# source of that line (scan 2). a sentence moving the version — an upgrade, a
-# bump, an old→new — names the pin as slice content.
-pin=""
-for f in "$cwd/AGENTS.md"; do
-  [ -f "$f" ] || continue
-  pins=$(grep -oE '\b[0-9]+\.[0-9]+\.[0-9]+\b' "$f" | sort -u)
-  [ -z "$pins" ] && continue
-  # sentences split on ". " and ";", since a version's own dots aren't one
-  pin=$(printf '%s\n' "$prompt" | sed 's/\. /\
-/g; s/;/\
-/g' |
-    grep -viE 'bump|upgrad|migrat|downgrad|→|->|\bfrom\b.*\bto\b|\bto [0-9]' |
-    grep -oE '\b[0-9]+\.[0-9]+\.[0-9]+\b' | grep -Fxf <(printf '%s\n' "$pins") | head -1)
-  [ -n "$pin" ] && break
-done
-[ -n "$pin" ] && shadow="${shadow}re-types a sheet pin: \"${pin}\" — the seat reads the sheet line itself; name the line instead (scan 2). "
 # grouping: a sheet line names the directories its seat owns in backticks, so a
 # file under another seat's directory rides in the wrong brief. only a seat the
 # sheet gives directories to is checked, and only a seat that edits — a
@@ -277,7 +243,7 @@ for f in "$cwd/AGENTS.md"; do
     owner = substr($0, RSTART + 4, RLENGTH - 4); rest = $0
     while (match(rest, /`[^` ]+\/[^` ]*`/)) {
       d = substr(rest, RSTART + 1, RLENGTH - 2); sub(/\/+$/, "", d)
-      print d, owner; rest = substr(rest, RSTART + RLENGTH)
+      if (d !~ /^@/) print d, owner; rest = substr(rest, RSTART + RLENGTH)
     }
   }' | while read -r d o; do [ -f "$plugin_root/agent/kru/$o.md" ] && printf '%s %s\n' "$d" "$o"; done)
 "
@@ -285,15 +251,35 @@ done
 readonly_seat=false
 grep -q '^  "\*": deny' "$plugin_root/agent/kru/$seat.md" && ! grep -q '^  edit: allow' "$plugin_root/agent/kru/$seat.md" && readonly_seat=true
 if [ -n "$lanes" ] && ! $readonly_seat && printf '%s' "$lanes" | awk -v s="$seat" '$2 == s { f = 1 } END { exit !f }'; then
-  misroute=$(printf '%s' "$prompt" | grep -oE '[A-Za-z0-9_.@-]+(/[][A-Za-z0-9_.@()-]+)+' | sort -u | head -40 |
+  # a scoped package (`@libsql/client`) is a dependency, not a directory; a
+  # sentence handing a path to its owner ("the auth seat owns that file") names
+  # it for reading. Exempt `mounted by` / `leave it` (reference only), and a
+  # fence around a parallel builder's files ("another builder edits x — don't
+  # touch those"), which names them so this seat stays out. Bare sheet dirs log
+  # as grouping-mention; file paths as grouping (shadow).
+  misroute=$(printf '%s\n' "$prompt" | sed 's/\. /\
+/g' | grep -viE "\banother (seat|lane|builder)|\bseat owns\b|\bowns (that|this|the) file\b|\boutside (the|your|its) lane\b|\bmounted by\b|\bleave it\b|\bdo(n'?t| not) touch\b|\btouch only\b|\bbelongs to\b|\bin parallel\b|\bat the same time\b|\bconcurrently\b" |
+    grep -oE '(^|[^@A-Za-z0-9_.-])[A-Za-z0-9_.-]+(/[][A-Za-z0-9_.@()+-]+)+' | sed -E 's#^[^A-Za-z0-9_.-]##' | sort -u | head -40 |
     awk -v s="$seat" 'NR == FNR { if (NF == 2) { dir[++n] = $1; own[n] = $2 }; next }
-      { best = ""; bl = 0
-        for (i = 1; i <= n; i++) if (($0 == dir[i] || index($0, dir[i] "/") == 1) && length(dir[i]) > bl) { best = own[i]; bl = length(dir[i]) }
-        if (best != "" && best != s) { print $0 " is " best "'"'"'s"; exit } }' <(printf '%s' "$lanes") -)
-  [ -n "$misroute" ] && shadow="${shadow}grouping: ${misroute} per the sheet — split it into that seat's brief (step 3). "
+      { best = ""; bl = 0; bare = 0
+        for (i = 1; i <= n; i++) if (($0 == dir[i] || index($0, dir[i] "/") == 1) && length(dir[i]) > bl) {
+          best = own[i]; bl = length(dir[i]); bare = ($0 == dir[i])
+        }
+        if (best != "" && best != s) { print $0 "\t" best "\t" bare; exit } }' <(printf '%s' "$lanes") -)
+  if [ -n "$misroute" ]; then
+    path=${misroute%%	*}
+    rest=${misroute#*	}
+    owner=${rest%%	*}
+    bare=${rest##*	}
+    if [ "$bare" = 1 ]; then
+      shadow="${shadow}grouping-mention: \"${path}\" is ${owner}'s per the sheet (directory name only — low confidence). "
+    else
+      shadow="${shadow}grouping: \"${path}\" is ${owner}'s per the sheet — split it into that seat's brief (step 3). "
+    fi
+  fi
 fi
 
-# the cross-session log /kru/roster learn sweeps for misfires, reading each quoted
+# the cross-session log `skill/kru-roster/learn.md` (PM or lead loads) sweeps for misfires, reading each quoted
 # span against the sentence around it — so the log stores those windows, and
 # the prompt head, most of its bytes, stays in the session ledger where
 # dispatch-auditor grades the brief's own text.
@@ -336,7 +322,7 @@ if [ -n "$reasons" ]; then
   # a refused dispatch never reaches the posttooluse ledger writer, so this
   # branch writes the catch twice: to the session ledger, where dispatch-auditor
   # sees a scan the lead keeps walking past, and to a cross-session log
-  # /kru/roster learn sweeps for misfires. log-dispatch.sh's record plus session and
+  # `skill/kru-roster/learn.md` (PM or lead loads) sweeps for misfires. log-dispatch.sh's record plus session and
   # reasons; a logging miss still refuses.
   record=$(make_record true "$reasons")
   adir=$(kru_path audit)

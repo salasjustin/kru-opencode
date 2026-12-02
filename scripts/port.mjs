@@ -42,6 +42,8 @@ const SEATS = {
   "react-ui-builder": { model: ZEN.ui },
   "svelte-ui-builder": { model: ZEN.ui },
   "web-components-builder": { model: ZEN.ui },
+  "hono-ui-builder": { model: ZEN.ui },
+  "motion-designer": { model: ZEN.ui },
   "ui-designer": { model: ZEN.ui },
   "graphic-designer": { model: ZEN.ui },
   "brand-designer": { model: ZEN.ui },
@@ -121,7 +123,7 @@ const REWRITES = [
   [/(^|[\s`('"])skills\/\*\//g, "$1skill/kru-*/"],
   [/(^|[\s`('"])skills\/\{([a-z0-9,-]+)\}\//g, "$1skill/kru-{$2}/"],
   // slash commands: /kru:brief → /kru/brief
-  [/\/kru:([a-z0-9-]+)/g, "/kru/$1"],
+  [/\/kru:([a-z0-9-]*)/g, "/kru/$1"],
   [/`\/kru-([a-z0-9-]+)/g, "`/kru/$1"],
   // ↑ the layout and the names: everything above also runs on PATHS_ONLY files
   PATHS_END,
@@ -256,6 +258,11 @@ const FORK_OWNED = /^scripts\/(verify-tree\.mjs|verify\.sh|smoke\.sh|hooks\.test
 // the same case: it audits a claude code plugin's eval suite, and says so.
 const PATHS_ONLY = new Set(["SOURCES.md", "skill/kru-eval-review/SKILL.md"])
 
+// skills whose subject *is* claude code (the other harness, or a service that
+// runs it): the harness-vocabulary rule that turns "Claude Code" into this
+// fork's "opencode" would invert their meaning, so it is skipped for them
+const CLAUDE_SUBJECT = /^skill\/kru-(claude-code-delegation|sky)\//
+
 // references to surfaces opencode has no equivalent for. the port cannot
 // rewrite them — each is a judgment call recorded in PORTING.md — so it counts
 // them and warns, which is how a merge that reintroduces one gets seen.
@@ -300,14 +307,21 @@ const SH_REWRITES = [
 const MEMORY_LINE = (seat) =>
   `Your memory is \`${MEMORY_DIR}/${seat}/MEMORY.md\` in the working repo — opencode supplies none, so read it at the start of a run when it exists, and keep it with \`edit\`.`
 
-function rewrite(text, seats, { sh = false, pathsOnly = false } = {}) {
+function rewrite(text, seats, { sh = false, pathsOnly = false, keepClaude = false } = {}) {
   let out = text
-  if (sh) for (const [re, to] of SH_REWRITES) out = out.replace(re, to)
+  if (sh) {
+    // a hook spells its root both $plugin_root and ${plugin_root}; the rules
+    // below only know the bare form, so collapse the braces first
+    out = out.replace(/\$\{plugin_root\}/g, "$plugin_root")
+    for (const [re, to] of SH_REWRITES) out = out.replace(re, to)
+  }
   for (const rule of REWRITES) {
     if (rule === PATHS_END) {
       if (pathsOnly) break
       continue
     }
+    // a claude-code-subject file keeps the product's own name
+    if (keepClaude && rule[0].source === "\\bClaude Code\\b") continue
     out = out.replace(rule[0], rule[1])
   }
   // claude spelled an MCP tool `mcp__<server>__<tool>`; opencode `<server>_<tool>`
@@ -498,7 +512,16 @@ function portText() {
     // fight over a line forever
     if (/^(scripts\/port\.mjs|bin\/|plugin\/|command\/|agent\/kru\.md)/.test(rel) || FORK_OWNED.test(rel)) continue
     const before = readF(path)
-    const src = HAND_OWNED.has(rel) ? before : rewrite(before, seats, { sh: rel.endsWith(".sh"), pathsOnly: PATHS_ONLY.has(rel) })
+    let src = HAND_OWNED.has(rel)
+      ? before
+      : rewrite(before, seats, { sh: rel.endsWith(".sh"), pathsOnly: PATHS_ONLY.has(rel), keepClaude: CLAUDE_SUBJECT.test(rel) })
+    // a file at a skill's root links a sibling as `../<name>/`; upstream's dirs
+    // are bare, this fork's carry the kru- prefix. deeper files resolve `../`
+    // inside their own skill, so the pass is scoped to the root only
+    if (/^skill\/kru-[^/]+\/[^/]+\.md$/.test(rel))
+      src = src.replace(/\]\(\.\.\/([a-z0-9-]+)\//g, (m, n) =>
+        existsSync(join(ROOT, "skill", `kru-${n}`)) ? `](../kru-${n}/` : m,
+      )
     if (src !== before) write(path, src)
   }
 }

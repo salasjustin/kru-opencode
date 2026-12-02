@@ -167,6 +167,16 @@ export const kru: Plugin = async ({ client, directory }) => {
     return setupNudge
   }
 
+  // upstream's SessionStart reminder to load the entry contract before the first
+  // tool call, which makes the lead gate below rarely needed. opencode exposes no
+  // SessionStart output channel, so it rides the system prompt once per session.
+  let leadFirst: string | undefined | null = null
+  const firstNudge = () => {
+    if (leadFirst === null)
+      leadFirst = json(runHook("lead-first.sh", { cwd: directory }, directory).stdout)?.hookSpecificOutput?.additionalContext
+    return leadFirst
+  }
+
   const storeSync = async (mode: "start" | "stop", sessionID: string) => {
     const out = await runHookAsync("store-sync.sh", { session_id: sessionID, cwd: directory }, directory, [mode, KRU_HOME])
     for (const line of out.split("\n")) {
@@ -187,6 +197,8 @@ export const kru: Plugin = async ({ client, directory }) => {
         synced.add(input.sessionID)
         await storeSync("start", input.sessionID)
       }
+      const first = firstNudge()
+      if (first) output.system.push(first)
       const setup = nudge()
       if (setup) output.system.push(setup)
       const n = ledgerCount(input.sessionID)

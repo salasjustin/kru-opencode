@@ -1,38 +1,42 @@
 # The screen passes — what they are, how to brief them, and what stays the user's
 
-Detail behind `SKILL.md` → Step 4, *Screen passes*. Reached on UI work; a non-UI change never loads this.
+Detail for **PM-named** screen passes and Step 5 acceptance checks. The lead **does not** dispatch these in Step 4; list screens and flows for the PM on the preview unless the **task names** a pass or seat explicitly.
 
-## The two passes have seats, and you dispatch them
+## The two passes have seats — PM or task invokes them
 
-`visual-reviewer` and `accessibility-reviewer` are review-only agents whose entire body is the corresponding skill file — same rules, same output, same boundaries, read from the one copy. **Two callers, one body:** the user still types `/kru/visual-review` · `/kru/accessibility-review` and gets the pass inline; you spawn the seat and get it in an isolated context, after the source-reading gates and one browser at a time (`gates.md` → the batch).
+`visual-reviewer` and `accessibility-reviewer` are review-only agents whose entire body is the corresponding skill file — same rules, same output, same boundaries, read from the one copy. **Two callers, one body:** the PM types `skill/kru-visual-review/SKILL.md` · `skill/kru-accessibility-review/SKILL.md` for an inline sweep, or names the seat in the task for an isolated run — not an automatic Step 4 batch.
 
 **Conformance is the repo's own gate**, written in Phase 0 and run at every commit (`{KRU_HOME}/kru/references/ui-handoff.md` → *Conformance is prevented, not detected*) — so an off-token value is already a failing test by the time a pass could look, and neither seat here is briefed for one.
 
-What that reversal does **not** touch is what a pass may conclude. `visual-reviewer` returns **breakage and causes, never a verdict on intent** — whether the build looks like the design stays the user's glance, and it's prevented upstream by a closed token file (*Conformance is prevented, not detected*, `{KRU_HOME}/kru/references/ui-handoff.md`). Dispatching the pass buys you coverage and rule violations; it does not buy you the design gate, and it never replaces the user's look.
+## Brief `visual-reviewer` for spec match and coverage
 
-## Brief them for coverage and cause, because that's the only part they win
+Hand it:
 
-The user has already seen the happy path in their own window. What nobody has rendered is the empty state, the error state, loading, disabled, focus-visible, 375, and the row with the 90-character string — so **name the states you want reached** in the handoff, and treat "no one has ever seen this screen" as a finding when it comes back.
+1. **Approved mockups** — paths or URLs for the screens in the slice, at the frames engineering must match.
+2. **Build spec pointer** — file or link from the PM brief.
+3. **Target** — URLs/pages and the states the spec names that mockups do not show.
+4. **Report path** — per `gates.md`.
 
-The other half is tracing: a defect the user spots in a second costs them an hour to locate, and this seat returns it as a `file:line` with a scope.
+When the mockups are a doop canvas, the seat has no doop tools: you read the frames and hand over each screenshot file, its drawn width and any extra spec viewport before the spawn (`skill/kru-doop/SKILL.md` → *Handing frames to a seat that has no doop tools*).
 
-What `visual-reviewer` no longer does is table numbers — tap targets are `accessibility-reviewer`'s, off-token values are the repo gate's, and asking this seat for them buys a browser-priced duplicate. **Contrast is nobody's**: the design decided it and it ships as authored, so neither seat reports a ratio and neither one is briefed for one.
+The seat compares the running UI to the mockups at **1440** and **375**. Mismatches are **FIX** findings for the builder. It still covers empty/error/loading/disabled/focus and traces breakage to `file:line`.
+
+Without mockups in the brief, the seat returns that spec match cannot run; you should have stopped at Step 3's design spec gate.
+
+`accessibility-reviewer` is unchanged — structural WCAG; contrast ratios are not recomputed.
 
 Three things bound the batch:
 
-- **Cost** — `visual-reviewer` drives a browser for minutes; run it on a slice that renders, not on every commit, and hand it the target pages **and the states you want reached** rather than "the app."
-- **A report path, named per seat** — the brief hands each one the `report:` destination from `SKILL.md` Step 4; the transcripts, path maps and screenshots land there, and the return stays a capped fix list plus a pointer. A "Report" heading only earns its keep once the path under it is written.
-- **The return is the record, not the message** — `accessibility-review`'s issue, keyboard and screen-reader tables stay in the report; the user hears who is blocked from what ("keyboard users can't reach Save"), the rest counted in one clause. The same goes for the file:line tables the animation passes below produce.
-- **Run the suite first on a token-shaped defect** — a literal hex or an off-scale value is already a failing test, and finding it in a browser costs a hundred times more.
+- **Cost** — `visual-reviewer` drives a browser for minutes; run on slices that render, with explicit pages and spec pointers.
+- **A report path, named per seat** — transcripts and screenshots land there, and the path sits outside the checkout (`skill/kru-local-browser/SKILL.md` → *Proof images are never committed*); the return is a capped fix list plus pointer.
+- **Run the suite first on a token-shaped defect** — literals and off-scale values belong in the repo gate, not the browser.
 
 ## The user's passes
 
-These have no seat and you never dispatch them — they run inline in the main thread when the user names one, on the target they name:
+These have no seat and you never dispatch them — they run inline when the user names one:
 
-- `/kru/seo-review` — technical SEO/AEO audit, markup fixes on request.
-- `/copywriting` · `/copy-editing` · `/cro` — rewrite a marketing page's copy · line edit · conversion audit of an underperforming page/form. All three act on a page that already ships; a marketing page that has *not been written yet* is `conversion-copywriter`'s, routed before design or build (`{KRU_HOME}/kru/references/routing.md`).
-- `/kru/review-animations` · `/kru/improve-animations` — motion craft review · prioritized motion roadmap.
+- `skill/kru-seo-review/SKILL.md` — technical SEO/AEO audit, markup fixes on request.
+- `skill/kru-copywriting/SKILL.md` (PM loads when the task names it) · `skill/kru-copy-editing/SKILL.md` (PM loads when the task names it) · `skill/kru-cro/SKILL.md` (PM loads when the task names it) — on copy that already ships. A page not yet written is `conversion-copywriter`'s, routed before design (to the external designer) or build.
+- `skill/kru-review-animations/SKILL.md` · `skill/kru-improve-animations/SKILL.md` — motion craft review · roadmap (PM or lead `read` when the task names that pass).
 
-These are cheap to run after the fact and each carries its own **taste** — which is exactly why they stayed the user's when the two screen passes didn't: a copy rewrite or a motion roadmap is a preference, and dispatching one as a gate means the team quietly editing the user's voice.
-
-These act on words that exist. The words themselves arrive earlier: a marketing page's argument and strings are `conversion-copywriter`'s, written before the page is designed or built, and what these passes then edit is a deck the user already approved rather than text a builder invented. On every other surface a builder still ships working draft text, checked the way visuals and motion are — by the user, when they care. Copy for lay/client audiences explains deliverables by what they're for, not by category label (learned preference). In-product microcopy stays `ux-designer`/`ux-copy`'s lane; technical SEO markup stays `/kru/seo-review`'s; channels/campaigns stay out of scope (`ROSTER.md`).
+Marketing copy for new pages: `conversion-copywriter` → PM → designer mockups → PM spec → engineering. In-product microcopy and flows: design spec only; technical SEO: `skill/kru-seo-review/SKILL.md`.

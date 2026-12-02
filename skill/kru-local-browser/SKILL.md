@@ -5,7 +5,7 @@ allowed-tools: chrome-devtools_new_page, chrome-devtools_navigate_page, chrome-d
 user-invocable: false
 ---
 
-<!-- vendored (locally authored — no upstream) → `skills/local-browser`. Thin project wrapper over the `chrome-devtools` MCP server (ChromeDevTools/chrome-devtools-mcp), backing the `/kru/visual-review` and `/kru/accessibility-review` passes. Every fact below was verified against chrome-devtools-mcp@1.7.0 on 2026-08-24 by driving the server directly — re-verify the clamp and the whole-state behaviour after a server upgrade rather than trusting this file. No upstream skill exists → no re-sync source; maintain it here. -->
+<!-- vendored (locally authored — no upstream) → `skills/local-browser`. Thin project wrapper over the `chrome-devtools` MCP server (ChromeDevTools/chrome-devtools-mcp), backing the `skill/kru-visual-review/SKILL.md` and `skill/kru-accessibility-review/SKILL.md` passes. Every fact below was verified against chrome-devtools-mcp@1.7.0 on 2026-08-24 by driving the server directly — re-verify the clamp and the whole-state behaviour after a server upgrade rather than trusting this file. No upstream skill exists → no re-sync source; maintain it here. -->
 
 # local-browser
 
@@ -22,6 +22,10 @@ One 500 is not the app's: a workspace package's new `exports` entry doesn't reac
 ## 2. Work from snapshots, not screenshots
 
 `take_snapshot` returns the a11y tree with a `uid` per element, and every interaction tool takes that `uid`. Screenshots are for the human reading the report: capture with `filePath` and `read` the file when a defect needs to be *seen*. A full-viewport capture taken just after a sheet, dialog or popover opens can paint a stale compositor frame that disagrees with `getBoundingClientRect` and the computed transform; before reporting geometry read off one, re-take it element-scoped (by `uid`) — where the picture and the numbers disagree, the picture is the one that's wrong.
+
+### Proof images are never committed
+
+A screenshot or other image taken as proof or review evidence is written outside the checkout, to the path `bash "{KRU_HOME}/kru/scripts/kru-store.sh" path tmp/<run>/<name>.png` prints, and is never `git add`ed in a product repo or the store. A build's proof is text in the PR description: test names, command output, CI links. The PM checks rendered screens on the preview itself. The one exception is a screen the preview can't reach, such as an error state or special test data: upload that screenshot with Doop `upload_asset` and link it in the PR description. Anyone with the link can open it, so it shows nothing sensitive. A review's screenshots go in its report. Design references a brief needs (competitor refs, mockups) are not proof; they live where the brief puts them.
 
 ## 3. Set a breakpoint with `emulate`, and carry every override on every call
 

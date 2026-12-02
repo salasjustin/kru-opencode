@@ -13,7 +13,7 @@ import { execFileSync } from "node:child_process"
 import { parse as parseYaml, parseAllDocuments } from "yaml"
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..")
-const SEAT_COUNT = 41
+const SEAT_COUNT = 45
 // upstream's tools: allowlist carries no Edit/Write for these; the port turns
 // that into `"*": deny` with no edit key (scripts/port.mjs → portAgents)
 const READ_ONLY = [
@@ -228,7 +228,7 @@ for (const p of files) {
 // files that name claude code on purpose: the fork's own docs, the rewriter,
 // these checks, the official-source map and eval-review (PATHS_ONLY in
 // port.mjs), and the update sweep, whose claude ground is a PORTING.md known gap
-const ABOUT_CLAUDE = /^(README\.md|PORTING\.md|MODELS\.md|SOURCES\.md|scripts\/port\.mjs|scripts\/verify(-tree\.mjs|\.sh)|skill\/kru-update\/|skill\/kru-eval-review\/SKILL\.md)/
+const ABOUT_CLAUDE = /^(README\.md|PORTING\.md|MODELS\.md|SOURCES\.md|scripts\/port\.mjs|scripts\/verify(-tree\.mjs|\.sh)|skill\/kru-update\/|skill\/kru-eval-review\/SKILL\.md|skill\/kru-sky\/|skill\/kru-claude-code-delegation\/)/
 // the old store path is legal only where the move happens and where it's explained
 const STORE_MOVE = /^(README\.md|PORTING\.md|plugin\/kru\.ts|scripts\/kru-store-migrate(\.test)?\.mjs|scripts\/smoke\.sh|scripts\/verify(-tree\.mjs|\.sh))$/
 const SCANS = [
@@ -238,7 +238,7 @@ const SCANS = [
   { name: "Claude Code", re: /\bClaude Code\b(?! channels?\b)/, allow: ABOUT_CLAUDE },
   { name: "claude tool name", re: /\b[Tt]he `?(Read|Write|Edit|MultiEdit|NotebookEdit|Grep|Glob|Bash|Task|Agent|Skill|WebFetch|WebSearch|TodoWrite)`? tool\b|`(Read|Write|Edit|MultiEdit|Grep|Glob|Bash|Task|Agent|Skill)` tool\b/, allow: /^(PORTING\.md|scripts\/port\.mjs|scripts\/verify-tree\.mjs)$/ },
   // skill/kru-update/reviewed.md is the ledger of claude releases the sweep read
-  { name: "claude-only tool", re: /\b(TaskCreate|TaskUpdate|TaskList|TaskOutput|TaskStop|TodoWrite|SendMessage|ExitPlanMode|ToolSearch|ScheduleWakeup)\b/, allow: /^(PORTING\.md|scripts\/port\.mjs|scripts\/verify-tree\.mjs|skill\/kru-update\/reviewed\.md)$/ },
+  { name: "claude-only tool", re: /\b(TaskCreate|TaskUpdate|TaskList|TaskOutput|TaskStop|TodoWrite|SendMessage|ExitPlanMode|ToolSearch|ScheduleWakeup)\b/, allow: /^(SOURCES\.md|PORTING\.md|scripts\/port\.mjs|scripts\/verify-tree\.mjs|scripts\/audit\.test\.sh|skill\/kru-update\/reviewed\.md)$/ },
   { name: "mcp__ tool id", re: /\bmcp__/, allow: /^(PORTING\.md|scripts\/port\.mjs|scripts\/verify-tree\.mjs)$/ },
   { name: "/kru: command", re: /\/kru:[a-z]/, allow: /^(PORTING\.md|scripts\/port\.mjs|scripts\/verify-tree\.mjs)$/ },
 ]

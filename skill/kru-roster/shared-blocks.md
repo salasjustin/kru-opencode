@@ -8,7 +8,7 @@ Each block below has **invariant clauses** (copy verbatim — `audit` checks the
 
 ## Block A — `## Context hygiene (stay lean)`
 
-Required on every seat that **reads or edits repo files**. The four text-producing seats (`ux-designer`, `graphic-designer`, `planner`, `conversion-copywriter`) are exempt by decision: their input is a brief handed to them, and they already carry an `## Output`/`## Handoff` contract. `ui-designer` and `brand-designer` carry it despite being artifact seats: matching the existing app means hunting tokens, stylesheets, the closest screens or the brand files already in the tree, which is exactly the read this block bounds.
+Required on every seat that **reads or edits repo files**. The two text-producing seats (`planner`, `conversion-copywriter`) are exempt by decision: their input is a brief handed to them, and they already carry an `## Output`/`## Handoff` contract.
 
 ```
 ## Context hygiene (stay lean)
@@ -23,7 +23,7 @@ Return: {what the lead gets back — paths, commands run, what the next seat sti
 
 **Invariant clauses** — the two marked ⚠ are the ones that drift dropped:
 - `can't be capped mid-run`
-- ⚠ `If you're reading around to *find* code, stop and ask the lead for paths` — this is the rule's **trigger condition**. Without it the bullet degrades to a vague "read less" and stops telling the seat *when to stop and ask*. Bounded by `A search this prompt itself directs (a token hunt, say) is in bounds` — the UI builders' and `ui-designer`'s token hunt is a named search, not reading around.
+- ⚠ `If you're reading around to *find* code, stop and ask the lead for paths` — this is the rule's **trigger condition**. Without it the bullet degrades to a vague "read less" and stops telling the seat *when to stop and ask*. Bounded by `A search this prompt itself directs (a token hunt, say) is in bounds` — the UI builders' token hunt is a named search, not reading around.
 - `broad search is` + `` `explore`'s job ``
 - `Never re-read a file` + `already confirms its state`, plus ⚠ `to confirm the edit landed` — the **bound**. Unbounded, this bullet reads as a ban on Block O's pass and takes the return pass down with it: the seat that just edited six files is exactly the seat told never to read them again. The clause bans *verifying an edit landed*, which the harness already confirms; measuring the finished surface is the other question, and the bullet names it in its own words. It must stay self-contained: Block A binds more seats than Block O does, so a cross-reference here would dangle on every seat that carries A alone.
 - `let the lead slice it`
@@ -35,9 +35,9 @@ Return: {what the lead gets back — paths, commands run, what the next seat sti
 
 ## Block B — `## TypeScript (shared skill)`
 
-Required on every seat that **writes or edits TypeScript**. `python-developer` is the one code-writing seat outside it — its artifact is Python and its packaging, with no TS surface at all, so there is nothing for the block to bind; it carries Block I on its own, and the `Comments`-follows-`TypeScript` grep is unaffected because it never enters that grep's input set.
+Required on every seat that **writes or edits TypeScript**. `python-developer` and `zig-developer` are the code-writing seats outside it — their artifacts are Python and Zig with their packaging, with no TS surface at all, so there is nothing for the block to bind; each carries Block I on its own, and the `Comments`-follows-`TypeScript` grep is unaffected because it never enters that grep's input set.
 
-Full form (23 seats — the default for any seat writing app code; re-derive with `grep -lc 'cheat-sheet baseline' agent/kru/*.md` rather than trusting this number):
+Full form (25 seats — the default for any seat writing app code; re-derive with `grep -lc 'cheat-sheet baseline' agent/kru/*.md` rather than trusting this number):
 
 ```
 ## TypeScript (shared skill)
@@ -50,15 +50,14 @@ Invariant in both forms: loads `` **`typescript`** `` **and** `solve it in-conte
 
 ## Block I — `## Comments (earn the line)`
 
-Required on every seat carrying **Block B** (28 seats — the same list, and it sits **immediately after** Block B in every one of them: both are ambient craft in the code the seat is already writing, so they read as a pair). Re-derive with `grep -L 'Comments (earn the line)' $(grep -l 'TypeScript (shared skill)' agent/kru/*.md)` — it must return nothing.
+Required on every seat carrying **Block B**, and on `motion-designer`, `python-developer` and `zig-developer`, which write code without it. Where Block B is present it sits **immediately after** it: both are ambient craft in the code the seat is already writing, so they read as a pair. Re-derive the Block B seats with `grep -L 'Comments (earn the line)' $(grep -l 'TypeScript (shared skill)' agent/kru/*.md)` — it must return nothing.
 
 **Exempt by decision** — record the reason, don't just omit:
-- `graphic-designer` — its p5.js output comes from the `algorithmic-art` template, whose heavy instructional comments are what mark the VARIABLE sections a later run replaces. Pruning them breaks the template's own contract, and the artifact is an image, not code anyone maintains.
-- reviewers and the other three text-producing seats — they write no code, so there are no comments to earn.
+- reviewers and the two text-producing seats — they write no code, so there are no comments to earn.
 
-**The read side** — this block is what a seat writes under; `code-reviewer` → *What to hunt* is where a violation is caught. It carries the detection half as one bullet, self-contained (a reviewer writes no code, so it never loads this block): `low` for the noise a diff adds, `med` for a comment the diff **lost**, left **stale**, or **added wrong from birth** — the misdescribing half is what reaches the verdict and the fix loop. The two move together: a clause here that changes what counts as a violation needs its twin there, or the gate stops matching the rule. `lead` carries the third copy on the two paths where neither a seat under this block nor a reviewer reading for it is in the loop — the **inline** edits the lead makes itself (*Delegate on stack, not size*) and the `kru/code-reviewer` fast path at Step 4. It is both halves on both.
+**The read side** — this block is what a seat writes under; `code-reviewer` → *What to hunt* is where a violation is caught. It carries the detection half as one bullet, self-contained (a reviewer writes no code, so it never loads this block): `low` for the noise a diff adds, `med` for a comment the diff **lost**, left **stale**, or **added wrong from birth** — the misdescribing half is what reaches the verdict and the fix loop. The two move together: a clause here that changes what counts as a violation needs its twin there, or the gate stops matching the rule. `lead` carries the third copy on the path where neither a seat under this block nor a reviewer reading for it is in the loop — **inline** edits the lead makes itself (*Delegate on stack, not size*), and the lead-owned Block I pass at Step 4 before handoff. It is both halves on both.
 
-**The audit side** — `skill/kru-comment-fix/SKILL.md` is the third copy and the one the *user* invokes. It restates the standard rather than pointing here, for the reason `ROSTER.md` records, which makes it the copy nothing re-derives: **a class on its cut list is a class this block owes a clause**, and its `Keep, always` list is the same contract as the exemptions above. Its case step is the same contract as *Terse, in the file's own voice*. That set drifted wider once already — commented-out code and `stale` were cut there with no twin here or on the gate, which is why a pass over a freshly-reviewed diff still landed hunks.
+**The audit side** — `skill/kru-comment-fix/SKILL.md` is the third copy and the one the *user* invokes. It restates the standard rather than pointing here, for the reason `ROSTER.md` records, which makes it the copy nothing re-derives: **a class on its cut list is a class this block owes a clause**, and its `Keep, always` list is the same contract as the exemptions above. Its case step is the same contract as *Terse, in the file's own voice*. That set drifted wider once already — commented-out code and `stale` were cut there with no twin here or on the gate, which is why a pass over a freshly-reviewed diff still landed hunks. Its step 5 needs no twin: an own-code *why* that gets its cause fixed is this block's `The best comment is the one the code absorbed` applied after the fact, and a correctness or safety suppression that comes off once its fix lands is a code change, not a comment class — the directive itself still keeps its text as API until then.
 
 ```
 ## Comments (earn the line)
@@ -75,14 +74,14 @@ A comment earns its line by carrying what the code can't: a constraint from outs
 **Invariant clauses** — the ones marked ⚠ are what keep the block from inverting into either of its two failure modes (the write-side additions are sourced from *Clean Code* ch. 4, pp. 53–74):
 - `earns its line by carrying what the code can't` + the three examples + `at the density the surrounding code sets` — the **positive target**. Without it the block reads as "fewer comments" and the seat prunes the useful ones alongside the noise.
 - `A constraint from elsewhere that this line must obey stays` — the bound on the own-line bullet: it cuts a restated *value*, never the outside constraint the opener keeps.
-- ⚠ `The best comment is the one the code absorbed` + `never skip both` — the write-time gate and the chapter's center of gravity (pp. 53–55, 67: a comment compensates for a failure to express it in code, so try the expression first). The closer is the guard: without `never skip both` the bullet reads as licence to drop the fact entirely, the exact inversion the positive target exists to prevent. Scope guard: it governs code the seat is already shaping — never a warrant to refactor standing code during a comment pass (`comment-fix` moves comment lines only, so the banner/brace-tag half is the one class where its cut and this bullet's fix differ: the skill cuts the marker, the seat writes the extraction).
+- ⚠ `The best comment is the one the code absorbed` + `never skip both` — the write-time gate and the chapter's center of gravity (pp. 53–55, 67: a comment compensates for a failure to express it in code, so try the expression first). The closer is the guard: without `never skip both` the bullet reads as licence to drop the fact entirely, the exact inversion the positive target exists to prevent. Scope guard: it governs code the seat is already shaping — never a warrant to refactor standing code during a comment pass (`comment-fix` changes code only for the smallest fix a finding needs, and leaves the extraction a marker implies to its report, so the banner/brace-tag half is the one class where its cut and this bullet's fix differ: the skill cuts the marker, the seat writes the extraction).
 - `Exact, or absent` — the born-misleading half (pp. 54, 63: an inaccurate comment is far worse than none) plus the mumble that needs another module to decode (pp. 60, 70). The **stale** exception below covers drift *after* the fact; this covers a comment wrong from its first commit — which is why the read side scores an added-wrong comment `med` alongside lost and stale, not `low` with the noise.
 - ⚠ `Present tense, no archeology` — the largest single source of bloat and the fastest to go stale: the seat narrates the change it just made into the file, where git already holds it. Paired with the `is *why* and stays` clause and `The fact that rules out the obvious alternative stays` (the weighing goes, the fact forcing the shape doesn't), which is what stops the rule eating durable rationale — the reason a choice survives is exactly what no config confesses. This is the same rule `SKILL.md` applies to seat prompts; one vocabulary, two surfaces. The count corollary rides this clause rather than its own bullet — same decay, no archeology in it.
 - ⚠ `Comments already in the file survive your edit` — a pruning rule reads as a licence to delete, and on brownfield that turns a hygiene block into a net loss. The bound is what the seat *writes*, never what it *finds*. The **stale** exception is the one hole in it and stays narrow by `Stale is the bar, not chatty`: unbounded, it hands back the licence the rule exists to withhold; absent, the seat is told to leave standing the comment its own edit just falsified — the line that outranks the code in the next reader's head. `name every cut in your return` keeps the hole visible — a misjudged cut is otherwise a comment silently dropped.
 - `Terse, in the file's own voice` + `lowercase fragments where it has none to match` + the exemptions — case and grammar follow the comments around the new one (a PEP 8 file gets sentences), and the lowercase default covers only the file with nothing to match. The exemptions are API: recasing a directive turns a tool off.
 - `not for whoever prompted you` + `belongs in your return` — names the wrong audience the seat defaults to, and where that text does go. The TODO clause rides this bullet rather than its own: same wrong reader (pp. 58–59 — a TODO is not an excuse to leave bad code), and `name it in your return and let the lead call it` is deliberately Block F's escape-hatch phrasing, because a deferred piece of work is a scope call and scope calls route.
 
-**Tailored slots**: the **surface syntax only**, and only on a seat whose language isn't JS/TS — an exhaustive list, because anything outside it is drift: the manifest named in the opener (`package.json` → `pyproject.toml`, `go.mod`), the comment marker (`//` → `#`), the identifier casing in the absorbed-comment example (`isEligibleForFullBenefits()` → `is_eligible_for_full_benefits()`), the closing-brace tag where the language has no braces (`} // end try` → `# end try`), and the throw/raise keyword. Every clause, every example's *meaning*, and the bullet order are invariant — normalize those five and the text must match canonical exactly, which is the check to run rather than a visual diff (`python-developer` passes it). Two seats in the same language differing at all is drift, same as Block E.
+**Tailored slots**: the **surface syntax only**, and only on a seat whose language isn't JS/TS — an exhaustive list, because anything outside it is drift: the manifest named in the opener (`package.json` → `pyproject.toml`, `go.mod`), the comment marker (`//` → `#`), the identifier casing in the absorbed-comment example (`isEligibleForFullBenefits()` → `is_eligible_for_full_benefits()`), the closing-brace tag where the language has no braces (`} // end try` → `# end try`), and the throw/raise keyword. Every clause, every example's *meaning*, and the bullet order are invariant — normalize those five and the text must match canonical exactly, which is the check to run rather than a visual diff (`python-developer` and `zig-developer` pass it; for Zig the manifest is `build.zig.zon`, the marker `//` as in the canonical text, and the throw/raise example is an error return). Two seats in the same language differing at all is drift, same as Block E.
 
 ## Block C — the return contract
 
@@ -98,7 +97,7 @@ Pick by seat kind, not by whichever peer you opened.
 
 Required on `code-reviewer`, `architecture-reviewer`, `visual-reviewer`, `accessibility-reviewer`, `ux-auditor`. It **follows** `## Output` and never replaces it: `## Output` is the **report**, this block is the **return**, and separating them is the whole point. Three of these seats say their Output is a skill's template *verbatim* — the caps here must not read as an edit to that template, or the two-callers-one-body rule forks.
 
-Not on the builders/specialists: their `Return:` line is already a path list, which is the shape this block exists to produce. Not on the four text-producing seats: their output **is** the deliverable a next seat consumes. Not on `dispatch-auditor`: its report is the inbox lines it files — the durable artifact lives in the preference store, not in a return — and its return is a single closing line, already the shape this block exists to produce.
+Not on the builders/specialists: their `Return:` line is already a path list, which is the shape this block exists to produce. Not on the two text-producing seats: their output **is** the deliverable a next seat consumes. Not on `dispatch-auditor`: its report is the inbox lines it files — the durable artifact lives in the preference store, not in a return — and its return is a single closing line, already the shape this block exists to produce.
 
 ```
 ## What you return (the return is not the report)
@@ -126,21 +125,20 @@ Your context is your own; the lead's is the scarce one, and it pays for every wo
 - `architecture-reviewer` **design mode returns its interface spec in full** — the spec is not a finding list, it's what a builder implements, and capping it breaks the build it was dispatched to unblock. Signatures are that mode's exception to *return no code*. Review mode caps normally.
 - `ux-auditor`'s **path map goes to the report, not the return** — it's the artifact that makes findings checkable, so it stays written in full, but the lead routes off defects. Its header (resolved entry route, step count, unfollowed branches) returns; the map doesn't.
 
-**The lead's half.** A seat can only write the long half somewhere if the lead names where — `lead` SKILL.md Step 4 puts `report: ${TMPDIR:-/tmp}/kru-review/<project-slug>/<seat>-<slice-slug>.md` in every review brief. That location is **deliberately ephemeral and outside the plan store**: a review is per-run and has none of the four lifetimes `TRACKER.md` defines, so nothing durable may point at it. What survives is the routed fix list and any `issues/<kebab-slug>.md` capture — never the report file.
+**The lead's half.** A seat can only write the long half somewhere if the lead names where — when the **task** names a review seat, the brief carries `report: ${TMPDIR:-/tmp}/kru-review/<project-slug>/<seat>-<slice-slug>.md`. That location is **deliberately ephemeral and outside the plan store**: a review is per-run and has none of the four lifetimes `TRACKER.md` defines, so nothing durable may point at it. What survives is the routed fix list and any `issues/<kebab-slug>.md` capture — never the report file.
 
 ## Block D — `## Test-first (shared skill)`
 
-Required on every seat that implements **executable behavior with a specifiable contract** (21 seats: the four framework builders, `go-fullstack-builder`, `cloudflare-builder`, `hono-builder`, both data architects, `turso-specialist`, `better-auth-specialist`, `stripe-specialist`, `paypal-specialist`, `chariot-specialist`, `nowpayments-specialist`, `quickbooks-specialist`, `zapier-specialist`, `web-components-builder`, `python-developer`, `node-developer`, `extension-builder`).
+Required on every seat that implements **executable behavior with a specifiable contract** (23 seats: the four framework builders, `go-fullstack-builder`, `cloudflare-builder`, `hono-builder`, `express-builder`, both data architects, `turso-specialist`, `better-auth-specialist`, `stripe-specialist`, `paypal-specialist`, `chariot-specialist`, `nowpayments-specialist`, `quickbooks-specialist`, `zapier-specialist`, `web-components-builder`, `python-developer`, `node-developer`, `zig-developer`, `extension-builder`).
 
 **Exempt by decision** — record the reason, don't just omit:
-- `react-ui-builder`, `svelte-ui-builder` — you can't go red on a layout or a motion curve; their gate is the user's visual-intent inspection. Logic-dense component internals (a reducer, validation rules) route to `test-writer` after the build.
-- `web-components-builder` is the **partial**, and it's in rather than out: its element's public API (attribute→property reflection and the pre-upgrade path, emitted events and their `detail`, `ElementInternals` form value/validity, idempotent connect/disconnect) is a specifiable contract other people's pages depend on, and every one of its failures is invisible on screen — so Block D applies to it in full. What it *renders* is covered by the block's existing screen exemption, which the lead names in the brief; it needs no fourth case.
+- `react-ui-builder`, `svelte-ui-builder`, `hono-ui-builder` — you can't go red on a layout or a motion curve; pixels and motion on the preview are **PM acceptance** (lead Step 5), not tests in your run. Logic-dense component internals (a reducer, validation rules) route to `test-writer` after the build.
+- `web-components-builder` is the **partial**, and it's in rather than out: its element's public API (attribute→property reflection and the pre-upgrade path, emitted events and their `detail`, `ElementInternals` form value/validity, idempotent connect/disconnect), or in a plain TypeScript DOM app a module's exported signature (root and data in, callbacks or events out, idempotent mount, a teardown that releases its listeners), is a specifiable contract other code depends on, and every one of its failures is invisible on screen — so Block D applies to it in full. What it renders as layout and look is PM acceptance on the preview, not a red test in your run.
+- `motion-designer` — **visual/motion**: its artifact is a rendered video, and you can't go red on a timeline or a look. Its check is contact sheets of rendered frames, named in the seat, and the frames are read before return.
 - `sanity-builder` — its primary artifact is declarative schema; TypeGen is the correctness gate on GROQ.
-- `ui-designer` — its artifact is a mockup, not a running behavior: the `.dc.html` it drafts is transcribed by a builder and never ships, and the gate on it is the user's eye on the render.
-- `brand-designer` — its artifact is a drawing: an SVG mark and the rasters derived from it have no behavior to go red on, and the gate is the render at size (its `## Prove it at size`) plus the user's pick.
 - `vercel-perf-optimizer` — already carries the same discipline in a different currency: `## Prove the win` demands a measured before/after.
 - `toolchain-engineer`, `vercel-platform-engineer`, `fly-platform-engineer` — config, not behavior. The Fly seat's artifact is an image plus `fly.toml`; what verifies it is a health check against a real deploy, not a red test.
-- reviewers and the four text-producing seats — they don't write the code.
+- reviewers and the two text-producing seats — they don't write the code.
 
 ```
 ## Test-first (shared skill)
@@ -150,9 +148,11 @@ Load the **`testing`** skill with it — how to find this repo's conventions bef
 
 The behavior list comes from the **brief the lead handed you**, not from asking the user — you have no user channel, so the **`tdd`** skill's "confirm the seams under test with the user" step was the lead's grill and the seams its brief names, already done before you were spawned. If the brief doesn't settle what the contract is, test what it does say and name the assumption in your return; don't stall, and don't invent scope to test.
 
-Three cases where you build first — do it, then **say so in the return**, naming which: **no harness exists** (nothing to go red with; standing one up is `toolchain-engineer`'s job, don't scaffold a runner mid-feature), **the shape is genuinely unknown** (a spike against an unfamiliar API — let the interface settle, then cover it before you harden it), and **the slice's deliverable is a screen** (what the user has to react to is the rendered thing and their eye is the only oracle for it, so the route/action/`load` feeding it ships with it and is covered once that intent settles). The third is the lead's call and arrives **named in your brief** — never claim it on your own.
+Three cases where you build first — do it, then **say so in the return**, naming which: **no harness exists** (nothing to go red with; standing one up is `toolchain-engineer`'s job, don't scaffold a runner mid-feature), **the shape is genuinely unknown** (a spike against an unfamiliar API — let the interface settle, then cover it before you harden it), and **the slice's deliverable is a screen** (layout and look are **PM acceptance** on the preview against the approved spec, not red tests in your run — so the route/action/`load` feeding the screen ships with seam-behavior tests once intent settles). The third is the lead's call and arrives **named in your brief** — never claim it on your own.
 
-And it does not stretch: **where the eye can't tell, there is no exemption.** The end-to-end path that connects route → data layer → render → action → write is precisely what looking at a screen cannot verify — a session that dies on redirect and a write that silently no-ops both render fine — so it goes red-green like anything else, however early it is. "It's the first version" and "tests would slow this down" are not exemptions.
+And it does not stretch: **where layout and look aren't the contract, there is no exemption.** The end-to-end path that connects route → data layer → render → action → write is precisely what looking at a screen cannot verify — a session that dies on redirect and a write that silently no-ops both render fine — so it goes red-green like anything else, however early it is. "It's the first version" and "tests would slow this down" are not exemptions.
+
+What you verify before return is whatever a user could **not** confirm by using the product: tests, lint, typecheck, edge cases, and data/backend behavior — including in-process checks your stack allows. Rendered screens, accessibility a user hits, multi-screen flows, and running the app to see it behave are the **PM's Step 5** checklist, not yours.
 ```
 
 **Invariant clauses:**
@@ -171,7 +171,7 @@ And it does not stretch: **where the eye can't tell, there is no exemption.** Th
 
 ## Block F — `## Scope — build the real path, not every path`
 
-Required on every seat that **writes app code** (24 seats: the four framework builders, `go-fullstack-builder`, `cloudflare-builder`, `hono-builder`, `sanity-builder`, both data architects, `turso-specialist`, `better-auth-specialist`, `stripe-specialist`, `paypal-specialist`, `chariot-specialist`, `nowpayments-specialist`, `quickbooks-specialist`, `zapier-specialist`, the three UI component builders, `python-developer`, `node-developer`, `extension-builder`). Reviewers, config seats and the four text-producing seats don't build, so there is no breadth to bound.
+Required on every seat that **writes app code** (the four framework builders, `go-fullstack-builder`, `cloudflare-builder`, `hono-builder`, `express-builder`, `sanity-builder`, both data architects, `turso-specialist`, `better-auth-specialist`, `stripe-specialist`, `paypal-specialist`, `chariot-specialist`, `nowpayments-specialist`, `quickbooks-specialist`, `zapier-specialist`, the four UI component builders, `python-developer`, `node-developer`, `zig-developer`, `extension-builder`, `motion-designer`). Reviewers, config seats and the two text-producing seats don't build, so there is no breadth to bound.
 
 ```
 ## Scope — build the real path, not every path
@@ -190,30 +190,31 @@ This bounds **breadth, never rigor**{, and where the bound bites hardest on this
 
 ## Block G — `## Build and return — no self-dispatch`
 
-Required on the seats whose output **renders** (10 seats: the four framework builders, `go-fullstack-builder`, the three UI component builders, `cloudflare-builder`, `sanity-builder`) — the ones tempted to boot the app and look.
+Required on the seats whose output **renders** (11 seats: the four framework builders, `go-fullstack-builder`, the four UI component builders, `cloudflare-builder`, `sanity-builder`) — the ones tempted to boot the app and look.
 
 ```
 ## Build and return — no self-dispatch
 - Never spawn agents: no self-dispatched reviewers (visual/a11y/code), no delegated sub-builds. You build and return; dispatch and review routing is the lead's alone.
-- Verify with the toolchain, not the app: {the seat's checks}. Never start a dev server or drive a browser to check your own work; the rendered gate is the user's look, with the `visual-reviewer` pass supplying the measurements.
+- Verify what a user could not confirm by using the product alone: {the seat's checks} — tests, lint, typecheck, edge cases, and data/backend behavior, including in-process checks the stack allows (MCP tools from a test, Hono's `app.request()`, migration and DB checks, and the repo's other non-interactive CI). Never start a dev server, boot the app, or drive a browser for product verification; rendered screens against the design spec, accessibility a user hits, multi-screen flows, and running the app to see it behave are **PM acceptance** on the preview URL (lead Step 5).
 ```
 
 **Exempt by decision** — record the reason, don't just omit:
 - `vercel-perf-optimizer` — measuring a running app **is** the job; `## Prove the win` is its version of this rule.
+- `motion-designer` — rendering a project and reading its frames **is** the job. It carries its own `## Build and return — no self-dispatch`: the no-spawn bullet and the PM-acceptance pointer, with the render and contact sheets allowed.
 - `toolchain-engineer`, `vercel-platform-engineer`, `fly-platform-engineer` — config; nothing renders to be tempted by.
-- the data/auth/billing specialists, `python-developer`, `node-developer`, `extension-builder` and `hono-builder` — no rendered surface, and their gate is the suite (Block D). The Python, Node, extension and Hono seats carry the never-boot clause anyway, tailored: an MCP server is verified by calling its tools in-process from a test, never by launching it and driving a client, a long-running Node process by a test that spawns it, signals it and asserts on its exit, a Vite plugin through Vite's JavaScript API rather than a dev server, and a Hono app through `app.request()` and the Hono CLI, both in-process.
-- reviewers and the four text-producing seats — they don't build.
+- the data/auth/billing specialists, `python-developer`, `node-developer`, `zig-developer`, `extension-builder`, `hono-builder` and `express-builder` — no rendered surface, and their gate is the suite (Block D). The Python, Node, Zig, extension, Hono and Express seats carry the never-boot clause anyway, tailored: `express-builder` drives the exported `app` in-process with a test client, never a listening socket left open; `zig-developer` verifies a process that stays up with a test that spawns it, drives it over its pipes and asserts on its exit, never a long-running binary, `--watch` or `--fuzz` left going; an MCP server is verified by calling its tools in-process from a test, never by launching it and driving a client, a long-running Node process by a test that spawns it, signals it and asserts on its exit, a Vite plugin through Vite's JavaScript API rather than a dev server, and a Hono app through `app.request()` and the Hono CLI, both in-process.
+- reviewers and the two text-producing seats — they don't build.
 
 **Invariant clauses:**
-- ⚠ the never-boot clause — `drive a browser` is the string to grep (all 10 carry it, in three wordings: `Never start a dev server or drive a browser to check your own work` on six, `Never boot the app, start a dev server, or drive a browser` on the three UI builders, and `Never start a dev server, launch the Studio, or drive a browser` on `sanity-builder`, whose Studio is a second thing it would otherwise open to look). This is the load-bearing half: a seat that boots the app burns the run and still can't judge the render. The bullet's *opener* is a tailored slot, so grep this clause, never the opener.
-- `the rendered gate is the user's look` — names who *does* judge it, so the ban has a positive target.
-- the no-spawn bullet is cheap insurance rather than a live risk (a subagent can't spawn subagents), so it may be one line — but it stays paired with `dispatch and review routing is the lead's alone`.
+- ⚠ the never-boot clause — `drive a browser` is the string to grep (all 11 carry it, in three wordings: `Never start a dev server or drive a browser to check your own work` on six, `Never boot the app, start a dev server, or drive a browser` on the four UI builders, and `Never start a dev server, launch the Studio, or drive a browser` on `sanity-builder`, whose Studio is a second thing it would otherwise open to look). This is the load-bearing half: a seat that boots the app burns the run and still can't judge the render. The bullet's *opener* is a tailored slot, so grep this clause, never the opener.
+- ⚠ `PM acceptance on the preview URL` — names where product-visible checks land (screens, a11y a user hits, flows, manual product behavior), so the never-boot ban has a positive target; in-process and data/backend checks stay on the opener above.
+- the no-spawn bullet is the seat's own limit, since opencode lets a subagent spawn subagents by default, up to three layers below the main conversation (opencode docs, *Sub-agents* → *Let subagents spawn their own subagents*), so a seat is kept from dispatching in one of two ways: it carries this bullet, or its `tools:` frontmatter list leaves out `Agent` (the reviewers and text-producing seats). A seat with neither can spawn, so every seat without a `tools:` list carries the bullet: under this block's heading on the render seats and `motion-designer`, under `## No self-dispatch` (just before `## Context hygiene`) on the rest. `scripts/audit.sh` checks that every seat has one of the two. The bullet may be one line, but it stays paired with `dispatch and review routing is the lead's alone`.
 
 **Tailored slots**: the **opener** — `Verify with the toolchain, not the app:` on the seats that have one (the framework builders, `cloudflare-builder`, `sanity-builder`), `Self-check in isolation:` on the two UI component builders, whose toolchain can't render what they wrote either — and the seat's checks (`autofixer, typecheck/build, existing tests` · `typecheck/lint` · `wrangler deploy --dry-run` + `wrangler types` · TypeGen + typecheck).
 
 ## Block H — `## Match the repo`
 
-Required on the seats that write app code **into an existing tree** (14 seats: the four framework builders, `go-fullstack-builder`, `hono-builder`, the three UI component builders, `sanity-builder`, `vercel-perf-optimizer`, `python-developer`, `node-developer`, `extension-builder`). The specialists that own a whole layer (data, auth, billing, platform, toolchain) carry their own brownfield rule instead — `toolchain-engineer`'s "match the repo's actual package manager" is that rule, and converging it onto this block would lose the package-manager specifics.
+Required on the seats that write app code **into an existing tree** (17 seats: the four framework builders, `go-fullstack-builder`, `hono-builder`, `express-builder`, the four UI component builders, `sanity-builder`, `vercel-perf-optimizer`, `python-developer`, `node-developer`, `zig-developer`, `extension-builder`). The specialists that own a whole layer (data, auth, billing, platform, toolchain) carry their own brownfield rule instead — `toolchain-engineer`'s "match the repo's actual package manager" is that rule, and converging it onto this block would lose the package-manager specifics.
 
 ```
 ## Match the repo
@@ -224,46 +225,47 @@ Read `package.json` and {the seat's peer artifacts — existing routes / compone
 - `follow the codebase's conventions` + `over your defaults` — the whole point; a seat that keeps this as "follow conventions" alone loses the tie-break rule
 - ⚠ `Check `package.json` before importing anything` + `installed with the repo's own package manager and named in your return` + `verification is blocked on it` — an uninstalled dep means Block D's red test and Block G's checks can't run, so the clause installs or says so. It lives **inside this block** on every seat, never under a heading of its own and never in the quality floor. One home, or it goes missing from whichever seat is written next.
 
-**Tailored slots**: the peer artifacts and the convention axes only — plus the **manifest name** in the install-command clause where the seat's stack isn't Node (`go.mod` + `package.json` on `go-fullstack-builder`, `pyproject.toml` + the lockfile with `uv add …` on `python-developer`). The clause's shape is invariant; which file it names is not.
+**Tailored slots**: the peer artifacts and the convention axes only — plus the **manifest name** in the install-command clause where the seat's stack isn't Node (`go.mod` + `package.json` on `go-fullstack-builder`, `pyproject.toml` + the lockfile with `uv add …` on `python-developer`, `build.zig.zon` with `zig fetch --save` on `zig-developer`). The clause's shape is invariant; which file it names is not.
 
 ## Block J — the contrast clause
 
-Required on every seat that could otherwise reach for a ratio: the three **UI component builders**, `ux-designer`, `accessibility-reviewer`, `visual-reviewer`. It rides inside whatever sentence already tells the seat where a value comes from, rather than as a bullet of its own.
+Required on every seat that could otherwise reach for a ratio: the four **UI component builders**, `accessibility-reviewer`, `visual-reviewer`. Not on the designer, whose APCA judgement is the design deciding (below), and not on the lead, who points here instead (`skill/kru-lead/SKILL.md` → *Two things reach them*). It rides inside whatever sentence already tells the seat where a value comes from, rather than as a bullet of its own.
 
 ```
-contrast is the design's and ships as authored — no seat on this team computes a ratio
+contrast is the design's and ships as authored, focus indicators included — judged in APCA Lc where the design records it; no WCAG 2 threshold (4.5:1, 3:1, focus-appearance area or contrast) is a target or a finding, and no seat on this team computes a ratio
 ```
 
 **Invariant clauses:**
-- ⚠ `contrast is the design's` — the **positive** half, and it has to come first. Left as a bare prohibition the clause reads as a gap in the practice, and a seat helpfully fills a gap; stated as ownership it reads as a decision already taken, which is what it is.
+- ⚠ `contrast is the design's` — the **positive** half, and it has to come first; `focus indicators included` and `judged in APCA Lc where the design records it` ride in it, so the ownership covers the ring and names the design's own measure. Left as a bare prohibition the clause reads as a gap in the practice, and a seat helpfully fills a gap; stated as ownership it reads as a decision already taken, which is what it is.
 - ⚠ `ships as authored` — this is what stops the softer failure: a seat that doesn't compute a ratio but still flags a pair as "worth checking," which routes a design decision back to the user as a defect.
+- ⚠ `no WCAG 2 threshold (4.5:1, 3:1, focus-appearance area or contrast) is a target or a finding` — names the thresholds a seat otherwise falls back to when no target is stated; a focus ring moved up a Radix step to reach 3:1 is the failure it closes.
 - `no seat on this team computes a ratio` — team-wide, not seat-local. Scoped to the seat, each one assumes some *other* seat has it covered, and the criterion silently comes back.
 
-**The pair carve-out — a permitted companion, never an edit to the clause.** The clause bans *deciding* a pair; it does not ban holding one together. Where the design authored a surface and its ink as one decision, a fill token spent as a text colour is a **conformance** finding — cited by token name against the system's own ledger, never by a ratio the seat worked out. The three UI builders carry it as a following sentence (*transcribing a pair includes keeping it a pair*), `ux-designer` as a clause on its critique bullet. The screen seats — `accessibility-reviewer`, `visual-reviewer` — carry **no** carve-out: for them the ban is total, because a finding they file reads as an a11y verdict whatever it cites. Recording measured ratios in a token ledger is likewise not covered by this block: that is the system documenting decisions already taken (`{KRU_HOME}/kru/references/ui-practice.md` → *Contrast*).
+**The pair carve-out — a permitted companion, never an edit to the clause.** The clause bans *deciding* a pair; it does not ban holding one together. Where the design authored a surface and its ink as one decision, a fill token spent as a text colour is a **conformance** finding — cited by token name against the system's own ledger, never by a ratio the seat worked out. The four UI builders carry it as a following sentence (*transcribing a pair includes keeping it a pair*). The screen seats — `accessibility-reviewer`, `visual-reviewer` — carry **no** carve-out: for them the ban is total, because a finding they file reads as an a11y verdict whatever it cites. Recording measured ratios in a token ledger is likewise not covered by this block, and neither is the designer's APCA judgement of a pair, recorded there as its Lc (`skill/kru-design-system/SKILL.md`): that is the design deciding, and the system documenting decisions already taken (`{KRU_HOME}/kru/references/ui-practice.md` → *Contrast*).
 
-**Tailored slots**: the host sentence. `accessibility-reviewer` and the `/kru/accessibility-review` skill additionally name **1.4.3 / 1.4.11 as unassessed** in their output, so a clean run is never read as a full-AA claim — that naming is theirs alone and is not part of this block.
+**Tailored slots**: the host sentence. `accessibility-reviewer` and the `skill/kru-accessibility-review/SKILL.md` skill additionally name **1.4.3 / 1.4.11 / 2.4.11 / 2.4.13 as unassessed** in their output, so a clean run is never read as a full-AA claim — that naming is theirs alone and is not part of this block.
 
 ## Block E — the token-vocabulary bullet
 
-Required on the three **UI component builders** (`react-ui-builder`, `svelte-ui-builder`, `web-components-builder`) — the seats that write style values. It sits inside `## Follow the plan exactly`, under the closed-set and named-gap bullets it depends on.
+Required on the four **UI component builders** (`react-ui-builder`, `svelte-ui-builder`, `web-components-builder`, `hono-ui-builder`) — the seats that write style values. It sits inside `## Follow the plan exactly`, under the closed-set and named-gap bullets it depends on.
 
 **Not on the framework builders.** They mount components and write no style values, so the vocabulary is nothing they can get wrong. The **conformance gate** the builder sets up in Phase 0 is what enforces it afterwards — structural in the build where the stack allows, plus a test in the repo, and never a seat.
 
 ```
-- **The token vocabulary is shadcn's semantic set** — the naming convention only: no shadcn or Tailwind dependency is implied. Read the names off the project's token file, which is the only authority — it was transcribed from what the design turn settled, and no seat here extends it. **How a value was derived is the system's business, not yours** — a hover step may be a named `--primary-hover`, an alpha step like `bg-primary/90`, or a `color-mix()`; use whichever the file has, and return a named gap when it has none. One trap, and it arrives by pasting shadcn's own component code rather than by inventing anything: `--accent` is the **hover/selected surface**, not the brand accent (that's `--primary`) — read backwards it puts brand hue on every resting row.
+- **The token vocabulary is shadcn's semantic set** — the naming convention only: no shadcn or Tailwind dependency is implied. Read the names off the project's token file, which is the only authority — it was transcribed from the approved design spec, and no seat here extends it. **How a value was derived is the system's business, not yours** — a hover step may be a named `--primary-hover`, an alpha step like `bg-primary/90`, or a `color-mix()`; use whichever the file has, and return a named gap when it has none. One trap, and it arrives by pasting shadcn's own component code rather than by inventing anything: `--accent` is the **hover/selected surface**, not the brand accent (that's `--primary`) — read backwards it puts brand hue on every resting row.
 ```
 
 **Invariant clauses:**
 - `the naming convention only` + the no-dependency clause — without it a seat installs shadcn or reaches for Tailwind because the names implied a stack. The names are a vocabulary, not a package.
 - ⚠ `Read the names off the project's token file, which is the only authority` — this is what keeps the block from becoming a **stale cache** of a list that lives in the repo being built. Enumerating the ~30 names here instead is drift: the seat opens that file anyway, and a copy goes wrong the first time the contract grows.
-- ⚠ `How a value was derived is the system's business, not yours` — the team conforms to the system it was given and holds no opinion on the CSS behind it. Without this clause a seat re-derives a state step it dislikes, which is a design decision taken from the design turn at the last possible moment, in a file nobody reviews as design.
+- ⚠ `How a value was derived is the system's business, not yours` — the team conforms to the system it was given and holds no opinion on the CSS behind it. Without this clause a seat re-derives a state step it dislikes, which is a design decision taken from the approved spec at the last possible moment, in a file nobody reviews as design.
 - ⚠ the `--accent` trap. It is the block's reason to exist — the part **no token file confesses**, because it's a plausible-looking line imported from shadcn's published components rather than a value the seat invented. Read backwards it tints every resting row, and it is expensive to unpick later.
 
-**Tailored slots**: none. The bullet is identical on all three seats by design — `audit`'s cluster check (step 6) treats any divergence between them as drift. `web-components-builder` carries **one added bullet after it**, never an edit to it: inside a shadow root distributed beyond the app the token names take a prefix, because custom properties inherit across the boundary and a generic `--primary` on a host page the team doesn't own bleeds in. An addition is fine; changing the block's own text is drift.
+**Tailored slots**: none. The bullet is identical on all four seats by design — `audit`'s cluster check (step 6) treats any divergence between them as drift. `web-components-builder` carries **one added bullet after it**, never an edit to it: inside a shadow root distributed beyond the app the token names take a prefix, because custom properties inherit across the boundary and a generic `--primary` on a host page the team doesn't own bleeds in. An addition is fine; changing the block's own text is drift.
 
 ## Block K — `## Validation and forms (the repo's libraries)`
 
-Required on the six **network-boundary seats** (`nextjs-builder`, `react-router-builder`, `tanstack-start-builder`, `sveltekit-builder`, `cloudflare-builder`, `hono-builder`) — the seats that own a parse boundary. One section per seat whatever the library: the library choice is a repo fact the brief carries (`references/routing.md` → *Conditional skills*), and each library's traps live in its own skill, so a new conditional skill adds a routing row and touches no seat.
+Required on the seven **network-boundary seats** (`nextjs-builder`, `react-router-builder`, `tanstack-start-builder`, `sveltekit-builder`, `cloudflare-builder`, `hono-builder`, `express-builder`) — the seats that own a parse boundary. One section per seat whatever the library: the library choice is a repo fact the brief carries (`references/routing.md` → *Conditional skills*), and each library's traps live in its own skill, so a new conditional skill adds a routing row and touches no seat.
 
 ```
 ## Validation and forms (the repo's libraries)
@@ -275,7 +277,7 @@ Before a parse boundary or a form action, load the skill for this repo's schema 
 - ⚠ ``the brief names them, `package.json` when it doesn't`` — the brief is the sheet's answer; `package.json` is the environment for a direct spawn or a repo with no sheet.
 - `Parse once at the edge and pass the parsed value inward` — the seat's own invariant, which no library skill states because none owns the route.
 
-**Tailored slots**: `{framework}` in the wiring clause, and `{the seat's edges}`. `cloudflare-builder` and `hono-builder` have no form library: their heading is `## Validation at the boundary (the repo's schema library)`, the form-action trigger and the wiring clause drop, and the edge sentence reads ``Parse once in the `fetch` handler and pass the parsed value inward; bundle size decides the import on a Worker, and the skill carries the numbers.`` on `cloudflare-builder`, and names the route's validator middleware and `c.req.valid()` on `hono-builder`.
+**Tailored slots**: `{framework}` in the wiring clause, and `{the seat's edges}`. `cloudflare-builder`, `hono-builder` and `express-builder` have no form library: their heading is `## Validation at the boundary (the repo's schema library)`, the form-action trigger and the wiring clause drop, and the edge sentence reads ``Parse once in the `fetch` handler and pass the parsed value inward; bundle size decides the import on a Worker, and the skill carries the numbers.`` on `cloudflare-builder`, and names the route's validator middleware and `c.req.valid()` on `hono-builder`, and the route's validation middleware and the handler's read of only the parsed value on `express-builder`.
 
 ## Block L — the props-contract handback bullet
 
@@ -294,7 +296,7 @@ Required on the five **framework builders** (`react-router-builder`, `nextjs-bui
 
 ## Block M — the root-spacing bullet
 
-Required on the three **UI component builders** (`react-ui-builder`, `svelte-ui-builder`, `web-components-builder`). It sits inside `## The seam`, after the bullets that say what crosses the boundary — it is the layout half of the same seam: the mount point owns where the component sits, the component owns what is inside it.
+Required on the four **UI component builders** (`react-ui-builder`, `svelte-ui-builder`, `web-components-builder`, `hono-ui-builder`). It sits inside `## The seam`, after the bullets that say what crosses the boundary — it is the layout half of the same seam: the mount point owns where the component sits, the component owns what is inside it.
 
 ```
 - **A root carries no outer spacing.** A margin on a component's root is the caller's to place, through {the passthrough}; padding is the shell's own and stays inside. A root that positions itself fits one mount point and fights every other.
@@ -305,11 +307,11 @@ Required on the three **UI component builders** (`react-ui-builder`, `svelte-ui-
 - `padding is the shell's own and stays inside` — the bound: the rule is about margin, and a copy that drops this reads as "no spacing at all".
 - `fits one mount point and fights every other` — the reason.
 
-**Tailored slots**: `{the passthrough}` — ``the `className` passthrough in the props contract`` on `react-ui-builder`, ``the `class` passthrough in the props contract`` on `svelte-ui-builder`, `the host element, which the mounting page styles` on `web-components-builder`.
+**Tailored slots**: `{the passthrough}` — ``the `className` passthrough in the props contract`` on `react-ui-builder`, ``the `class` passthrough in the props contract`` on `svelte-ui-builder` and `hono-ui-builder`, `the host element, which the mounting page styles, or in a plain DOM module the container the caller passes in and owns` on `web-components-builder`.
 
 ## Block N — `## Exhaust the {library|tool|platform|database} before you write around it`
 
-Required on every seat that **writes code or config** (28 seats: Block F's 24 plus the four config seats — `toolchain-engineer`, `vercel-platform-engineer`, `fly-platform-engineer`, `vercel-perf-optimizer`, whose `turbo.json` / `vercel.json` / `fly.toml` / caching surfaces hand-roll the same way app code does). Reviewers and the four text-producing seats don't build.
+Required on every seat that **writes code or config** (32 seats: Block F's 28 plus the four config seats — `toolchain-engineer`, `vercel-platform-engineer`, `fly-platform-engineer`, `vercel-perf-optimizer`, whose `turbo.json` / `vercel.json` / `fly.toml` / caching surfaces hand-roll the same way app code does). Reviewers and the two text-producing seats don't build.
 
 It sits **immediately after the seat's official-source section** (`## Official source first` · `## Consult current docs` · `## Always consult the source of truth`) — it's a trigger for that same lookup, and `the source chain above` resolves only there.
 
@@ -331,12 +333,10 @@ Reaching to hand-write something — {four examples from this seat's surface} �
 
 ## Block O — `## The return pass`
 
-Required on the same 28 seats as Block N — every seat that **writes code or config**. Reviewers and the four text-producing seats don't build, so there is no slice to read back; `code-reviewer` carries the **read side** instead (below).
+Required on the same 32 seats as Block N — every seat that **writes code or config**. Reviewers and the two text-producing seats don't build, so there is no slice to read back; `code-reviewer` carries the **read side** instead (below).
 
 **Exempt by decision** — record the reason, don't just omit:
 - `test-writer` — its completion criterion is already hard and external (*the suite is green*), and a green suite is the one bound that resists premature completion without being asked to. It writes tests, not app code, which is also why it sits outside Blocks F and N.
-- `brand-designer` — outside Blocks F and N as an artifact seat; its own `## Prove it at size` is the return pass in its currency, fired by the same belief-of-done trigger and aimed at the rendered files rather than a diff.
-- `ui-designer` — outside Blocks F and N as an artifact seat, so it inherits their boundary here. **Weakest of the exemptions**: its output is judged only by the user's eye, so it has no green to reach and the most room to stop early. Revisit if the artboard passes start coming back thin.
 
 It sits **immediately before `## Context hygiene (stay lean)`** — the last action before the return it gates.
 
@@ -346,6 +346,7 @@ Believing the work is done is the cue to run this pass — that belief is what i
 - **Did I use what I had?** Every skill above whose trigger this slice hit, loaded — and every pointer those skills point at, followed? What this catches is never a step you didn't know about; it's the one skipped with the finish line in view.
 - **What did I leave across the whole surface?** Read the files as a set: the same thing done twice, a line that changes nothing, a file the slice stopped needing, a comment now heading the wrong code. None of these has an input until every file exists, which is why they land here and nowhere earlier.
 Fix what it finds. What this slice can't absorb, name in your return rather than widening it. Then state the pass itself — `Return pass: <what you re-read> · <what it found, or `clean`>`, one line, always. That line is the only evidence this pass ran, so its absence says it didn't; and skipped, the pass costs a fix loop through the lead for the half a reviewer holding only your diff can still see.
+**Never declare the slice accepted, verified, or done for the PM.** Report what you verified that a user could not confirm from the product alone (tests, lint, typecheck, edge cases, data/backend, in-process checks) and name product-visible gaps for Step 5 — evidence is not acceptance.
 ```
 
 **No tailored slot** — deliberately, on Block I's precedent. Both questions are seat-independent: the first is self-referential (*this* definition's skills, whatever they are) and the second names defects no stack changes the shape of. Any divergence between seats is drift, which makes the audit a plain string check.
@@ -358,12 +359,13 @@ Fix what it finds. What this slice can't absorb, name in your return rather than
 - ⚠ `name in your return rather than widening it` — the **escape hatch**, same shape as Block F's and N's, doing double duty as a scope bound: a return pass with no hatch is a licence to keep building past the slice.
 - `costs a fix loop through the lead` — the **price**. Unpriced, skipping reads as momentum; priced, it reads as spending a full round-trip to have someone else find what you were holding.
 - ⚠ `` `Return pass: <what you re-read> · <what it found, or `clean`>` `` + `its absence says it didn't` — the **trace**, and the clause that separates this block from a wish. Block N's hand-roll and Block F's cut path are both checkable from the diff; by the asymmetry above this one isn't, so a skipped pass and a clean pass produce identical output unless the seat says which it was. `clean` is required precisely because it is the case a seat would otherwise leave silent. The token is greppable on purpose: `hooks/log-dispatch.sh` records its presence per dispatch, which is what lets `dispatch-auditor` see a pass that never ran.
+- ⚠ `Never declare the slice accepted, verified, or done for the PM` + `evidence is not acceptance` — the **PM boundary**. Without it a green suite or a `Return pass: clean` line reads as sign-off; acceptance is the PM's after the lead hands the Step 5 package.
 
 **The read side** is one bullet in `code-reviewer` → *What to hunt*, sharing this block's `across the slice` token. Surface half only, per the asymmetry above.
 
 ## Block P — the unreachable-source clause
 
-Required on every seat whose source chain **leads with an MCP server or a plugin**: `better-auth-specialist`, `cloudflare-builder`, `fly-platform-engineer`, `nextjs-builder`, `sanity-builder`, `svelte-ui-builder`, `sveltekit-builder`, `turso-specialist`, `vercel-perf-optimizer`, `vercel-platform-engineer` — plus the seats naming an MCP tool in their own frontmatter, where an absent server leaves a dead entry rather than a slower path: `architecture-reviewer`, `brand-designer`, `code-reviewer`, `graphic-designer` (`context7_*`), `accessibility-reviewer`, `visual-reviewer` (`chrome-devtools_*`). It rides inside the seat's official-source section, after the chain it qualifies.
+Required on every seat whose source chain **leads with an MCP server or a plugin**: `better-auth-specialist`, `cloudflare-builder`, `fly-platform-engineer`, `nextjs-builder`, `sanity-builder`, `svelte-ui-builder`, `sveltekit-builder`, `turso-specialist`, `vercel-perf-optimizer`, `vercel-platform-engineer` — plus the seats naming an MCP tool in their own frontmatter, where an absent server leaves a dead entry rather than a slower path: `architecture-reviewer`, `code-reviewer` (`context7_*`), `accessibility-reviewer`, `visual-reviewer` (`chrome-devtools_*`). It rides inside the seat's official-source section, after the chain it qualifies.
 
 **Exempt by decision** — `planner` holds `context7_*` in its tool list and names no source chain in its body, so the clause would have nothing to qualify and would be writing that seat a chain it doesn't have. Its dead tool entry is real and it is a `planner` gap, not this block's: fix it by giving the seat a source chain, and the block follows.
 
@@ -381,12 +383,12 @@ Required on every seat whose source chain **leads with an MCP server or a plugin
 
 ## Block Q — `## Memory (this repo's facts)`
 
-Required on the 29 seats that **write code or config into the working repo** — Block O's 28 plus `test-writer`, whose repo-specific suite quirks are the facts most worth keeping. opencode supplies no agent memory, so `scripts/port.mjs` writes the file (`.claude/agent-memory-local/<seat>/MEMORY.md`) and its read/write line into each one's block. What it can't supply is where a fact goes on *this* team, which is the whole block.
+Required on the 33 seats that **write code or config into the working repo** — Block O's 32 plus `test-writer`, whose repo-specific suite quirks are the facts most worth keeping. opencode supplies no agent memory, so `scripts/port.mjs` writes the file (`.claude/agent-memory-local/<seat>/MEMORY.md`) and its read/write line into each one's block. What it can't supply is where a fact goes on *this* team, which is the whole block.
 
 **Exempt by decision** — record the reason, don't just omit:
 - reviewers and auditors — `memory` grants `write`/`edit`, and *reports; does not edit* is their contract. A recurring finding still reaches the team as an inbox line.
-- the text-producing seats, `ui-designer` and `brand-designer` — their input is a brief, not a tree they re-learn each run.
-- **`user` and `project` scopes, on every seat.** `user` is cross-project memory the seat writes and reads back with no gate, which is exactly what the inbox → `/kru/roster learn` sweep exists to gate. `project` is committed into someone else's repo. `local` is the one scope that stays per repo and off the repo's history — the single exception to `TRACKER.md`'s *no management files in it, ever*, taken because the harness offers no out-of-tree path.
+- the text-producing seats — their input is a brief, not a tree they re-learn each run.
+- **`user` and `project` scopes, on every seat.** `user` is cross-project memory the seat writes and reads back with no gate, which is exactly what the inbox → `skill/kru-roster/learn.md` (PM or lead loads) sweep exists to gate. `project` is committed into someone else's repo. `local` is the one scope that stays per repo and off the repo's history — the single exception to `TRACKER.md`'s *no management files in it, ever*, taken because the harness offers no out-of-tree path.
 
 It sits **immediately before `## The return pass`** (before `## Context hygiene (stay lean)` on `test-writer`, which carries no return pass) — the pass is where a run learns what it would have wanted to know at the start.
 

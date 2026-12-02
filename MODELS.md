@@ -11,8 +11,8 @@ model id: `ROSTER.md` → *Model tiers* points here, and every seat's frontmatte
 | tier | model | $/1M in | seats |
 |---|---|---|---|
 | **judgment** | `opencode/claude-opus-5` | 5.00 | the lead (primary), `planner`, `code-reviewer`, `architecture-reviewer`, `ux-auditor`, `ux-designer`, `conversion-copywriter` |
-| **ui** | `opencode/kimi-k3` | 3.00 | `react-ui-builder`, `svelte-ui-builder`, `web-components-builder`, `ui-designer`, `graphic-designer`, `brand-designer` |
-| **coding** | `opencode/glm-5.3` | 1.40 | the 26 remaining seats — frameworks, APIs, data, auth, payments, integrations, platform, tooling, tests |
+| **ui** | `opencode/kimi-k3` | 3.00 | `react-ui-builder`, `svelte-ui-builder`, `web-components-builder`, `hono-ui-builder`, `motion-designer`, `ui-designer`, `graphic-designer`, `brand-designer` |
+| **coding** | `opencode/glm-5.3` | 1.40 | the 28 remaining seats — frameworks, APIs, data, auth, payments, integrations, platform, tooling, tests |
 | **vision** | `opencode/gemini-3.8-flash` | 1.50 | `visual-reviewer`, `accessibility-reviewer` |
 | **mechanical** | `opencode/claude-haiku-5-5` | 0.10¹ | `dispatch-auditor` |
 
@@ -78,10 +78,10 @@ here.
 
 Two things worth knowing before a retier:
 
-- **The cheap tier is where the volume is.** 26 of 41 seats are `coding`, and a build dispatches them
+- **The cheap tier is where the volume is.** 28 of 45 seats are `coding`, and a build dispatches them
   repeatedly. Raising that tier moves the bill far more than raising `judgment`, which runs once per turn.
 - **A model id that no longer exists fails at dispatch, not at install.** Nothing in the port validates
   against the catalog; `opencode models` is the check.
 
 The current catalog and prices: <https://opencode.ai/docs/zen/>. Prices above are the input side as of
-this fork's port of kru 0.82.0 (not re-checked at 0.148.0) — they move, and the tiers are the decision, not the numbers.
+this fork's port of kru 0.261.0 — they move, and the tiers are the decision, not the numbers.

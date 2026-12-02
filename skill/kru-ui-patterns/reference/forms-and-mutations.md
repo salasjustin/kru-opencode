@@ -21,9 +21,9 @@ Every entry here is the behavior the stack has to produce; the API that produces
 
 ## The control that caused the mutation reports its outcome
 
-**Trigger:** a submit button, a per-row Save, a toggle that writes — anything the user presses that then succeeds or fails.
-**Pattern:** the control carries its own state in place — `Save` → `Saving…` → `Saved` — and settles back after the moment passes.
-**Default it corrects:** firing a toast for something the user is already looking at, so the confirmation appears in a corner while their eye is on the button they just pressed — and holding the press back with `disabled`, which drops focus off the button the operator is standing on.
+**Trigger:** a submit button, a per-row Save, a toggle that writes, a load-more button, an inline action — anything the user presses that then succeeds or fails, including one that only adds rows to the page.
+**Pattern:** the control carries its own state in place — `Save` → `Saving…` → `Saved` — and settles back after the moment passes. A failure is reported the same way: in the control's own spot and at its size, in a few quiet words (`You're offline`). After a short pause the spot turns back into the control, now labelled `Try again`.
+**Default it corrects:** firing a toast for something the user is already looking at, so the confirmation appears in a corner while their eye is on the button they just pressed — and holding the press back with `disabled`, which drops focus off the button the operator is standing on. For a failure: a banner, an alert icon or a second line under the control, so one failed press draws a panel larger than the control.
 **Why:** the eye is already on the control; feedback anywhere else is a second thing to find, and a corner toast is the one region reliably tuned out. Reporting at the origin also makes the outcome unambiguous when several rows each have their own Save.
 **Shape:**
 ```html
@@ -32,7 +32,7 @@ Every entry here is the behavior the stack has to produce; the API that produces
 </button>
 ```
 The held state is `aria-disabled` and the handler ignores the press. `disabled` blurs the button, so focus lands on `<body>` and the label change the button just made is announced to nobody.
-**Applies when:** the outcome lands on the screen the control is on. Cross-screen outcomes are the next entry. A failure that needs explaining still renders as an error at the control's field, not only in the button's label.
+**Applies when:** the outcome lands on the screen the control is on. Cross-screen outcomes are the next entry. A failure that needs the person to do something else (fix a field, sign in again) still renders as an error at the control's field, not only in the button's label; the in-place failure above is for a retry of the same press that the person has a reason to make, such as after going offline. A failure the person didn't cause and can't fix, such as a page of results that fails because pagination is broken, gets no UI: the control goes away, what already loaded stays, and the failure goes to the repo's error reporting. Neither this failure nor the in-place retry gets a mockup: the build spec carries a build note that hides the control for the first, and lists the control's state for the second. Where the repo's design system settles error appearance in writing, it wins on looks; this entry decides placement and behavior.
 
 ## A toast is for an outcome that lands on a different screen
 
@@ -165,10 +165,58 @@ The held state is `aria-disabled` and the handler ignores the press. `disabled` 
 ## A field's error is the predicate its label completes
 
 **Trigger:** the message under an invalid field — required, out of range, malformed, a cross-field bound.
-**Pattern:** the column reads as one sentence — label, box, predicate. The predicate stands alone, as an instruction, in the operator's own figures, lowercase with no full stop: `required`, `between $5 and $50,000`, `required, or untick to skip`.
-**Default it corrects:** `Email is required` / `Required.` / `The email you entered is invalid` / `above the largest gift of $20.00` — the label restated, the value echoed under the box still showing it, a report of what went wrong where an instruction was owed, a clause capitalised and stopped as a sentence of its own, and `$20.00` from an operator who typed `20`.
-**Why:** the label and the box are already on screen; a message repeating either is read twice and trusted less. An instruction is the fix; a report leaves the operator to derive it. A figure in a form they never typed is a second value to reconcile. Consequence prose belongs to the confirm dialog, on the one press where it changes a decision.
-**Applies when:** the message sits under its own field. A summary that folds fields into one string has left the box, so it names the field — and that is where a secret gets masked, because the control showing it is out of view. Folded into one live-region line, the predicates join on commas: each is a clause, and the line reads as one. Repair before you refuse: what the parse can normalise — surrounding whitespace, a missing scheme — it accepts, and only what survives that earns a predicate. A refusal the system could have repaired itself sends the operator back to retype a value it already understood.
+**Pattern:** the column reads as one sentence — label, box, predicate. The predicate stands alone, as an instruction, in the operator's own figures, lowercase with no full stop: `required`, `between $5 and $50,000`, `enter a note`. It says what is missing and never tells the person to untick or skip something. It is plain text, no icon, in the error colour, directly under its own control.
+**Default it corrects:** `Email is required` / `Required.` / `The email you entered is invalid` / `above the largest gift of $20.00` — the label restated, the value echoed under the box still showing it, a report of what went wrong where an instruction was owed, a clause capitalised and stopped as a sentence of its own, `$20.00` from an operator who typed `20`, and an icon in front of it.
+**Why:** the label and the box are already on screen; a message repeating either is read twice and trusted less. An instruction is the fix; a report leaves the operator to derive it. A figure in a form they never typed is a second value to reconcile. The colour and the place already mark it as an error, so an icon says it a second time. Consequence prose belongs to the confirm dialog, on the one press where it changes a decision.
+**Applies when:** the message sits under its own field. A design system that settles error marks in writing wins. A summary that folds fields into one string has left the box, so it names the field — and that is where a secret gets masked, because the control showing it is out of view. Folded into one live-region line, the predicates join on commas: each is a clause, and the line reads as one. Repair before you refuse: what the parse can normalise — surrounding whitespace, a missing scheme — it accepts, and only what survives that earns a predicate. A refusal the system could have repaired itself sends the operator back to retype a value it already understood.
+
+## A money field formats as it is typed
+
+**Trigger:** an input for an amount of money — a gift, a price, a limit.
+**Pattern:** the field carries an input mask that adds the thousands separators while the person types, so `50000` reads `50,000` at once. The submitted value is the plain number.
+**Default it corrects:** a bare text or number input that shows `50000` until a blur or a submit, or one that rejects the typed commas.
+**Why:** a long run of digits is hard to check against the figure the person meant, and a mask answers that at the keystroke. A hint or an error line explaining the format is the prose the mask replaces (`text-and-icons.md`, *Explanatory prose*).
+**Applies when:** the field takes a currency amount. A count, a year or an ID is not money.
+
+## A field reads label, hint, control, error
+
+**Trigger:** a field with a hint, an instruction or a sub-label, or any field that can show an error.
+**Pattern:** in order: the label, its hint directly under it, the control, then the error line. The space under the control belongs to the error.
+**Default it corrects:** the hint under the control, where it shares the strip the error needs, or a hint set midway between its own label and the field above.
+**Why:** one strip with two occupants swaps hint for error and shifts the layout. The hint is tied to the control with `aria-describedby` (entry above).
+**Applies when:** the field has a hint. A field with none is label, control, error.
+
+## A field's error sits in that field's column, also when a button shares its row
+
+**Trigger:** an input with an action on the same row — *Add*, *Save* and *Cancel*, a search box and its button.
+**Pattern:** the input and its error form one column, the error under the input and aligned with its start edge; the button sits beside that column.
+**Default it corrects:** the error rendered under the whole row, so a right-aligned error line lands under the button and reads as the button's.
+**Why:** an error is read against the box directly above it. Under the row, it sits closer to the action than to the field, and the operator looks for the fault in the wrong place.
+**Applies when:** the design system doesn't settle error placement in writing.
+
+## A choice of real options is a select whose options carry their own mark
+
+**Trigger:** a list of options that each have a logo or icon of their own — payment methods, providers, carriers.
+**Pattern:** a select that draws each option's mark beside its name. In a repo on Ark UI that is the Ark UI Select, with the accessibility the primitive ships (`ark-ui`); any other repo uses its own select or combobox component (`ark-ui` → brownfield).
+**Default it corrects:** a native `<select>` of bare names, or a plain radio list, for options people recognise by their mark.
+**Why:** a mark is read before the word, and a native `<option>` cannot draw one.
+**Applies when:** the options have real marks to show. A list of plain words keeps the native select.
+
+## Two actions are two buttons, and the done one goes
+
+**Trigger:** a step that ends in one of two outcomes — Mark paid or Skip payment — drawn as tabs or a segmented control.
+**Pattern:** show both as buttons side by side, one primary and one secondary: the primary is the action the person most often takes there, here Mark paid (entry below). Once one has been done, the button that no longer applies is removed.
+**Default it corrects:** tabs that switch a panel, then a third press to confirm the choice made there.
+**Why:** a tab says "view", a button says "act", and the person came to act.
+**Applies when:** each side is an act. Tabs that show views of one thing are `lists-and-rows.md`.
+
+## A panel holds one primary press, its secondary beside it
+
+**Trigger:** a panel, stage or dialog with more than one button.
+**Pattern:** one primary per panel, with the secondary beside it. The primary's name follows `ux-copy`'s errand-button rule.
+**Default it corrects:** two equal buttons side by side, or a primary labelled with the state it leads to.
+**Why:** the person is finishing one errand; one obvious press answers "what now".
+**Applies when:** the buttons answer one question. A panel with two independent tasks is two panels. A design system that settles button rank in writing wins.
 
 ## A control inside a labelled group is named for what it asks
 

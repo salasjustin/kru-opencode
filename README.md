@@ -3,7 +3,7 @@
 *(said “crew”)*
 
 An engineering team for **opencode**. A primary `kru` agent scopes the work, detects the stack, and
-routes it to 41 specialist subagents — builders, reviewers, design, platform — each pinned to its
+routes it to 45 specialist subagents — builders, reviewers, design, platform — each pinned to its
 framework's official source rather than to training data, and each **on the model its seat is worth**
 through opencode zen (`MODELS.md`).
 

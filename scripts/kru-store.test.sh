@@ -17,6 +17,12 @@ repo="$sandbox/acme-web"
 mkdir -p "$home" "$repo"
 git -C "$repo" init -q 2>/dev/null
 git -C "$repo" commit -q --allow-empty -m init 2>/dev/null
+# a second repo with an origin, for the slug cases that read it
+oclone="$sandbox/clone-folder"
+mkdir -p "$oclone"
+git -C "$oclone" init -q 2>/dev/null
+git -C "$oclone" commit -q --allow-empty -m init 2>/dev/null
+git -C "$oclone" remote add origin https://github.com/acme/origin-name.git
 
 pass=0 fail=0
 report() {
@@ -83,15 +89,39 @@ is "KRU_PROJECT_STORE outranks a store repo" "$sandbox/pinned"
 
 # --- slug: one name across both stores --------------------------------------
 run "$repo" slug
-is "slug is the repo's dir name" "acme-web"
+is "no origin: slug is the repo's dir name" "acme-web"
 
 run "$repo/.git" slug
 is "slug is stable from a subdir" "acme-web"
 
+run "$oclone" slug
+is "slug is the origin repo's name, not the folder" "origin-name"
+
+mkdir -p "$oclone/sub"
+run "$oclone/sub" slug
+is "origin slug is stable from a subdir" "origin-name"
+
+run "$oclone" slug KRU_PROJECT=acme-oss
+is "KRU_PROJECT outranks the origin name" "acme-oss"
+
+git -C "$oclone" remote set-url origin git@github.com:acme/ssh-name.git
+run "$oclone" slug
+is "an ssh origin url gives its repo name" "ssh-name"
+
+git -C "$oclone" remote set-url origin https://github.com/acme/https-name
+run "$oclone" slug
+is "an https origin url without .git gives its repo name" "https-name"
+
+git -C "$oclone" remote set-url origin "$sandbox/somewhere/path-name.git"
+run "$oclone" slug
+is "a local path origin gives its basename" "path-name"
+
+git -C "$oclone" remote set-url origin https://github.com/acme/origin-name.git
+
 # a slice dispatched into a worktree keeps the dispatching session's store
-if git -C "$repo" worktree add -q "$sandbox/wt-feature" -b feature 2>/dev/null; then
+if git -C "$oclone" worktree add -q "$sandbox/wt-feature" -b feature 2>/dev/null; then
   run "$sandbox/wt-feature" slug
-  is "a linked worktree resolves to the main repo's slug" "acme-web"
+  is "a linked worktree resolves to the main repo's origin name" "origin-name"
 else
   printf 'SKIP: git worktree unavailable\n'
 fi
@@ -121,6 +151,9 @@ is "refusals is cross-project" "$home/.kru/refusals.jsonl"
 
 run "$repo" path patterns/card-grid
 is "a pattern is cross-project" "$home/.kru/patterns/card-grid.md"
+
+run "$repo" path tmp/proof/pr-1
+is "a proof-image folder is cross-project tmp" "$home/.kru/tmp/proof/pr-1"
 
 run "$repo" path audit/sess-1
 is "the audit ledger is cross-project" "$home/.kru/audit/sess-1.jsonl"
@@ -152,6 +185,20 @@ is "agent memory follows the store repo on a cloud vm" "$home/.kru/management/ac
 run "$repo" path nope
 report "an unknown logical name is a usage error" \
   "$([ "$code" = 64 ] && echo true || echo false)" "exit $code: $out"
+
+# --- proof images stay out of the in-branch root ----------------------------
+cloud_repo="$sandbox/cloud-repo"; mkdir -p "$cloud_repo" && git -C "$cloud_repo" init -q
+resolve_cloud() { (cd "$cloud_repo" && env -u KRU_HOME -u KRU_STORE_REPO -u KRU_PROJECT_STORE HOME="$home" CLAUDE_CODE_REMOTE=true bash "$store" "$@" 2>&1); }
+out=$(resolve_cloud project)
+cg="$cloud_repo/.kru"
+report "the in-branch root ignores proof images from the first resolve" \
+  "$([ "$out" = "$cg" ] && git -C "$cloud_repo" check-ignore -q .kru/plan/x/proof/a.png && git -C "$cloud_repo" check-ignore -q .kru/shots/b.jpg && git -C "$cloud_repo" check-ignore -q .kru/x/login-shots/c.webp && git -C "$cloud_repo" check-ignore -q .kru/_previous/d.gif && git -C "$cloud_repo" check-ignore -q .kru/issues/screenshots/e.png && echo true || echo false)" "got [$out] [$(cat "$cg/.gitignore" 2>&1)]"
+report "a plan file under the in-branch root stays committable" \
+  "$(! git -C "$cloud_repo" check-ignore -q .kru/plan/x/brief.md && echo true || echo false)" ""
+printf '%s\n' 'custom/' >> "$cg/.gitignore"
+resolve_cloud project >/dev/null; resolve_cloud project >/dev/null
+report "a later resolve keeps a hand-added rule and repeats no rule" \
+  "$(grep -qx 'custom/' "$cg/.gitignore" && [ -z "$(sort "$cg/.gitignore" | uniq -d)" ] && echo true || echo false)" "[$(cat "$cg/.gitignore")]"
 
 # --- where: the line a skill reports ----------------------------------------
 run "$repo" where

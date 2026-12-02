@@ -24,7 +24,7 @@ the tree is not normalized (the installer refuses to build an un-normalized tree
 | — | `agent/kru.md` | the lead, as a **primary** agent (tab to it). Generated from the lead skill, so the contract has one source |
 | `skills/<name>/` | `skill/kru-<name>/` | opencode's skill namespace is flat and global, and the loader requires the frontmatter `name` to match its directory |
 | — | `command/kru/<name>.md` | opencode keeps commands separate from skills; one is generated per user-invoked skill (`argument-hint` upstream, or named as `/kru/<name>` in ported prose) |
-| `hooks/hooks.json` + 10 `.sh` | `plugin/kru.ts` + 6 `.sh` | opencode hooks are a TS plugin. `check-handoff`, `log-dispatch`, `log-return`, `setup-nudge`, `store-sync` and the shared `readonly-bash` test run behind an adapter; `require-lead` and `brainstorm-guard` read a transcript opencode doesn't expose, so the plugin tracks their state itself; `nudge-audit` became a system line and `check-task-tools` has nothing to check (opencode's `todowrite` is always on) |
+| `hooks/hooks.json` + 12 `.sh` | `plugin/kru.ts` + 7 `.sh` | opencode hooks are a TS plugin. `check-handoff`, `lead-first`, `log-dispatch`, `log-return`, `setup-nudge`, `store-sync` and the shared `readonly-bash` test run behind an adapter; `require-lead` and `brainstorm-guard` read a transcript opencode doesn't expose, so the plugin tracks their state itself; `nudge-audit` became a system line and `check-task-tools` has nothing to check (opencode's `todowrite` is always on). `lead-first` is upstream's SessionStart reminder to load the entry contract; opencode has no SessionStart output, so the plugin appends it to the system prompt once per session |
 | `hooks/*.test.sh`, `TESTING.md`, `evals/`, `.claude/` | — | upstream's hook tests take the plugin root as laid out upstream, its evals run under `claude plugin eval`, and `.claude/` is its own release tooling; none runs here. `scripts/kru-store.test.sh` stays, and `scripts/hooks.test.sh` runs the ported hooks against an installed tree |
 | `.claude-plugin/` | `bin/kru-oc.mjs` | no plugin manifest; installation is a copy into a config dir. The roster's wiring map follows: the version lives in `package.json`, the seat count in its `description` and `README.md` (upstream dropped its count; `skill/kru-roster/audit.md` keeps assertion 1 for it here) |
 | `scripts/asset/package.json` | same | the asset seats' deps install on first run into a data dir (`scripts/asset/run.sh`), so the root `package.json` carries only the fork's own scripts |
@@ -78,6 +78,12 @@ Mechanical, all of it in `scripts/port.mjs`:
   preference inbox's home and the vendored skills say instead.
 - **The hooks** — `hooks/hooks.json` → `plugin/kru.ts`, and every "Stop hook" becomes the standing
   audit nudge, because opencode has no hook that can block the end of a turn (below).
+- **Sibling skill links** — a file at a skill's root links a sibling as `../<name>/`; upstream's dirs
+  are bare, this fork's carry `kru-`, so the port prefixes the link when `skill/kru-<name>` exists.
+  Deeper files resolve `../` inside their own skill, so the pass is scoped to the skill root.
+- **Claude-Code-subject skills** — `sky` and `claude-code-delegation` describe the *other* harness or a
+  service that runs it, so the rule that turns "Claude Code" into "opencode" is skipped for them
+  (`scripts/port.mjs` → `CLAUDE_SUBJECT`); their paths and command names still normalize.
 - **The design chain** — see below.
 
 The script also **warns** (never rewrites) on references to surfaces opencode cannot reach, so a merge
@@ -98,7 +104,14 @@ and keeps the *practice*:
   look), the lead opens the files in the user's browser, and the verdict is still the user's
 - the reshape loop is a **re-brief**, not a drag: two rounds is normal, a third means the brief is wrong
 - the **sync lane** (`design-sync.md`, a bundle of real components pushed to a claude.ai/design
-  project) is gone with nothing in its place; a non-coder reads the gallery on the dev server
+  project) was once dropped with nothing in its place; upstream's newer designer references link to it
+  from several seats, so it is carried again (ported) to keep those links live, while the artboard chain
+  remains the fork's route
+
+Upstream later moved its own design turn to a **doop canvas** (`skill/kru-designer`, `skill/kru-doop`,
+`skill/kru-reflect-design`). Those merged intact; they need the doop MCP configured, and their own stop
+line covers a session without it. The fork's artboard chain is still the one its lead contract routes
+to, so the two coexist until a product call collapses them into one.
 
 **The `Artifact` tool** — dropped from `ui-designer`'s permissions; the `algorithmic-art` skill writes
 a local HTML file instead of publishing one.
@@ -142,6 +155,8 @@ human read. `scripts/port.mjs` → `HAND_OWNED` holds the list the rules skip en
 | `hooks/check-handoff.sh` → the user rules files | opencode loads `~/.config/opencode/AGENTS.md` or `~/.claude/CLAUDE.md`, so the machine-budget and shingle scans read both |
 | `skill/kru-roster/audit.md` → assertion 1 | upstream dropped the seat-count check with its tagline; this fork still states a count |
 | `agent/kru/ui-designer.md`, `references/ui-practice.md`, `skill/kru-artboards/` | the design chain above |
+| `skill/kru-designer/`, `skill/kru-doop/`, `skill/kru-reflect-design/` | upstream's newer design entry (a doop canvas); it arrives alongside the fork's artboard chain rather than replacing it, since opencode reaches doop only when the user configures its MCP. Reconciling the two is a product call, not a rewrite |
+| `skill/kru-sky/`, `skill/kru-claude-code-delegation/` | they describe Claude Code (the other harness) or Sky, which runs it; `CLAUDE_SUBJECT` keeps the product's name |
 | `ROSTER.md` → *Model tiers* | upstream argues Claude tiers, `effort:` and prompt-cache TTL; here the section is three lines pointing at `MODELS.md`, and `effort:`/`cacheTtl` have no opencode equivalent |
 | `skill/kru-roster/audit.md` → assertion 8 | upstream measures context load with `claude plugin details`; opencode reports none, so the assertion counts description bytes instead |
 | `SOURCES.md` → *Orchestration / harness mechanics* | the lead's own official source: opencode's docs and Context7, not `claude-code-guide` |

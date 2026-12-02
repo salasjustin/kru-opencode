@@ -6,7 +6,7 @@ user-invocable: false
 
 **An email renders once, on the server, into a client you don't control — and React Email's own Tailwind decides what reaches it.** Its `<Tailwind>` is a second Tailwind that compiles at render time against the `config` prop and nothing else; a class it can't resolve stays in the markup as a bare `class=` that no inbox will ever style, and nothing fails. The preview server is the one place that hides the rest: it serves `static/`, and what it draws is the HTML part; the plain-text part your recipients' clients may fall back to sits only in its code panel's `md` tab. So check the output of `render()`, not the preview.
 
-Reproduced on **`react-email@6.11.1`** (`@react-email/render@2.1.0`, `@react-email/ui@6.11.1`) with `react@19.3.0` and `resend@6.32.1`, 2026-10-10. Re-verify after a minor bump.
+Reproduced on **`react-email@6.11.1`** (`@react-email/render@2.1.0`, `@react-email/ui@6.11.1`) with `react@19.3.0` and `resend@6.32.1`, 2026-10-10; the plain-text block also on `react-email@6.11.6` + `@react-email/render@2.2.0` (`html-to-text@10`), 2026-10-29. Re-verify after a minor bump.
 
 ## Import from `react-email`
 Components, `render`, `pixelBasedPreset` and `toPlainText` all export from **`react-email`**. **`@react-email/components`** — what most examples online, and older Context7 snippets, import from — is deprecated on npm at 1.0.12. In a repo still on it, keep its imports consistent within a file and move a file whole.
@@ -27,6 +27,9 @@ Typed code catches it at a `string` parameter. Untyped code catches it nowhere: 
 | `sm:text-lg` with the preset | the `<style>` rule's sizes convert (`font-size:18px`), its breakpoint doesn't: `@media (min-width:40rem)`. With no `<Head />` inside `<Tailwind>`, `render()` throws instead |
 
 **Brand values go into the email's `config` as literal values** (`theme.extend.colors.brand: '#007bff'`), from one module every template imports. The app's token file is CSS custom properties, and `var()` support in mail clients is too patchy to rely on (caniemail.com). Grep the output for `class="` after any theme change: a surviving class with no style beside it names an unresolved token.
+
+## Every colour needs a `dark:` class beside it
+The `dark:` rules ship in the template's `<style>` block marked `!important`, so they override the inlined light colour, but only on an element that carries a `dark:` class: a `style={{ color: '#111' }}` or `text-gray-900` with no `dark:` class beside it stays dark ink on the dark background. Set every colour with a class, and test that every coloured element has a `dark:` class beside its light one.
 
 ## The plain-text part is a different document
 ```tsx
