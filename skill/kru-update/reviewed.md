@@ -4,20 +4,8 @@
 
 ### Swept through
 
-No native sweep yet. The installed CLI (`opencode --version`) is the authority; a first sweep records
-the release above the mark and any frontmatter/config/plugin surface this fork adopts.
-
-### Adopted
-
-None yet.
-
-### Considered — the user's call
-
-None yet.
-
-### Declined
-
-None yet.
+Not swept. The installed CLI (`opencode --version`) is the authority; a first sweep records the
+release above the mark and any frontmatter/config/plugin surface this fork adopts.
 
 ## Vendored skills
 

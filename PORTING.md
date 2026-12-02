@@ -81,7 +81,7 @@ Mechanical, all of it in `scripts/port.mjs`:
 - **Sibling skill links** — a file at a skill's root links a sibling as `../<name>/`; upstream's dirs
   are bare, this fork's carry `kru-`, so the port prefixes the link when `skill/kru-<name>` exists.
   Deeper files resolve `../` inside their own skill, so the pass is scoped to the skill root.
-- **Dropped surfaces** — `scripts/port.mjs` → `DROP` deletes what has no place in this fork, even
+- **Dropped surfaces**: `scripts/port.mjs` → `DROP` deletes what has no place in this fork, even
   when a merge brings it back: the `.claude/` config, `.mcp.json`, `sky`, `claude-code-delegation`,
   `eval-review`, `design-sync`, the upstream release log, and the Claude-layout dev scripts. The
   runtime is opencode + local files only.
@@ -172,7 +172,7 @@ human read. `scripts/port.mjs` → `HAND_OWNED` holds the list the rules skip en
 - This is a fresh native install: there is no Claude store to migrate. The store lives at `~/.kru`
   (`KRU_HOME`), and a shared machine can sync it through `KRU_STORE_REPO` (a git checkout).
 - `/kru/eval-review` is **dropped**: opencode has no plugin-eval command for it to audit. `/kru/propagate`
-  came over as upstream wrote it — it carries a release of *this* repo to set-up repos and has not been
+  came over as upstream wrote it: it carries a release of *this* repo to set-up repos and has not been
   checked against the fork's install shape.
 - `skill/kru-update`'s "Claude Code" sweep still reads as upstream wrote it (see the table).
 - Nothing re-checks that a zen model id in `scripts/port.mjs` still exists; `opencode models` is the

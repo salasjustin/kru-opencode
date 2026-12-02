@@ -121,7 +121,7 @@ user's `~/.config/opencode/opencode.json`, and that set stays small — today `c
 `chrome-devtools`. **Count the footprint before promoting one**: a byte-identical entry in twenty repos
 is the duplication the repo-local rule prevents, not an instance of it.
 
-**The board is always on.** opencode's `todowrite`/`todoread` ship enabled; there is no switch to find.
+**The board is always on.** opencode ships `todowrite`/`todoread` enabled.
 
 Two that fail with no error:
 
@@ -134,10 +134,10 @@ Two that fail with no error:
   `permission` rule that names its tools: the rule stops matching, nothing errors, and the user is
   re-prompted forever. Re-point the rule in the same change that renames the server.
 
-**A language server is opencode's, not a plugin's.** opencode manages LSP from its `lsp` config
+**A language server is opencode's.** opencode manages LSP from its `lsp` config
 (`opencode debug lsp`); a project that needs a language beyond the built-ins names it there, and the
-server binary has to be on PATH or opencode's download has to be allowed. There is no `typescript-lsp`
-plugin to install, and `--version` on the compiler says nothing about the server.
+server binary has to be on PATH or opencode's download has to be allowed. The compiler's `--version`
+says nothing about the server; check the LSP itself.
 
 Where a remote and a stdio `npx -y <pkg>@latest` serve the same server, take the remote — the stdio
 form spawns a process per session and re-resolves `@latest` on every start.
