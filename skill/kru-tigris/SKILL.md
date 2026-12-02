@@ -1,7 +1,6 @@
 ---
 name: kru-tigris
 description: Tigris object storage from app code over the AWS JS SDK (`@aws-sdk/client-s3`) — bucket and key design, public vs private, presigned URLs, caching and stale objects, multipart, the secrets the app reads. Use when a repo calls Tigris (`t3.storage.dev` or `fly.storage.tigris.dev`, or, in a JS/TS repo, a `fly storage` bucket's `AWS_ENDPOINT_URL_S3` + `BUCKET_NAME`). Provisioning is `fly`'s.
-user-invocable: false
 ---
 
 Claims read from `tigrisdata.com/docs` (its `.md` twin per page) and `docs.fly.io` on 2026-11-21; a rule with no citation is a recipe, and its reason stands beside it. Dates and limits are today's: re-read the cited page before relying on one.

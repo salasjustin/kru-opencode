@@ -1,7 +1,6 @@
 ---
 name: kru-web-security
 description: Browser-side security recipes — passkey sign-in order (conditional UI, immediate mode, reauth, Signal API), untrusted HTML (Sanitizer, Trusted Types), postMessage origin checks, SRI on third-party assets. Load for a sign-in form or rendered user HTML. Server auth and response-header config are out.
-user-invocable: false
 ---
 
 Recipes over Chrome's Modern Web Guidance security guides (`guides/security/<id>`, `GoogleChrome/modern-web-guidance-src`, Apache-2.0, read at `5e5cd33`). Ids in parentheses name the guide a claim comes from. What fails here fails quietly: the passkey prompt never appears, the sanitizer is missing in one browser, the origin check passes for the wrong sender.

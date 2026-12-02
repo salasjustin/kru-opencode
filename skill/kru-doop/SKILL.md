@@ -1,7 +1,6 @@
 ---
 name: kru-doop
 description: A doop design canvas as the approved mockups (a `/c/<id>` link, doop MCP tools). Use when a build reads frames from one, a visual review compares the built UI to frame screenshots, or a designer draws mockups on one.
-user-invocable: false
 ---
 
 A seat handed frame files and drawn widths works from those and needs no doop tools, so missing tools are no gap for it. Every other seat loads doop's own tool guide first: `get_guide({ topic: "doop-instructions" })`. Read against doop `aa5a395`; the `server/…` cites are that tree, except *A repo's component library*, read against `d458d27` (`server/componentTools.ts`), except the reuse rules in its step 3, which cite `07a5f6a`.

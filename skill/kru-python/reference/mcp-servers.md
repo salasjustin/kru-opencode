@@ -106,7 +106,7 @@ def build_server(config: Config) -> MCPServer:
     return mcp
 ```
 
-This also avoids **double registration**: a module-level registration loop *plus* the same loop inside `main()` registers every tool twice when the file is run directly (`uv run server.py`, which is how Claude Desktop launches it) rather than through a console entry point. Register in exactly one place.
+This also avoids **double registration**: a module-level registration loop *plus* the same loop inside `main()` registers every tool twice when the file is run directly (`uv run server.py`, which is how a desktop client launches it) rather than through a console entry point. Register in exactly one place.
 
 ## Sampling is an optional client capability
 

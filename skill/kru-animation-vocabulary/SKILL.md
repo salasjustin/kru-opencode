@@ -1,7 +1,6 @@
 ---
 name: kru-animation-vocabulary
 description: Name a motion effect when the task describes animation vaguely and needs the precise term (popover bounce → Pop in) — naming only, not building or auditing motion.
-user-invocable: false
 ---
 
 <!-- vendored from `emilkowalski/skills` (main, sha 6bf2443) → `skills/animation-vocabulary`.

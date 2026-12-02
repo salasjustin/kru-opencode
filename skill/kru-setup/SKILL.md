@@ -47,14 +47,14 @@ before this step writes anything: step 4 overwrites the stamp, and step 6's repo
 | Field | Derive from | What it retires |
 |---|---|---|
 | seat pointers | the repo's dependency manifests and lockfile, run through **`{KRU_HOME}/kru/references/routing.md`** | that table, on every later session |
-| project seats | `.claude/skills/*`, `.claude/agents/*` | seats this plugin has no way to know exist |
+| project seats | `.opencode/skills/*`, `.opencode/agent/*` | seats this plugin has no way to know exist |
 | `skills` | the same manifests, run through **`{KRU_HOME}/kru/references/routing.md`** → *Conditional skills* | a seat reading `package.json` for its libraries on every dispatch — and the silence when a seat that never carried the skill writes against the library anyway |
 | `tokens` | the design system's file, and the gate that closes it (hook config, test script) | a builder's hunt for the `## Design system` pointer — and the from-scratch design chain, since a system already exists |
 | `screens` | whether this repo renders UI, and what starts its dev server | the screen passes and the PM's design-spec gate |
 | `uncovered` | the source tree read against the seats the rows above named — every stack and path none of them owns | a nearby seat pressed into a stack it doesn't own |
 | `test` | the runner, its command, and **what a run costs** | rediscovering the repo's testing conventions |
 | `verify` | typecheck and lint commands | the behavior gate's generic form |
-| `mcp` | `claude mcp list` and `claude plugin list`, against the seats the rows above named and their **`{KRU_HOME}/kru/SOURCES.md`** rows | a seat reaching mid-run for a server this repo never enabled, and a dispatch spent finding that out |
+| `mcp` | `opencode mcp list` and `opencode agent list`, against the seats the rows above named and their **`{KRU_HOME}/kru/SOURCES.md`** rows | a seat reaching mid-run for a server this repo never enabled, and a dispatch spent finding that out |
 
 **Cost is a field.** A runner that spawns a browser per test file, a suite that takes ten minutes, a
 machine that swaps under a fan-out — none of it is knowable from the plugin, and it decides whether a
@@ -68,7 +68,7 @@ Prefer a **project seat** over a plugin seat wherever the two overlap: a repo th
 for its own subsystem knows something the plugin does not.
 
 **What the repo knows that a skill lacks goes upstream.** The derivation reads the repo's own testing
-docs, configs and `.claude/skills/*`; where one carries a recipe a plugin skill would need in the next
+docs, configs and `.opencode/skills/*`; where one carries a recipe a plugin skill would need in the next
 repo too — a `vitest` gotcha `skill/kru-vitest/` has no row for, a runner cost the skill doesn't state, a
 convention its docs are silent on — append it to the file `bash "{KRU_HOME}/kru/scripts/kru-store.sh" path inbox` names, in
 `{KRU_HOME}/kru/PREFERENCES.md`'s line format: lane `[code]`, source `setup`, citing the repo
@@ -109,50 +109,38 @@ the decision it came from (shape in `sheet.md`).
 Completion: the sheet holds the decided stack with its seats.
 
 ### 1c. Wire what the seats reach for — *full run*
-A seat's source chain names an MCP server or a plugin, and both are enabled **per project** — so a repo
-that never enabled one leaves that seat holding the tool names and none of the tools. Run
-`claude mcp list` and `claude plugin list`, diff against what the step-1 seats reach for
-(**`{KRU_HOME}/kru/SOURCES.md`**), and wire the gap.
+A seat's source chain names an MCP server, and opencode reads those from `opencode.json` (`mcp`) — so
+a repo that never configured one leaves that seat holding tool names and none of the tools. Run
+`opencode mcp list`, diff against what the step-1 seats reach for (**`{KRU_HOME}/kru/SOURCES.md`**),
+and wire the gap with `opencode mcp add` (or an `mcp` entry in `opencode.json`).
 
-**Scope is the server's blast radius, not habit.** A server encoding a fact about *this* project —
-Sentry, Stripe, an auth provider, a queue — is project-scoped: `claude mcp add --scope local`, and
-`claude plugin enable --scope project` (`--scope local` in a shared repo, so it stays out of the
-commit). The cache is one shared copy, so a per-project entry costs a line of JSON rather than disk.
-User scope is for a server genuinely reached from every engagement, and that set stays small — today
-`kru`, `context7`, `typescript-lsp`, `chrome-devtools`. **Count the footprint before promoting one**:
-a config byte-identical across twenty repos is the duplication the project rule prevents, not an
-instance of it, and a server sitting in one repo's list out of twenty is a project fact wearing a
-user-scope coat.
+**Scope is the server's blast radius, not habit.** A server that encodes a fact about *this* project —
+Sentry, Stripe, an auth provider, a queue — belongs in the repo's own `opencode.json` (or
+`.opencode/opencode.json`), committed with it. A server reached from every engagement belongs in the
+user's `~/.config/opencode/opencode.json`, and that set stays small — today `context7` and
+`chrome-devtools`. **Count the footprint before promoting one**: a byte-identical entry in twenty repos
+is the duplication the repo-local rule prevents, not an instance of it.
 
-**The lead's board is user-scoped too.** The task tools it tracks work in ship off on newer models,
-and their one switch is `CLAUDE_CODE_ENABLE_TODO_TOOLS=1` in `~/.claude/settings.json` → `env`. Check
-`env`; unset, hand the user the line `{KRU_HOME}/kru/hooks/check-task-tools.sh` prints — it
-lands on their next restart.
+**The board is always on.** opencode's `todowrite`/`todoread` ship enabled; there is no switch to find.
 
-Three that fail with no error:
+Two that fail with no error:
 
-- **The name is the namespace.** Several seats name `context7_resolve-library-id` /
-  `query-docs` in their own tool lists, so Context7 has to be registered under the bare name
-  `context7` (user scope, http `https://mcp.context7.com/mcp`). The official plugin namespaces it to
-  `plugin_context7_context7_*` and the claude.ai connector to `claude_ai_Context7_*` —
-  either leaves those seats holding entries that resolve to nothing. The Svelte seats name
-  `svelte_*` the same way, and the `svelte@svelte` plugin namespaces its server to
-  `plugin_svelte_svelte_*` — a Svelte repo registers a bare `svelte` entry in its `.mcp.json`
-  (http `https://mcp.svelte.dev/mcp`).
-- **A permission allowlist entry is coupled to that same prefix.** Moving a server between plugin,
-  connector and local scope dead-letters every rule naming it: the rule stops matching, nothing
-  errors, and the user is re-prompted forever. Re-point the allowlist in the same change that moves
-  the server, never after.
-- **A language server is not its compiler.** `typescript-lsp@claude-plugins-official` declares
-  `lspServers` and ships no binary, so it stays inert until `typescript-language-server` is on PATH.
-  Verify with an `initialize` handshake — `--version` answers from the compiler and tells you
-  nothing about the server. Where a global TypeScript feeds it, pin `typescript@6`: bare `latest`
-  resolves to 7.x, the native port, whose `lib/` carries no `tsserver.js`, leaving the stale
-  `tsserver` shim on PATH and the LSP nothing to drive. Project-local TypeScript, which the language
-  server prefers, is unaffected.
+- **The key is the prefix.** opencode registers an MCP tool as `<server>_<tool>`, and the key in
+  `opencode.json` *is* the prefix. Several seats name `context7_resolve-library-id` / `query-docs`, so
+  Context7 has to be keyed exactly `context7` (remote, `https://mcp.context7.com/mcp`). The Svelte
+  seats name `svelte_*` the same way: a Svelte repo keys a bare `svelte` server in its `opencode.json`
+  (remote, `https://mcp.svelte.dev/mcp`). A renamed key silently breaks every tool the seat names.
+- **A permission entry is coupled to that same prefix.** Renaming a server's key dead-letters every
+  `permission` rule that names its tools: the rule stops matching, nothing errors, and the user is
+  re-prompted forever. Re-point the rule in the same change that renames the server.
 
-Where an http remote and a stdio `npx -y <pkg>@latest` serve the same server, take the remote — the
-stdio form spawns a process per session and re-resolves `@latest` on every start.
+**A language server is opencode's, not a plugin's.** opencode manages LSP from its `lsp` config
+(`opencode debug lsp`); a project that needs a language beyond the built-ins names it there, and the
+server binary has to be on PATH or opencode's download has to be allowed. There is no `typescript-lsp`
+plugin to install, and `--version` on the compiler says nothing about the server.
+
+Where a remote and a stdio `npx -y <pkg>@latest` serve the same server, take the remote — the stdio
+form spawns a process per session and re-resolves `@latest` on every start.
 
 Completion: every seat the derivation named can reach the source its row names, or the user has been
 told which one it can't and what enabling it would cost.
@@ -161,61 +149,51 @@ told which one it can't and what enabling it would cost.
 Two sets of actions repeat in every project, and each prompts until something grants it — with no
 error and no log line, so the gap survives by being answered rather than noticed.
 
-**The store, once, at user scope.** The cross-project root is reached from every engagement — the
-case the scope rule above reserves, not an instance of the habit it warns about. Run
-`bash "{KRU_HOME}/kru/scripts/kru-store.sh" home` and write the grants against **what it prints**. In `~/.claude/settings.json`:
+**The store, once.** The cross-project root is reached from every engagement. Run
+`bash "{KRU_HOME}/kru/scripts/kru-store.sh" home` and write the grant against **what it prints**, in
+the user's `~/.config/opencode/opencode.json` (or the repo's `opencode.json` when the store is kept
+with the repo):
 
-The rows spell the default root; substitute what `home` printed when it differs.
+```json
+{ "permission": { "external_directory": { "<home>/**": "allow" } } }
+```
 
-| grant | covers |
-|---|---|
-| `"additionalDirectories": ["~/.kru"]` | reads outside the working dir; under `acceptEdits` it also auto-approves `mkdir`/`touch`/`rm`/`mv`/`cp` there |
-| `Read(~/.kru/**)` · `Edit(~/.kru/**)` (covers Write too) | a todo appended, a defect file written, a brief rewritten |
-| `Bash(rm <home>/.kru/management/*/issues/*)` | the deletion the contract *mandates* — the defect file a landed fix closes (`skill/kru-lead/references/reconcile.md`) |
+The store sits outside the working dir, and `external_directory` is opencode's gate on every path
+outside it. The allowlisted seats already carry this grant in their own prompt (`scripts/port.mjs` →
+`EXTERNAL`); the lead and the unrestricted builders do not, so this top-level rule is what lets the
+lead append a todo, rewrite a brief, and delete the defect file a landed fix closes
+(`skill/kru-lead/references/reconcile.md`). Substitute the absolute path `home` printed — `~` expands
+in an opencode pattern, but the resolver's answer is the authority.
 
-Two things decide whether those last rules ever fire:
-
-- **A Bash rule matches the command text, not the file it resolves to.** `planner` and
-  `dispatch-auditor` carry no `write` tool, so every store write of theirs is a shell command — and
-  the rule has to be written in the form the seat actually types. Expand `<home>`: `~` in a Bash rule
-  matches a literal tilde, and a seat writing an absolute path walks straight past it.
-- **Write the rules against the root the resolver prints** — a grant against a path the files left
+- **Write the rule against the root the resolver prints** — a grant against a path the files left
   silently covers nothing. `TRACKER.md` carries why that path and no other, and
   `{KRU_HOME}/kru/references/store.md` carries the surfaces that move it.
-- **A cloud session reads none of this.** User settings stay on the machine, so on that surface the
-  same grants go in the repo's own `.claude/settings.json` — and the project half needs none of
-  them, because the resolver puts it inside the clone, where the working-dir grant already reaches.
-  With a store repo set (below), the project half lives under the home on the vm too, so the grants
-  cover it there.
+- **A `bash` rule matches command text, not the file it resolves to.** Add one only where a seat
+  shells out to a command that would otherwise prompt; the store grant above is the one that matters,
+  and `external_directory` covers the file the command touches.
 
-**The store repo, when the user runs cloud sessions.** A cloud vm's home dies with the session, so
-preferences, plans and the seats' repo memory only survive it through `KRU_STORE_REPO` — a private
-repo the user owns, which `hooks/store-sync.sh` keeps the home synced to. It takes two halves,
-because a cloud session reads no user settings (above): the cloud session's own environment
-variables carry it on the vm, and on this machine either the plugin's *Store repo* option
-(`claude plugin configure kru`) or `~/.claude/settings.json` → `env` carries it, so both ends sync
-one store. Check both. Unset in both and the user runs cloud sessions: offer it. On a yes, add
-`"KRU_STORE_REPO": "<owner>/<store-repo>"` to that `env`, and tell the user to set the same
-variable in their cloud sessions' environment variables. The session reaches a private store only
-when the user attaches it to the session, and store-sync clones it at session start.
-
-`KRU_NO_STORE_SYNC=1` turns the sync off for one session. The mechanics and the merge rules:
+**The store repo, when the user shares the store across machines.** `KRU_STORE_REPO` — a private repo
+the user owns — makes the cross-project root a git checkout that `hooks/store-sync.sh` keeps synced.
+opencode has no committed per-project env file, so set it in the shell or the environment opencode is
+launched from, and tell the user the same variable must be present on every machine that shares the
+store. `KRU_NO_STORE_SYNC=1` turns the sync off for one session. The mechanics:
 `{KRU_HOME}/kru/references/store.md` → *The store repo*.
 
-**The repo's gates, per repo, at project-local scope.** Step 1 derived `test` and `verify`, and each
-of those commands prompts on first use in each repo. They go in `.claude/settings.local.json` — the
-gates run on this machine, not a teammate's. **Narrow to the commands the sheet names**:
-`Bash(pnpm test:*)` grants the suite, `Bash(pnpm:*)` grants the install and the publish with it. The
-settings file is the record, so no sheet field states it — an `AGENTS.md` line would be the cache bar
-3 rejects.
+**The repo's gates, per repo.** Step 1 derived `test` and `verify`, and each of those commands prompts
+on first use in each repo. opencode permissions live in `opencode.json` (committed at the repo root or
+under `.opencode/`) — there is no per-machine local settings file, so a rule that should not ship goes
+in the user's global `~/.config/opencode/opencode.json`. **Narrow to the commands the sheet names**:
+`"bash": {"pnpm test:*": "allow"}` grants the suite, `{"pnpm:*": "allow"}` grants the install and the
+publish with it. The config is the record, so no sheet field states it — an `AGENTS.md` line would be
+the cache bar 3 rejects.
 
-**The gate before every commit, as the repo's `verify` skill.** opencode runs a project skill
-named `verify` right before a commit (2.1.286; docs-only and tests-only commits skip it), so the
-sheet's `verify` line becomes `.claude/skills/verify/SKILL.md` — the gate then runs in every session,
-lead or not. Write it when the sheet has a `verify` line and no `.claude/skills/verify/` exists; one
-the repo already has is a project seat, left as it is. The body is the line's commands and nothing
-else — the `test` line stays out, since a suite per commit is the cost the sheet's `test` bound exists
-to price:
+**The gate before every commit, as the repo's `verify` skill.** opencode has no pre-commit hook of its
+own, so this is two pieces: write `.opencode/skills/verify/SKILL.md` (the gate the agent runs before a
+commit) and, when the repo wants it enforced regardless of the agent, a `.git/hooks/pre-commit` that
+runs the same commands. Write the skill when the sheet has a `verify` line and no
+`.opencode/skills/verify/` exists; one the repo already has is a project seat, left as it is. The body
+is the line's commands and nothing else — the `test` line stays out, since a suite per commit is the
+cost the sheet's `test` bound exists to price:
 
 ```markdown
 ---
@@ -227,13 +205,14 @@ Run from the repo root: `<the sheet's verify commands>`. Red → fix it before t
 ```
 
 A re-run rewrites the body when the sheet's `verify` line changed and the file still carries that
-description; an edited description means the repo owns it now.
+description; an edited description means the repo owns it now. The `.git/hooks/pre-commit` half is the
+repo's to keep; name it as a gap when the write scope stops it.
 
-**The seats' repo memory, ignored.** The seats carrying `memory: local` write what they learn
-about this repo to `.claude/agent-memory-local/<seat>/` — the scope the harness defines as
-per-machine and kept out of version control, and the repo's `.gitignore` is what keeps it out. Add
-`.claude/agent-memory-local/` to it when no line already covers the path (`git check-ignore -q
-.claude/agent-memory-local/x` answers that), so the first `git add -A` after a build leaves it behind.
+**The seats' repo memory, ignored.** The seats write what they learn about this repo to
+`.opencode/agent-memory/<seat>/` — opencode supplies no agent memory, so `scripts/port.mjs` writes that
+path and its read/write line into each seat (Block Q). The repo's `.gitignore` is what keeps it out:
+add `.opencode/agent-memory/` when no line already covers the path (`git check-ignore -q
+.opencode/agent-memory/x` answers that), so the first `git add -A` after a build leaves it behind.
 
 Completion: every grant traces to evidence the derivation already produced, the `verify` skill
 matches the sheet's line, is the repo's own or is named as a gap for step 6, the memory path is
@@ -250,9 +229,9 @@ Completion: every catalog row for this stack is wired, filed as a slice for its 
 gap for step 6.
 
 ### 2. Read what the repo already says
-Open the repo's `AGENTS.md`, `.claude/rules/*`, `AGENTS.md`, and any nested
-member `AGENTS.md`. That is the whole always-loaded surface, and reading it in one pass is the vantage
-step 3 works from.
+Open the repo's `AGENTS.md` at the root and any nested member `AGENTS.md`, plus any
+`.opencode/` instruction or skill file the repo ships. That is the whole always-loaded surface, and
+reading it in one pass is the vantage step 3 works from.
 
 Completion: every always-loaded file in the repo is read.
 
@@ -372,7 +351,7 @@ The pass's edits, filed lint slices and inbox lines ride as one counted
 clause ("plus 6 cleanups to the project notes"); the diff is there if asked.
 
 **Every file setup would write but was told not to is a gap, named in the return** with its path and
-the limit that stopped it (`.gitignore`: write scope limited to `.claude/`). A skipped `verify` skill,
+the limit that stopped it (`.gitignore`: write scope limited to `.opencode/`). A skipped `verify` skill,
 seat or skill file counts the same, each named on its own line.
 
 Completion: before you send it, check yourself — every line that went in traces to a derivation, and

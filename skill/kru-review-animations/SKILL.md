@@ -1,7 +1,8 @@
 ---
 name: kru-review-animations
 description: Reviews animation and motion code against a high craft bar derived from Emil Kowalski's design engineering philosophy. Default to flagging; approval is earned.
-disable-model-invocation: true
+metadata:
+  opencode/autoinvoke: false
 ---
 
 <!-- vendored from `emilkowalski/skills` (main, sha 6bf2443) → `skills/review-animations`.

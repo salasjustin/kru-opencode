@@ -1,7 +1,6 @@
 ---
 name: kru-superforms
 description: "Superforms 3 (`sveltekit-superforms`) recipes on SvelteKit 3. Use when writing or reviewing a SvelteKit form action, a `superForm` call, or form components in a repo with `sveltekit-superforms` in `package.json`. Not Formsnap internals, not React Hook Form."
-user-invocable: false
 ---
 
 **Superforms fills in what the browser didn't send, and then validates what it filled in.** A missing field is not a missing field — it's a generated default that passes. Two consequences drive the rest: `valid: true` is a claim about the *merged* object, never about what the user typed · the client stores hold values (`NaN`, `Invalid Date`, `"42"`) that `JSON.stringify` renders as something else, so SuperDebug shows you a value the form does not have.

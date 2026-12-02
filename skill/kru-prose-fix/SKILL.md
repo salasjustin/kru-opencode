@@ -1,7 +1,8 @@
 ---
 name: kru-prose-fix
 description: Audit the strings a target renders to the user — labels, helper text, errors, empty states, CTAs, confirms, catalogs — and fix them in place.
-disable-model-invocation: true
+metadata:
+  opencode/autoinvoke: false
 ---
 
 The rendered string is the deliverable and the only thing that moves. The house standard, in one line: **copy says what the UI cannot show, and promises only what the code holds.** The rules behind it live in `ui-patterns` (the text-and-icons group) and `ux-copy`; load both before reading a hunk, and take the reasoning from there — this file carries the classes to look for, not the why.

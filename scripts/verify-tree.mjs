@@ -226,11 +226,11 @@ for (const p of files) {
 
 // --- leftover claude-code vocabulary ---------------------------------------
 // files that name claude code on purpose: the fork's own docs, the rewriter,
-// these checks, the official-source map and eval-review (PATHS_ONLY in
+// these checks and the official-source map (PATHS_ONLY in
 // port.mjs), and the update sweep, whose claude ground is a PORTING.md known gap
-const ABOUT_CLAUDE = /^(README\.md|PORTING\.md|MODELS\.md|SOURCES\.md|scripts\/port\.mjs|scripts\/verify(-tree\.mjs|\.sh)|skill\/kru-update\/|skill\/kru-eval-review\/SKILL\.md|skill\/kru-sky\/|skill\/kru-claude-code-delegation\/)/
+const ABOUT_CLAUDE = /^(README\.md|PORTING\.md|MODELS\.md|SOURCES\.md|scripts\/port\.mjs|scripts\/verify(-tree\.mjs|\.sh)|skill\/kru-update\/)/
 // the old store path is legal only where the move happens and where it's explained
-const STORE_MOVE = /^(README\.md|PORTING\.md|plugin\/kru\.ts|scripts\/kru-store-migrate(\.test)?\.mjs|scripts\/smoke\.sh|scripts\/verify(-tree\.mjs|\.sh))$/
+const STORE_MOVE = /^(PORTING\.md|scripts\/verify-tree\.mjs)$/
 const SCANS = [
   { name: "${CLAUDE_PLUGIN_ROOT}", re: /CLAUDE_PLUGIN_ROOT/, allow: /^(scripts\/port\.mjs|scripts\/verify(-tree\.mjs|\.sh))$/ },
   { name: "~/.claude/kru", re: /(~|\$HOME|homedir\(\)[^\n]*)\/?\.claude\/kru\b|"\.claude", "kru"/, allow: STORE_MOVE },
@@ -242,6 +242,12 @@ const SCANS = [
   { name: "mcp__ tool id", re: /\bmcp__/, allow: /^(PORTING\.md|scripts\/port\.mjs|scripts\/verify-tree\.mjs)$/ },
   { name: "/kru: command", re: /\/kru:[a-z]/, allow: /^(PORTING\.md|scripts\/port\.mjs|scripts\/verify-tree\.mjs)$/ },
 ]
+// this fork runs on opencode and local files only. a claude-harness or cloud
+// surface a merge reintroduces fails here, even if the port's rewrites missed
+// it. scoped to the installed tree and the docs the seats read; PORTING.md is
+// the provenance document and is exempt.
+const NATIVE = /(^|[\s`'"([])claude (mcp|plugin)\b|claude_ai_|CLAUDE_CODE_|CLAUDE_PLUGIN_|\.claude\/(settings|skills|rules|agent-memory)|cloud (vm|session|agent|sandbox|service)|CLAUDE_CODE_REMOTE|KRU_STORE_URL/
+const NATIVE_SCOPE = /^(agent\/|skill\/|command\/|hooks\/|plugin\/|references\/|SOURCES\.md|ROSTER\.md|README\.md|AGENTS\.md)/
 const TEXT = /\.(md|sh|mjs|js|ts|json|ya?ml|txt|html|py)$/
 // wayfinder, vendored verbatim from mattpocock/skills, names two sibling skills
 // kru never vendored; the name dangles on both forks, so it's no port miss
@@ -256,6 +262,11 @@ for (const p of files) {
     for (const [, n] of line.matchAll(/"([a-z0-9-]+)"/g))
       if (!skills.includes(n) && !UNVENDORED.has(n)) fail("claude leftovers", `${r}:${i + 1}: skill tool names "${n}", no skill/${n}/`)
   })
+  if (NATIVE_SCOPE.test(r)) {
+    lines.forEach((line, i) => {
+      if (NATIVE.test(line)) fail("claude leftovers", `${r}:${i + 1}: claude/cloud surface — ${line.trim().slice(0, 120)}`)
+    })
+  }
   for (const scan of SCANS) {
     if (scan.allow.test(r)) continue
     lines.forEach((line, i) => {

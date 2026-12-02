@@ -79,12 +79,11 @@ opencall=$(printf '%s' "$prompt" | tr '\n' ' ' | tr '.' '\n' | grep -viE '(^| )i
 
 # the two texts briefs re-type as paraphrase, which no shingle sees — lead scan 2
 # names these greps.
-# opencode loads its own global AGENTS.md and the user's ~/.claude/CLAUDE.md,
-# so both are always-loaded canon a brief must point at rather than re-type
+# opencode loads its own global AGENTS.md, so it is always-loaded canon a
+# brief must point at rather than re-type
 USER_CANON=""
-for f in "${XDG_CONFIG_HOME:-$HOME/.config}/opencode/AGENTS.md" "$HOME/.claude/CLAUDE.md"; do
-  [ -f "$f" ] && USER_CANON="$USER_CANON $f"
-done
+f="${XDG_CONFIG_HOME:-$HOME/.config}/opencode/AGENTS.md"
+[ -f "$f" ] && USER_CANON="$f"
 if [ -n "$USER_CANON" ]; then
   # a brief naming some other limit — an R2 object cap, a container's memory
   # request, a machine that isn't this one — states a fact about the slice, so
@@ -183,7 +182,7 @@ SHINGLE_REPO=6
 SHINGLE_USER=5
 canon=""
 repo_canon=""
-for f in "$cwd/AGENTS.md" "$cwd/.opencode/AGENTS.md" "$cwd"/.claude/rules/*.md; do
+for f in "$cwd/AGENTS.md" "$cwd/.opencode/AGENTS.md"; do
   [ -f "$f" ] && canon="$canon $f" && repo_canon="$repo_canon $f"
 done
 for f in $USER_CANON "$plugin_root/skill/kru-roster/shared-blocks.md"; do

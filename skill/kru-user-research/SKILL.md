@@ -1,7 +1,6 @@
 ---
 name: kru-user-research
 description: User research plan when the task asks for interview guides, usability tests, survey design, or research questions before building.
-user-invocable: false
 ---
 
 <!-- vendored from the knowledge-work `design` plugin (design@knowledge-work-plugins v1.2.0, sha 15898ec).

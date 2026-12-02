@@ -1,6 +1,5 @@
 #!/usr/bin/env node
-// installs this fork into an opencode config directory, and reports on how it
-// sits beside the claude-code fork when both are present.
+// installs this fork into an opencode config directory.
 //
 // install is a copy rather than a symlink on purpose: the ported prompts carry a
 // {KRU_HOME} placeholder that has to become a real absolute path, and a symlink
@@ -12,13 +11,11 @@ import { join, dirname } from "node:path"
 import { fileURLToPath } from "node:url"
 import { homedir, tmpdir } from "node:os"
 import { execFileSync } from "node:child_process"
-import { migrateStore } from "../scripts/kru-store-migrate.mjs"
 
 const REPO = join(dirname(fileURLToPath(import.meta.url)), "..")
 // the store's cross-project root, as scripts/kru-store.sh resolves it — KRU_HOME
 // is upstream's env var for the store, not this fork's {KRU_HOME} placeholder
 const STORE = process.env.KRU_HOME || join(homedir(), ".kru")
-const CLAUDE_CACHE = join(homedir(), ".claude", "plugins", "cache", "kru", "kru")
 
 const args = process.argv.slice(2)
 const cmd = args.find((a) => !a.startsWith("-")) ?? "help"
@@ -76,7 +73,7 @@ function materialize(src, home) {
 
 const TEXT = /\.(md|sh|ts|mjs|js|json|txt|html|css|py)$/
 // the repo's own checks: they run from a checkout, never from a config dir
-const DEV_ONLY = new Set(["verify.sh", "verify-tree.mjs", "smoke.sh", "hooks.test.sh", "kru-store-migrate.test.mjs"].map((f) => join(REPO, "scripts", f)))
+const DEV_ONLY = new Set(["verify.sh", "verify-tree.mjs", "smoke.sh", "hooks.test.sh", "port.mjs"].map((f) => join(REPO, "scripts", f)))
 const version = () => readFileSync(join(REPO, "VERSION"), "utf8").trim()
 const log = (...a) => console.log(...a)
 
@@ -107,25 +104,6 @@ function copyTree(from, to, home, stats) {
   }
 }
 
-function claudeSide() {
-  if (!existsSync(CLAUDE_CACHE)) return null
-  // numeric per part: a plain sort puts 0.99.0 after 0.148.0
-  const parts = (v) => v.split(/[.+-]/).map((n) => parseInt(n, 10) || 0)
-  const newer = (a, b) => {
-    const [x, y] = [parts(a), parts(b)]
-    for (let i = 0; i < Math.max(x.length, y.length); i++) if ((x[i] ?? 0) !== (y[i] ?? 0)) return (x[i] ?? 0) - (y[i] ?? 0)
-    return 0
-  }
-  const versions = readdirSync(CLAUDE_CACHE).filter((v) => /^\d/.test(v)).sort(newer)
-  return versions.length ? versions[versions.length - 1] : null
-}
-
-function upstreamPin() {
-  // the fork's own version is `<fork>+kru<upstream>`; the pin is the half after +
-  const m = version().match(/\+kru(.+)$/)
-  return m?.[1]
-}
-
 function portCheck() {
   try {
     execFileSync("node", [join(REPO, "scripts", "port.mjs"), "--check", "--quiet"], { stdio: "pipe" })
@@ -154,42 +132,41 @@ function install() {
     copyTree(join(REPO, "skill", dir), join(home, "skill", dir), home, stats)
 
   // the shared state store: briefs, plans, tickets, todos, the learnings inbox.
-  // both forks read and write it, which is what makes a plan portable between them.
-  // an older store under ~/.claude moves first, or the mkdir below would shadow it
-  const moved = migrateStore()
-  if (moved) log(moved)
   mkdirSync(join(STORE, "management"), { recursive: true })
 
-  if (flag("default-agent")) setDefaultAgent(home)
+  writeConfig(home)
 
   log(`installed kru ${version()} → ${home}`)
   log(`  ${stats.written} file(s) written, ${stats.same} unchanged`)
   log(`  agents: kru (primary) + kru/<seat> · commands: /kru/<name> · skills: kru-<name>`)
-  const claude = claudeSide()
-  if (claude) {
-    const pin = upstreamPin()
-    log(`\nclaude-code kru ${claude} is also installed — they share the store at ${STORE}`)
-    if (pin && claude !== pin)
-      log(`  this fork is ported from kru ${pin}; re-port before trusting a contract difference (see PORTING.md)`)
-  }
-  log(`\nnext: opencode, then tab to the \`kru\` agent (or: kru-oc install --default-agent)`)
+  log(`\nnext: opencode, then tab to the \`kru\` agent`)
 }
 
-function setDefaultAgent(home) {
+function writeConfig(home) {
+  if (!flag("default-agent") && !flag("mcp")) return
   const path = join(home, "opencode.json")
   let cfg = {}
   if (existsSync(path)) {
     try {
       cfg = JSON.parse(readFileSync(path, "utf8"))
     } catch {
-      console.error(`cannot parse ${path} — leaving default_agent alone`)
+      console.error(`cannot parse ${path} — leaving opencode.json alone`)
       return
     }
   }
   cfg.$schema ??= "https://opencode.ai/config.json"
-  cfg.default_agent = "kru"
+  if (flag("default-agent")) cfg.default_agent = "kru"
+  if (flag("mcp")) {
+    cfg.mcp ??= {}
+    cfg.mcp.context7 ??= { type: "remote", url: "https://mcp.context7.com/mcp", enabled: true }
+    cfg.mcp["chrome-devtools"] ??= {
+      type: "local",
+      enabled: true,
+      command: ["npx", "-y", "chrome-devtools-mcp@latest", "--headless=true", "--screenshotFormat=webp", "--screenshotMaxWidth=1440"],
+    }
+  }
   writeFileSync(path, JSON.stringify(cfg, null, 2) + "\n")
-  log(`  default_agent: kru → ${path}`)
+  log(`  opencode.json updated → ${path}`)
 }
 
 function uninstall() {
@@ -255,23 +232,8 @@ function doctor() {
 
   existsSync(STORE) ? ok("store", STORE) : bad("store", `${STORE} missing — run: kru-oc install`)
 
-  const claude = claudeSide()
-  const pin = upstreamPin()
-  if (!claude) ok("claude-code kru", "not installed (opencode-only)")
-  else if (pin && claude !== pin) bad("claude-code kru", `${claude} installed, this fork ports ${pin} — see PORTING.md`)
-  else ok("claude-code kru", `${claude} — same upstream, shared store`)
-
   for (const [state, label, detail] of rows) log(`${state === "ok" ? " ✓" : " ✗"} ${label.padEnd(20)} ${detail}`)
   if (rows.some(([s]) => s === "!!")) process.exit(1)
-}
-
-function claudeInstructions() {
-  const pin = upstreamPin()
-  log(`to run the claude-code fork alongside this one, install upstream kru${pin ? ` ${pin}` : ""}:\n`)
-  log(`  claude plugin marketplace add ap-justin/kru`)
-  log(`  claude plugin install kru@kru\n`)
-  log(`both forks then share ${STORE} — the same briefs, plans, tickets, todos and learnings inbox.`)
-  log(`this fork is a port, so the two can differ: \`kru-oc doctor\` compares versions and PORTING.md says what opencode has no equivalent for.`)
 }
 
 switch (cmd) {
@@ -285,18 +247,15 @@ switch (cmd) {
   case "doctor":
     doctor()
     break
-  case "claude":
-    claudeInstructions()
-    break
   default:
     log(`kru-oc ${version()} — kru for opencode
 
-  kru-oc install [--dir <config>] [--default-agent] [--force]
+  kru-oc install [--dir <config>] [--default-agent] [--mcp] [--force]
       copy the team into an opencode config dir (default: ~/.config/opencode)
+      --mcp registers context7 and chrome-devtools in opencode.json
   kru-oc sync                 re-copy after editing the repo (same as install)
-  kru-oc doctor               check the install, the port, and the claude-code side
+  kru-oc doctor               check the install and the port
   kru-oc uninstall            remove what install wrote; never touches the store
-  kru-oc claude               how to add the claude-code fork beside this one
 
 the repo is the source: edit, run \`node scripts/port.mjs\`, then \`kru-oc sync\`.`)
 }

@@ -1,7 +1,6 @@
 ---
 name: kru-stripe
 description: Stripe platform recipes — API version pinning (a webhook endpoint freezes its own), the raw-body signature trap, retry/idempotency/out-of-order webhook handling, the Checkout+Billing object graph, sandboxes vs test mode, restricted keys. Stops where app payment UI begins.
-user-invocable: false
 ---
 
 Claims checked against `docs.stripe.com` (its `.md` twin per page) on 2026-10-26; a rule with no citation is a recipe, and the reason stands beside it. **Never pin a version or a limit from memory** — `docs.stripe.com/llms.txt` opens with that instruction to agents specifically, and this file goes stale the same way training data does.

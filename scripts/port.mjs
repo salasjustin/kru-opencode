@@ -101,7 +101,7 @@ const mcpTool = (name) => name.replace(/^mcp__/, "").replace(/__/g, "_")
 // generic ones, and every replacement is a string the rule can never re-match.
 // ---------------------------------------------------------------------------
 // where a seat keeps what it learned about one repo (Block Q)
-const MEMORY_DIR = ".claude/agent-memory-local"
+const MEMORY_DIR = ".opencode/agent-memory"
 
 const PLUGIN_ROOT = /\$\{CLAUDE_PLUGIN_ROOT\}/g
 
@@ -122,6 +122,14 @@ const REWRITES = [
   [/`skills\/\*`/g, "`skill/kru-*`"],
   [/(^|[\s`('"])skills\/\*\//g, "$1skill/kru-*/"],
   [/(^|[\s`('"])skills\/\{([a-z0-9,-]+)\}\//g, "$1skill/kru-{$2}/"],
+  // a claude-harness surface has no place in this fork: rewrite the CLI verbs
+  // and the two directory/config paths whose opencode counterpart is exact.
+  // the rest (settings keys, plugin verbs) is caught by verify-tree, not guessed.
+  [/\bclaude mcp (add|list|auth|logout)\b/g, "opencode mcp $1"],
+  [/\bclaude plugin list\b/g, "opencode agent list"],
+  [/(~|\$HOME)\/\.claude\/skills/g, "$1/.config/opencode/skill"],
+  [/(^|[\s`('"])\.claude\/skills\//g, "$1.opencode/skills/"],
+  [/\.claude\/agent-memory-local/g, MEMORY_DIR],
   // slash commands: /kru:brief → /kru/brief
   [/\/kru:([a-z0-9-]*)/g, "/kru/$1"],
   [/`\/kru-([a-z0-9-]+)/g, "`/kru/$1"],
@@ -231,11 +239,15 @@ const REWRITES = [
   [/\(\+ `memory: local` on a code-writing seat, Block Q\)/g, "(+ Block Q on a code-writing seat)"],
   // the store's home: upstream argues it from claude's protected-path rule,
   // which opencode doesn't have; here it is the home both forks share, and an
-  // older store under .claude is moved once (scripts/kru-store-migrate.mjs)
   [/\*\*`~\/\.kru\/`, never `~\/\.claude\/kru\/`\*\*: `\.claude` is a protected directory[^\n]*?out of reach entirely\./g,
     "**`~/.kru/`**: the home both forks of this team share, so a plan started in one harness continues in the other. A store this fork's earlier versions kept under `.claude` is moved there once, by `plugin/kru.ts` at load and by `kru-oc install`, and never over a store already there."],
   // the harness itself
   [/\bClaude Code\b/g, "opencode"],
+  // opencode ships no bundled design skill; the design turn is the fork's own
+  // canvas (doop when configured, else local artboards)
+  [/(the )?bundled opencode `design` skill \(designer loads\)/g, "$1designer's canvas (`skill/kru-designer/SKILL.md`)"],
+  [/(the )?bundled opencode `design` skill/g, "$1designer's canvas"],
+  [/claude's bundled canvas surface, which opencode cannot reach/g, "the fork's own artboard surface"],
   // opencode names an MCP tool `<server>_<tool>`, sanitizing the server; claude
   // spelled it `mcp__<server>__<tool>`. a bare `mcp__` is prose about the
   // convention itself, so it becomes the word rather than an empty backtick.
@@ -250,18 +262,49 @@ const HAND_OWNED = new Set(["skill/kru-update/SKILL.md", "PORTING.md", "MODELS.m
 
 // the fork's own checks and the store move: they name claude's vocabulary in
 // order to look for it, so normalizing them would blind the scan
-const FORK_OWNED = /^scripts\/(verify-tree\.mjs|verify\.sh|smoke\.sh|hooks\.test\.sh|kru-store-migrate(\.test)?\.mjs)$/
+const FORK_OWNED = /^scripts\/(verify-tree\.mjs|verify\.sh|smoke\.sh|hooks\.test\.sh)$/
 
 // the official-source map names claude's surfaces on purpose (its design and
 // harness rows say what upstream uses and what this fork does instead), so only
-// the layout and name rules run on it; the prose is hand-owned. eval-review is
-// the same case: it audits a claude code plugin's eval suite, and says so.
-const PATHS_ONLY = new Set(["SOURCES.md", "skill/kru-eval-review/SKILL.md"])
+// the layout and name rules run on it; the prose is hand-owned.
+const PATHS_ONLY = new Set(["SOURCES.md"])
 
 // skills whose subject *is* claude code (the other harness, or a service that
 // runs it): the harness-vocabulary rule that turns "Claude Code" into this
 // fork's "opencode" would invert their meaning, so it is skipped for them
 const CLAUDE_SUBJECT = /^skill\/kru-(claude-code-delegation|sky)\//
+
+// claude-only and cloud-only surfaces this fork does not carry. a merge that
+// reintroduces one is deleted again here, so the runtime stays opencode-native.
+// the fork's own docs may still *name* the provenance (PORTING.md), but no
+// installed prompt, config or script depends on another harness.
+const DROP = [
+  ".claude",
+  ".mcp.json",
+  "skill/kru-eval-review",
+  "skill/kru-sky",
+  "skill/kru-claude-code-delegation",
+  "references/design-sync.md",
+  "references/update-log.md",
+  "scripts/audit.sh",
+  "scripts/audit.test.sh",
+  "scripts/check-skill-paths.sh",
+  "scripts/check-skill-paths.test.sh",
+  "scripts/sync-bot-skills.sh",
+  "scripts/sync-bot-skills.test.sh",
+  "scripts/bot-skills.txt",
+  "scripts/kru-store-migrate.mjs",
+  "scripts/kru-store-migrate.test.mjs",
+]
+
+function dropSurface() {
+  for (const rel of DROP) {
+    const p = join(ROOT, rel)
+    if (!existsSync(p)) continue
+    if (!CHECK) rmSync(p, { recursive: true, force: true })
+    changed.push(rel)
+  }
+}
 
 // references to surfaces opencode has no equivalent for. the port cannot
 // rewrite them — each is a judgment call recorded in PORTING.md — so it counts
@@ -341,6 +384,10 @@ function rewrite(text, seats, { sh = false, pathsOnly = false, keepClaude = fals
   // name); the tree says which, so the rule doesn't have to guess.
   return out.replace(/\bkru:([a-z0-9-]+)/g, (_m, n) => (seats.has(n) ? `kru/${n}` : `kru-${n}`))
 }
+
+// a user-invoked skill carries argument-hint upstream; that key is stripped from
+// the ported file, so command generation reads it from here instead.
+const HINTS = new Map()
 
 const log = (...a) => !QUIET && console.log(...a)
 const changed = []
@@ -494,7 +541,25 @@ function portSkills() {
       problems.push(`${dir}: no frontmatter`)
       continue
     }
-    const lines = fm.raw.split("\n")
+    const hint = field(fm.raw, "argument-hint")
+    if (hint) HINTS.set(dir, hint)
+    // opencode ignores claude's invocation keys, so drop them and express the
+    // user-only set in opencode's own metadata form.
+    let hidden = false
+    const lines = []
+    for (const l of fm.raw.split("\n")) {
+      if (l.startsWith("disable-model-invocation:")) {
+        hidden = /:\s*true\s*$/.test(l)
+        continue
+      }
+      if (/^(allowed-tools|user-invocable|argument-hint):/.test(l)) continue
+      lines.push(l)
+    }
+    if (hidden && !lines.some((l) => /^\s+opencode\/autoinvoke:/.test(l))) {
+      const mi = lines.findIndex((l) => l.startsWith("metadata:"))
+      if (mi === -1) lines.push("metadata:", "  opencode/autoinvoke: false")
+      else lines.splice(mi + 1, 0, "  opencode/autoinvoke: false")
+    }
     const i = lines.findIndex((l) => l.startsWith("name:"))
     if (i === -1) lines.unshift(`name: ${dir}`)
     else lines[i] = `name: ${dir}`
@@ -545,8 +610,10 @@ function portCommands() {
   for (const skill of skillNames()) {
     const src = readF(join(ROOT, "skill", skill, "SKILL.md"))
     const fm = splitFrontmatter(src)
-    const hint = field(fm.raw, "argument-hint")
-    if (!hint && !named.has(skill.replace(/^kru-/, ""))) continue
+    const hint = HINTS.get(skill)
+    // opencode's own mark of a user-only skill: metadata.opencode/autoinvoke false
+    const userOnly = /^metadata:\s*$/m.test(fm.raw) && /^\s+opencode\/autoinvoke:\s*false\s*$/m.test(fm.raw)
+    if (!hint && !userOnly && !named.has(skill.replace(/^kru-/, ""))) continue
     const name = skill.replace(/^kru-/, "")
     wanted.add(`${name}.md`)
     const description = (field(fm.raw, "description") ?? "").split(/(?<=\.)\s/)[0]
@@ -602,6 +669,7 @@ function audit() {
   }
 }
 
+dropSurface()
 portAgents()
 portLead()
 portSkills()

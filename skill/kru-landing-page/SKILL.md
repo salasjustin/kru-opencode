@@ -1,7 +1,6 @@
 ---
 name: kru-landing-page
 description: Landing page structure — which sections a marketing page gets, in what order, as a SECTION deck mounted verbatim. Use when a landing, home, pricing, feature or about page needs structure and copy, when its order doesn't argue, or before it goes to design or build. Post-ship audit is `cro`.
-user-invocable: false
 ---
 
 # landing-page — which structure the page gets, and what earns a place on it
@@ -95,5 +94,5 @@ All three live under `{KRU_HOME}/kru/skills/`.
 | headline formulas, section-type catalogue, CTA formula, page-type guidance | `skill/kru-copywriting/SKILL.md` and `skill/kru-copywriting/references/copy-frameworks.md` |
 | the line edit over copy that exists | `copy-editing/SKILL.md` → *The Seven Sweeps Framework* |
 | the audit of a page already shipped | `cro/SKILL.md` → *CRO Analysis Framework* |
-| mockups drawn around this deck | external **designer** (the bundled opencode `design` skill (designer loads), `landing-page`, `composition` — `{KRU_HOME}/kru/references/designer-handoff.md`) |
+| mockups drawn around this deck | external **designer** (the designer's canvas (`skill/kru-designer/SKILL.md`), `landing-page`, `composition` — `{KRU_HOME}/kru/references/designer-handoff.md`) |
 | the price, the tiers, the research | the business |

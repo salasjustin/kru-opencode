@@ -1,7 +1,8 @@
 ---
 name: kru-accessibility-review
 description: WCAG 2.1 AA accessibility audit of a design or page — keyboard navigation, focus order, touch target size, screen reader/ARIA. Color contrast is the design's, and is audited nowhere on this team. Report-only unless fixes are asked for.
-disable-model-invocation: true
+metadata:
+  opencode/autoinvoke: false
 ---
 
 <!-- vendored from the knowledge-work `design` plugin (design@knowledge-work-plugins v1.2.0, sha 15898ec).

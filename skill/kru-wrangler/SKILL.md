@@ -1,10 +1,9 @@
 ---
 name: kru-wrangler
 description: Run or troubleshoot Wrangler CLI commands and configure Worker projects for local development, Previews, deployment, and Cloudflare resource management.
-user-invocable: false
 ---
 
-<!-- vendored verbatim from `cloudflare/skills` main:skills/wrangler @ 41e0d19 (Apache-2.0; LICENSE kept; `user-invocable: false` added to frontmatter).
+<!-- vendored verbatim from `cloudflare/skills` main:skills/wrangler @ 41e0d19 (Apache-2.0; LICENSE kept; `metadata.opencode/autoinvoke: false` added to frontmatter).
      the Wrangler CLI skill — inspect the project's own wrangler version and config, then retrieve the command
      or config page the task needs. backs the `cloudflare-builder` seat's deploy/config surface.
      re-sync: re-download skill/kru-wrangler/SKILL.md from the cloudflare/skills repo.

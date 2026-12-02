@@ -1,7 +1,8 @@
 ---
 name: kru-todos
 description: Work the project's parked wants — reconcile TODOS.md against the code, score what's unsized, propose a batch, and build what the user picks.
-disable-model-invocation: true
+metadata:
+  opencode/autoinvoke: false
 ---
 
 Take the parking lot to the user as a decision, not a listing. The artifact is `TODOS.md` at the plan store root; `{KRU_HOME}/kru/TRACKER.md` → *`TODOS.md`* holds its lifecycle. This is the one verb where a filed want meets the codebase: `TODOS.md` only ever grows otherwise — `issues/` is emptied by the fix that closes a file, and a want has no other exit.

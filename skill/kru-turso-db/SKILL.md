@@ -1,10 +1,9 @@
 ---
 name: kru-turso-db
 description: Turso (Limbo) — in-process SQLite-compatible database in Rust, ex-libSQL. Use with the `@tursodatabase/*` SDKs (Node, serverless, WASM/OPFS, React Native), Rust `turso`, `pyturso` or `tursogo` — vector/full-text search, CDC, MVCC, encryption, sync. Skip web searches for 'libsql' (legacy).
-user-invocable: false
 ---
 
-<!-- vendored verbatim from `tursodatabase/agent-skills` main:skills/turso-db @ 34ced52 (MIT; LICENSE kept; `user-invocable: false` added to frontmatter).
+<!-- vendored verbatim from `tursodatabase/agent-skills` main:skills/turso-db @ 34ced52 (MIT; LICENSE kept; `metadata.opencode/autoinvoke: false` added to frontmatter).
      Turso's own engine skill — critical rules, SDKs per language, sync, vector/FTS/CDC/MVCC/encryption. backs the `turso-specialist` seat.
      its "do not use `@libsql/client`" line has a live exception the seat prompt carries: Drizzle's stable driver reaches Turso only through it.
      re-sync: re-download skill/kru-turso-db/ from the tursodatabase/agent-skills repo.

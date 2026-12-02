@@ -1,7 +1,8 @@
 ---
 name: kru-reflect
 description: Every stack seat on the repo's sheet re-reads its own lane over a target — working tree, commit, branch, PR, or the code as it stands — against official sources, then the lead scopes, slices and partitions fixes and lands them. No separate code-review seats.
-disable-model-invocation: true
+metadata:
+  opencode/autoinvoke: false
 ---
 
 **Look-back is not in-build review.** Work that already landed gets re-read by the seats that own each stack — against the official sources their definitions name — and then fixed. The seat that wrote a lane knows what it got wrong there: the migration's lock, the session cookie's `sameSite`, the webhook's idempotency key, the loader that fetches on every navigation. Training data is not that source; the sheet's citation is.

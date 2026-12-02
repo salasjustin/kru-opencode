@@ -1,7 +1,8 @@
 ---
 name: kru-design-gallery
 description: The in-repo component gallery — every component and its states on the app's own dev server, maintained as ordinary app code.
-disable-model-invocation: true
+metadata:
+  opencode/autoinvoke: false
 ---
 
 Every component and every state it has, on one page, out of the repo's real parts — with the loop a builder already has: save the file, see it.
@@ -62,5 +63,5 @@ Three things a screen gives a component for free, which a preview supplies itsel
 
 - **Rendered routes** — the states and widths of the running app, and the `file:line` behind a defect: `skill/kru-visual-review/SKILL.md`.
 - **Whether a value is on-system** — the repo's conformance gate, at every commit.
-- **Publishing to people who don't write code** — the sync lane for the **designer** (`{KRU_HOME}/kru/references/design-sync.md`), not the engineering lead.
+- **Publishing to people who don't write code** — the gallery's dev-server route is the surface; open it in the browser for the PM.
 - **Whether the build matches the approved spec** — `visual-reviewer` at 1440 and 375.

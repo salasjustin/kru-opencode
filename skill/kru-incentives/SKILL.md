@@ -1,7 +1,6 @@
 ---
 name: kru-incentives
 description: "Incentives — everyone acts on their own payoff, so design for what they'll actually do, not the intended path. Load when a choice depends on someone taking the extra step, the honest route or the careful one: an ask in a flow, an abuse case, a public contract, a test's assertion."
-user-invocable: false
 ---
 
 Every seat already carries the principle as `## Design for what they'll actually do`; below is what it resolves to per domain.

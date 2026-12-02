@@ -1,7 +1,6 @@
 ---
 name: kru-tdd
 description: Test-driven development. Use when the user wants to build features or fix bugs test-first, mentions "red-green-refactor", or wants integration tests.
-user-invocable: false
 ---
 
 <!-- vendored from `mattpocock/skills` (v1.3.2, sha d1478fc) → `skills/tdd`. Red-green-refactor loop backing the `test-writer` + lead seats. Kept verbatim minus the Codex `agents/openai.yaml` metadata (unused here); re-sync: re-download from https://raw.githubusercontent.com/mattpocock/skills/main/skills/engineering/tdd/. -->

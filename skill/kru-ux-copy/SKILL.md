@@ -1,7 +1,6 @@
 ---
 name: kru-ux-copy
 description: Microcopy, errors, empty states, and CTAs when the task names in-product strings, button labels, confirmations, or onboarding text to write or review.
-user-invocable: false
 ---
 
 <!-- vendored from the knowledge-work `design` plugin (design@knowledge-work-plugins v1.2.0, sha 15898ec).

@@ -1,14 +1,13 @@
 ---
 name: kru-writing-for-agents
 description: Writing documents for agents. Use when creating or editing skills or agent definitions (agent/kru/*.md), when modifying AGENTS.md, or when deciding whether a repo fact you just discovered earns a line in one.
-user-invocable: false
 ---
 
 <!-- vendored from `mattpocock/skills` (v1.3.2, sha d1478fc) → `skills/writing-for-agents`. The team's agent-document authoring standard (was `writing-great-skills` before v1.2.0). Body verbatim minus the Codex `agents/openai.yaml` metadata (unused here). Four deviations, all re-applied after any re-sync — (1) and (2) in the `description`, (3) and (4) one line each in the body: (1) this repo's `agent/kru/*.md` branch, which upstream's omits — `SOURCES.md` and `ROSTER.md` both send seat authoring here, so the pointer has to fire on it; (2) the discovery branch — whether a repo fact just learned earns a line in an always-loaded file. Without (2) the pointer only fires once the decision to write is already made, so a seat that learns something durable mid-build never reaches the cache rule under *Pruning* that answers it; (3) the pointer to `REFUSALS.md` after the *Negation* paragraph — repo-owned material upstream has no branch for, disclosed behind one line so a re-sync costs only that line; (4) the pointer to `CALIBRATION.md` after the opening paragraph — repo-owned, same shape as (3). Re-download from https://raw.githubusercontent.com/mattpocock/skills/main/skills/productivity/writing-for-agents/. -->
 
 Reference for writing any document an agent consumes: a skill, an `AGENTS.md`, a doc reached by a pointer. The packaging differs; the writing does not: the same levers make each one predictable, since the agent takes the same _process_ every run rather than producing the same output.
 
-When you're adding a rule, a worked example, or a prose spec, read [`CALIBRATION.md`](CALIBRATION.md) — where the Claude 5 generation wants judgment, an interface, or a reference instead.
+When you're adding a rule, a worked example, or a prose spec, read [`CALIBRATION.md`](CALIBRATION.md) — where the current model generation wants judgment, an interface, or a reference instead.
 
 When the document you're writing is a skill, read [`SKILL-MECHANICS.md`](SKILL-MECHANICS.md) for frontmatter, invocation choice, and router skills.
 
@@ -27,7 +26,7 @@ A pointer does two jobs: state what the material is, and list the **branches** t
 Every document and pointer you add spends one of two budgets:
 
 - **Context load** is the cost of always-loaded material on the agent's window: an `AGENTS.md` line, a skill description, anything sitting in context every turn, spending tokens and attention whether or not it fires.
-- **Cognitive load** is the cost on whoever invokes the team: which skills exist and when to `read` them. PM bots and cloud agents carry that index in the task and the lead contract; it is not minimised by hiding skills behind slash commands a person was expected to type. Spend ambient description only where a task branch should fire without naming the file; spend deliberate loads everywhere else.
+- **Cognitive load** is the cost on whoever invokes the team: which skills exist and when to `read` them. PM bots and external agents carry that index in the task and the lead contract; it is not minimised by hiding skills behind slash commands a person was expected to type. Spend ambient description only where a task branch should fire without naming the file; spend deliberate loads everywhere else.
 
 Material reached only through a pointer escapes context load at the price of the pointer's own line; material with no pointer at all rides entirely on cognitive load.
 

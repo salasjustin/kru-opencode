@@ -1,7 +1,6 @@
 ---
 name: kru-acp
 description: "Agent Client Protocol (ACP), agent side. Use when writing or reviewing an agent an editor or client launches over stdio: initialize and capabilities, auth methods and the registry check, session/new with client MCP servers, prompt turns, permissions, cancel. v1; v2 is draft."
-user-invocable: false
 ---
 
 **ACP's dangerous failure is the agent that works against its author's test client and fails against everyone else's.** The handshake is small; what breaks is the part each real client checks differently: a capability the client never sent, a cancel that returns an error, a login that needs credentials before `initialize` can answer, a byte on stdout that is not a message. Three consequences drive the file: an omitted capability means *unsupported* · the prompt request's response is what ends a turn · the registry's auth check runs `initialize` with no credentials and reads only the result.

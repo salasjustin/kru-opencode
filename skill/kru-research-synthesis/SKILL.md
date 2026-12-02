@@ -1,7 +1,6 @@
 ---
 name: kru-research-synthesis
 description: Synthesize transcripts, survey results, usability notes, or support tickets into themes and recommendations when the task hands you research artifacts to distill.
-user-invocable: false
 ---
 
 <!-- vendored from the knowledge-work `design` plugin (design@knowledge-work-plugins v1.2.0, sha 15898ec).

@@ -2,7 +2,7 @@
 // the mechanized half of the lead contract, as an opencode plugin. most gates
 // are upstream's shell scripts run through an adapter — the logic stays where
 // upstream edits it, and this file only translates opencode's hook shape into
-// the claude-shaped json those scripts read on stdin.
+// the hook json those scripts read on stdin.
 //
 // two gates have no script left to call: upstream's lead gate and brainstorm
 // guard read the session transcript, which opencode does not expose to a hook,
@@ -15,7 +15,7 @@ import type { Plugin } from "@opencode-ai/plugin"
 import { execFile, execFileSync } from "node:child_process"
 import { existsSync, readFileSync } from "node:fs"
 import { join, dirname } from "node:path"
-import { fileURLToPath, pathToFileURL } from "node:url"
+import { fileURLToPath } from "node:url"
 import { homedir } from "node:os"
 
 // <config>/plugin/kru.ts → <config>, which is what the ported prompts spell as
@@ -24,8 +24,7 @@ const KRU_HOME = dirname(dirname(fileURLToPath(import.meta.url)))
 const HOOKS = join(KRU_HOME, "kru", "hooks")
 // the store's cross-project root, resolved the way scripts/kru-store.sh does.
 // the env var is upstream's name for the store, not this fork's {KRU_HOME}
-// placeholder. shared with the claude-code fork on purpose: a plan, ticket
-// queue or learnings inbox started in one harness continues in the other
+// placeholder
 const STORE = process.env.KRU_HOME || join(homedir(), ".kru")
 const LEDGER_DIR = join(STORE, "audit")
 
@@ -55,7 +54,7 @@ function readOnlyBash(command: string): boolean {
 
 type HookResult = { blocked?: string; stdout?: string }
 
-// the scripts expect claude's hook payload on stdin and answer the way claude's
+// the scripts expect a hook payload on stdin and answer the way a
 // protocol answers: exit 2 with a reason on stderr is a refusal, stdout is json
 // (or context) to hand back.
 function runHook(script: string, payload: unknown, cwd: string, args: string[] = [KRU_HOME]): HookResult {
@@ -115,18 +114,6 @@ const textOf = (parts: any[]): string =>
     .map((p) => String(p.text ?? ""))
     .join("\n")
 
-// the one-time ~/.claude/kru → ~/.kru move lives beside the store scripts so
-// the installer runs the same code; a missing or broken module costs the move,
-// never the session
-async function migrateStore(): Promise<string | null> {
-  try {
-    const mod = await import(pathToFileURL(join(KRU_HOME, "kru", "scripts", "kru-store-migrate.mjs")).href)
-    return mod.migrateStore()
-  } catch {
-    return null
-  }
-}
-
 export const kru: Plugin = async ({ client, directory }) => {
   // session state, not durable: a session either carries the contract or it does
   // not, and the answer dies with the session
@@ -137,7 +124,7 @@ export const kru: Plugin = async ({ client, directory }) => {
   // a seat whose return already went back once without the pass line
   const unstated = new Set<string>()
   // a dispatched seat runs in a child session; every gate here is the lead's,
-  // and claude's hooks see a subagent under its parent's session id
+  // and the hooks see a subagent under its parent's session id
   const children = new Map<string, boolean>()
 
   const markLead = (sessionID?: string) => sessionID && lead.add(sessionID)
@@ -155,9 +142,6 @@ export const kru: Plugin = async ({ client, directory }) => {
 
   const log = (message: string) =>
     client.app.log({ body: { service: "kru", level: "info", message } }).catch(() => {})
-
-  const moved = await migrateStore()
-  if (moved) void log(moved) // not awaited: the server may not answer until init returns
 
   // a repo that never ran /kru/setup gets the reminder once per session's context
   let setupNudge: string | undefined | null = null
@@ -311,7 +295,7 @@ export const kru: Plugin = async ({ client, directory }) => {
       if (event.type !== "session.idle") return
       const sessionID = (event as any).properties?.sessionID
       if (!sessionID || (await isChild(sessionID))) return
-      // every turn end is a save point: a cloud vm is reclaimed without an end event
+      // every turn end is a save point: a session can end without a clean stop event
       await storeSync("stop", sessionID)
       const n = ledgerCount(sessionID)
       if (n && !process.env.KRU_NO_AUDIT) await log(`dispatch audit pending: ${n} dispatch(es)`)

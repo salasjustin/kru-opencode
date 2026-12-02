@@ -1,10 +1,9 @@
 ---
 name: kru-hono
 description: Use when building Hono web applications or when the user asks about Hono APIs, routing, middleware, JSX, validation, testing, or streaming. TRIGGER when code imports from 'hono' or 'hono/*', or user mentions Hono. Use Hono CLI to inspect and test the app.
-user-invocable: false
 ---
 
-<!-- vendored verbatim from `honojs/skills` main:skills/hono @ f8ecd01 (MIT; LICENSE kept; `user-invocable: false` added to frontmatter).
+<!-- vendored verbatim from `honojs/skills` main:skills/hono @ f8ecd01 (MIT; LICENSE kept; `metadata.opencode/autoinvoke: false` added to frontmatter).
      Hono's own agent skill — inline API reference plus the Hono CLI request/batch/snapshot loop. backs the `hono-builder` and `hono-ui-builder` seats.
      its sibling `hono-jsx` (server-rendered pages) is left upstream: the seat builds the API side only.
      re-sync: re-download skill/kru-hono/SKILL.md from the honojs/skills repo.

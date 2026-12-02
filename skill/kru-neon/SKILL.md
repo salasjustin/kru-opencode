@@ -1,7 +1,6 @@
 ---
 name: kru-neon
 description: Neon's serverless driver — WebSocket vs HTTP transport, pooled vs direct endpoints, Drizzle on Neon. Use when wiring or debugging `@neondatabase/serverless` — an intermittent `Connection terminated unexpectedly`, a lost `23505`, a migration on the wrong endpoint. Schema and SQL are `postgres`'s.
-user-invocable: false
 ---
 
 Reproduced on **`@neondatabase/serverless@1.2.0`**, 2026-10-10, run against a stubbed `fetchFunction` with no live endpoint: the listener latch, the HTTP path's connection string and function `password`, the `NeonDbError` shape, the `-pooler` rewrite.

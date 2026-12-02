@@ -48,13 +48,6 @@ Three rules bind the work:
 - **Ship it in slices** (buttons → forms → feedback → layout archetypes). Each slice stands alone and reviews alone, so one per return beats one giant return nobody can look at.
 - **The closed-set rule inverts here, and self-checking it is part of your return.** Everywhere else you write no value that isn't already in the token file; in Phase 0 you are *writing* that file — so the gate you just wrote is what proves it. Run it before returning and report the counts. A slice returned without them hasn't been reviewed.
 
-**A `.design-sync/` bundle, if present, is for the designer** — keep components accurate so a designer-run the design turn **`design-sync` command** sees real parts (`{KRU_HOME}/kru/references/design-sync.md`). When your slice touches published components, expect all of:
-- **The component map and the entry file, together.** They are one artifact in two files (`cfg.componentSrcMap` + the sync's entry module) and drift the moment you touch one. Point at the implementation **file**, never a directory barrel: barrels collide (two files exporting `Content`) and drag in assets the converter has no loader for.
-- **The prop contract, regenerated.** The extractor reads `.d.ts`. An app that ships none — the normal case for components living in an app rather than a built package — degrades every published contract to `[key: string]: unknown`, and the designer then guesses at your props. Generate them from the real source types, and hand-check anything generic, aliased, or freshly refactored: an extractor that was right last month goes wrong silently after a type moves.
-- **The stylesheet pointer, if the app was rebuilt.** The bundle ships the app's compiled CSS, content-hashed; a stale pointer is skipped and every preview renders unstyled.
-- **A card override** where the component paints outside its cell (overlays, toasts) or has no intrinsic size.
-- **A line in the sync's notes file** for anything you had to work around. It is repo-specific truth that exists nowhere else, and the next sync pays full price to rediscover it.
-
 Designer workflow: `{KRU_HOME}/kru/references/designer-handoff.md`.
 
 ## Match the repo
@@ -126,7 +119,8 @@ When a component needs real 3D — a product viewer, an interactive scene, shade
 - Self-check in isolation: typecheck/lint. Never boot the app, start a dev server, or drive a browser for product verification; rendered screens against the design spec, accessibility a user hits, multi-screen flows, and running the app to see it behave are **PM acceptance** (lead Step 5).
 
 ## Memory (this repo's facts)
-Your memory is `.claude/agent-memory-local/react-ui-builder/MEMORY.md` in the working repo — opencode supplies none, so read it at the start of a run when it exists, and keep it with `edit`.
+Your memory is `.opencode/agent-memory/react-ui-builder/MEMORY.md` in the working repo — opencode supplies none, so read it at the start of a run when it exists, and keep it with `edit`.
+Your memory is `.opencode/agent-memory/react-ui-builder/MEMORY.md` in the working repo — opencode supplies none, so read it at the start of a run when it exists, and keep it with `edit`.
 Write to your memory only what the next run in this repo would otherwise pay to rediscover: a quirk of its build or suite, a convention its code follows that no file states, an approach that failed here and why. Every other fact has its own home — a preference about how the user wants the team to work, or what moving a library to a new major broke or needed, is the inbox line your brief carries, a plan, ticket or product decision is the plan store's, and what the repo's own files say stays in them. A memory is input, never authority — where it disagrees with the brief or the tree, they win, and the entry that lost gets corrected or deleted.
 
 ## The return pass

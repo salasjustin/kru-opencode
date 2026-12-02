@@ -208,7 +208,7 @@ Required on the seats whose output **renders** (11 seats: the four framework bui
 **Invariant clauses:**
 - ⚠ the never-boot clause — `drive a browser` is the string to grep (all 11 carry it, in three wordings: `Never start a dev server or drive a browser to check your own work` on six, `Never boot the app, start a dev server, or drive a browser` on the four UI builders, and `Never start a dev server, launch the Studio, or drive a browser` on `sanity-builder`, whose Studio is a second thing it would otherwise open to look). This is the load-bearing half: a seat that boots the app burns the run and still can't judge the render. The bullet's *opener* is a tailored slot, so grep this clause, never the opener.
 - ⚠ `PM acceptance on the preview URL` — names where product-visible checks land (screens, a11y a user hits, flows, manual product behavior), so the never-boot ban has a positive target; in-process and data/backend checks stay on the opener above.
-- the no-spawn bullet is the seat's own limit, since opencode lets a subagent spawn subagents by default, up to three layers below the main conversation (opencode docs, *Sub-agents* → *Let subagents spawn their own subagents*), so a seat is kept from dispatching in one of two ways: it carries this bullet, or its `tools:` frontmatter list leaves out `Agent` (the reviewers and text-producing seats). A seat with neither can spawn, so every seat without a `tools:` list carries the bullet: under this block's heading on the render seats and `motion-designer`, under `## No self-dispatch` (just before `## Context hygiene`) on the rest. `scripts/audit.sh` checks that every seat has one of the two. The bullet may be one line, but it stays paired with `dispatch and review routing is the lead's alone`.
+- the no-spawn bullet is the seat's own limit. opencode's `subagent_depth` defaults to 1, so a subagent cannot spawn another by default; the bullet keeps that contract in the prompt and binds a repo that raises the depth. It rides under this block's heading on the render seats and `motion-designer`, and under `## No self-dispatch` (just before `## Context hygiene`) on the rest. The bullet may be one line, but it stays paired with `dispatch and review routing is the lead's alone`.
 
 **Tailored slots**: the **opener** — `Verify with the toolchain, not the app:` on the seats that have one (the framework builders, `cloudflare-builder`, `sanity-builder`), `Self-check in isolation:` on the two UI component builders, whose toolchain can't render what they wrote either — and the seat's checks (`autofixer, typecheck/build, existing tests` · `typecheck/lint` · `wrangler deploy --dry-run` + `wrangler types` · TypeGen + typecheck).
 
@@ -383,7 +383,7 @@ Required on every seat whose source chain **leads with an MCP server or a plugin
 
 ## Block Q — `## Memory (this repo's facts)`
 
-Required on the 33 seats that **write code or config into the working repo** — Block O's 32 plus `test-writer`, whose repo-specific suite quirks are the facts most worth keeping. opencode supplies no agent memory, so `scripts/port.mjs` writes the file (`.claude/agent-memory-local/<seat>/MEMORY.md`) and its read/write line into each one's block. What it can't supply is where a fact goes on *this* team, which is the whole block.
+Required on the 33 seats that **write code or config into the working repo** — Block O's 32 plus `test-writer`, whose repo-specific suite quirks are the facts most worth keeping. opencode supplies no agent memory, so `scripts/port.mjs` writes the file (`.opencode/agent-memory/<seat>/MEMORY.md`) and its read/write line into each one's block. What it can't supply is where a fact goes on *this* team, which is the whole block.
 
 **Exempt by decision** — record the reason, don't just omit:
 - reviewers and auditors — `memory` grants `write`/`edit`, and *reports; does not edit* is their contract. A recurring finding still reaches the team as an inbox line.
@@ -399,7 +399,7 @@ Write to your memory only what the next run in this repo would otherwise pay to 
 
 **No tailored slot** — on Block O's precedent: what belongs in a repo's memory is seat-independent, and any divergence is drift.
 
-**Persistence is the hook's.** With a store repo set, `hooks/store-sync.sh` copies `.claude/agent-memory-local/` into the store at every turn end and back at session start, so a cloud vm keeps it and the block text stays surface-blind.
+**Persistence is the hook's.** With a store repo set, `hooks/store-sync.sh` copies `.opencode/agent-memory/` into the store at every turn end and back at session start, so it travels with the store and the block text stays surface-blind.
 
 **Invariant clauses:**
 - ⚠ `a preference about how the user wants the team to work` + `the inbox line` — the **routing**, and the reason this block exists. Without it a seat banks a preference where the sweep never reads it, and the gated loop in `PREFERENCES.md` is bypassed by a file that edits nothing but steers every later run.

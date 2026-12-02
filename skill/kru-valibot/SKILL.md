@@ -1,7 +1,6 @@
 ---
 name: kru-valibot
 description: Valibot 1.x recipes. Use when writing or reviewing a Valibot schema, a parse boundary, or issue plumbing in a repo with `valibot` in `package.json`. Not Zod, Yup, or ArkType.
-user-invocable: false
 ---
 
 **Valibot's dangerous failure is the validation that never ran.** Every trap below returns a value: a type guard that says yes to an async schema it never awaited, a coerced truthy string, a fallback that replaced bad data with a typed default, a result whose `output` is populated on failure. Two consequences drive the rest: `success` and `typed` are different flags, and `tsc` is the gate for exactly half of these — the other half compiles clean under `strict`.
@@ -102,7 +101,7 @@ Measured with esbuild 0.28.2 (`--bundle --minify --format=esm`), one two-field o
 A form schema with a pipe per field, a `picklist`, an array, and a forwarded `partialCheck` is 7,249 B. `import * as v from 'valibot'` tree-shakes — the namespace import is the documented form, not a bundle cost.
 
 ## Consult current docs (official sources first)
-`https://valibot.dev/llms.txt` (index; `llms-full.txt`, `llms-api.txt`) is first-party and every page serves Markdown at `.md`. The MCP server (`claude mcp add --transport http valibot https://valibot.dev/mcp`) answers API lookups in one call. Valibot also publishes an agent `SKILL.md` (`valibot.dev/.well-known/agent-skills/valibot/SKILL.md`) — a Zod-vs-Valibot spelling table worth a glance when Zod habits leak into a pipe, and quickstart otherwise; its flag recipe is the `toBoolean` trap above. Verify anything version-sensitive against the installed package.
+`https://valibot.dev/llms.txt` (index; `llms-full.txt`, `llms-api.txt`) is first-party and every page serves Markdown at `.md`. The MCP server (`opencode mcp add --transport http valibot https://valibot.dev/mcp`) answers API lookups in one call. Valibot also publishes an agent `SKILL.md` (`valibot.dev/.well-known/agent-skills/valibot/SKILL.md`) — a Zod-vs-Valibot spelling table worth a glance when Zod habits leak into a pipe, and quickstart otherwise; its flag recipe is the `toBoolean` trap above. Verify anything version-sensitive against the installed package.
 
 ## Recipes
 Pull the one the task needs, not both.

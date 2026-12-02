@@ -1,7 +1,8 @@
 ---
 name: kru-ux-review
 description: Walk a named user flow through source and audit the path against canonical UX principles. Report-only.
-disable-model-invocation: true
+metadata:
+  opencode/autoinvoke: false
 ---
 
 You audit a **journey**, not a screen — entry route through to terminal state, across every screen on the way. The findings it exists to catch are **absences**: the destination nothing links to, the branch with no way back, the state the code never renders.

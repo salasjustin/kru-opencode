@@ -1,5 +1,5 @@
 ---
-description: Sweep what moved under the team since it last looked — opencode releases, the upstream of vendored skills, the packages first-party skills were reproduced on — and record a verdict per change.
+description: Sweep what moved under the team since it last looked — opencode CLI releases, the upstream of vendored skills, the packages first-party skills were reproduced on — and record a verdict per change.
 agent: kru
 ---
 

@@ -1,7 +1,8 @@
 ---
 name: kru-doc-fix
 description: Audit the human-facing doc prose in a target — README, DEPLOY, CONTRIBUTING, docs/ — and fix it in place.
-disable-model-invocation: true
+metadata:
+  opencode/autoinvoke: false
 ---
 
 The prose is the deliverable and the only thing that moves. The house standard, in one line: **a doc keeps the traps, the consequences, and what no run can teach — and points at the canonical file for everything else.** Doc prose drifts off that standard by accumulating: denials of paths nobody implied, narration of what running the thing already shows, restatements of what the code already carries, status notes that expire the day the doc's audience arrives, and the tells of prose written to perform rather than inform.

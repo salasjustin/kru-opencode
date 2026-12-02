@@ -1,7 +1,6 @@
 ---
 name: kru-zig
 description: "Zig 0.17 recipes. Use when writing or reviewing Zig in a repo with `build.zig`: the 0.17 std moves (`std.Io`, `init.gpa`), allocators and leak checks, ReleaseSafe vs Debug, `build.zig.zon` packages, threads and async. Pinned to 0.17; C interop and the language reference are out."
-user-invocable: false
 ---
 
 **Zig's dangerous failure is the one the compiler accepts.** A deprecated declaration still compiles, a leaking test still prints `OK`, an unflushed writer still exits 0, and a module the build graph never told about `-Doptimize` still compiles in Debug. Three consequences drive the file: the std library moved faster than its tutorials (code written from memory of 0.14 fails or rots) · a check only runs in the optimize mode that enables it · the build graph is code, and an option you did not wire through reaches nothing.

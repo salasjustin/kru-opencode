@@ -1,7 +1,8 @@
 ---
 name: kru-brainstorm
 description: Grill an idea like brief does, grounded in the current codebase, and write nothing until the task approves persist.
-disable-model-invocation: true
+metadata:
+  opencode/autoinvoke: false
 ---
 
 `brief` without the pen. Same grill, same codebase grounding, **nothing written** until the task approves persist — so an idea can be tried on and dropped at no cost.

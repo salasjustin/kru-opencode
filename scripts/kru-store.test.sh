@@ -34,8 +34,8 @@ report() {
 }
 
 # run <dir> <args...> [VAR=value...] via env; sets $out and $code.
-# every KRU_* and every surface variable is stripped, so a value set in the
-# parent shell can't make a case pass for the wrong reason.
+# every KRU_* is stripped, so a value set in the parent shell can't make a case
+# pass for the wrong reason.
 run() {
   local dir=$1; shift
   local args=() envs=()
@@ -46,9 +46,7 @@ run() {
       *) $seen_env && envs+=("$a") || args+=("$a") ;;
     esac
   done
-  out=$(cd "$dir" && env -u KRU_HOME -u KRU_PROJECT -u KRU_PROJECT_STORE -u KRU_STORE_URL -u KRU_STORE_REPO \
-    -u CLAUDE_PLUGIN_OPTION_KRU_STORE_REPO -u KRU_NO_AUDIT -u CLAUDE_PLUGIN_OPTION_KRU_NO_AUDIT \
-    -u CLAUDE_CODE_REMOTE -u CLAUDE_PROJECT_DIR \
+  out=$(cd "$dir" && env -u KRU_HOME -u KRU_PROJECT -u KRU_PROJECT_STORE -u KRU_STORE_REPO \
     HOME="$home" ${envs[@]+"${envs[@]}"} bash "$store" "${args[@]}" 2>&1)
   code=$?
 }
@@ -72,20 +70,8 @@ is "home honours KRU_HOME" "$sandbox/elsewhere"
 run "$repo" project
 is "project sits under the cross-project root, keyed by slug" "$home/.kru/management/acme-web"
 
-run "$repo" project CLAUDE_CODE_REMOTE=true
-is "project moves into the clone on a cloud vm" "$repo/.kru"
-
-run "$repo" project CLAUDE_CODE_REMOTE=true KRU_HOME="$sandbox/elsewhere"
-is "an explicit KRU_HOME outranks the cloud default" "$sandbox/elsewhere/management/acme-web"
-
-run "$repo" project CLAUDE_CODE_REMOTE=true KRU_HOME="$sandbox/elsewhere" KRU_PROJECT_STORE="$sandbox/pinned"
-is "KRU_PROJECT_STORE outranks both" "$sandbox/pinned"
-
-run "$repo" project CLAUDE_CODE_REMOTE=true KRU_STORE_REPO=acme/kru-store
-is "a store repo keeps the project half under home on a cloud vm" "$home/.kru/management/acme-web"
-
-run "$repo" project CLAUDE_CODE_REMOTE=true KRU_STORE_REPO=acme/kru-store KRU_PROJECT_STORE="$sandbox/pinned"
-is "KRU_PROJECT_STORE outranks a store repo" "$sandbox/pinned"
+run "$repo" project KRU_PROJECT_STORE="$sandbox/pinned"
+is "KRU_PROJECT_STORE pins the project root" "$sandbox/pinned"
 
 # --- slug: one name across both stores --------------------------------------
 run "$repo" slug
@@ -132,15 +118,8 @@ is "no repo falls back to the cwd's name" "$(basename "$sandbox")"
 run "$repo" slug KRU_PROJECT=acme-oss
 is "KRU_PROJECT outranks the dir name" "acme-oss"
 
-run "$repo" project CLAUDE_CODE_REMOTE=true KRU_STORE_REPO=acme/kru-store KRU_PROJECT=acme-oss
-is "KRU_PROJECT names the plan dir under a store repo" "$home/.kru/management/acme-oss"
-
-# --- backend ----------------------------------------------------------------
-run "$repo" backend
-is "backend is files until a store url says otherwise" "fs"
-
-run "$repo" backend KRU_STORE_URL=https://claude.ai/code/artifact/abc
-is "a store url selects the artifact backend" "artifact"
+run "$repo" project KRU_PROJECT=acme-oss
+is "KRU_PROJECT names the plan dir" "$home/.kru/management/acme-oss"
 
 # --- path: the logical vocabulary -------------------------------------------
 run "$repo" path inbox
@@ -170,71 +149,21 @@ is "a defect file is project-scoped" "$home/.kru/management/acme-web/issues/flak
 run "$repo" path plan/checkout/brief.md
 is "a plan file is project-scoped" "$home/.kru/management/acme-web/plan/checkout/brief.md"
 
-run "$repo" path todos CLAUDE_CODE_REMOTE=true
-is "the project half follows the cloud root" "$repo/.kru/TODOS.md"
-
-run "$repo" path inbox CLAUDE_CODE_REMOTE=true
-is "the cross-project half does not" "$home/.kru/inbox.md"
-
 run "$repo" path agent-memory
 is "agent memory is project-scoped" "$home/.kru/management/acme-web/agent-memory"
-
-run "$repo" path agent-memory CLAUDE_CODE_REMOTE=true KRU_STORE_REPO=acme/kru-store
-is "agent memory follows the store repo on a cloud vm" "$home/.kru/management/acme-web/agent-memory"
 
 run "$repo" path nope
 report "an unknown logical name is a usage error" \
   "$([ "$code" = 64 ] && echo true || echo false)" "exit $code: $out"
-
-# --- proof images stay out of the in-branch root ----------------------------
-cloud_repo="$sandbox/cloud-repo"; mkdir -p "$cloud_repo" && git -C "$cloud_repo" init -q
-resolve_cloud() { (cd "$cloud_repo" && env -u KRU_HOME -u KRU_STORE_REPO -u KRU_PROJECT_STORE HOME="$home" CLAUDE_CODE_REMOTE=true bash "$store" "$@" 2>&1); }
-out=$(resolve_cloud project)
-cg="$cloud_repo/.kru"
-report "the in-branch root ignores proof images from the first resolve" \
-  "$([ "$out" = "$cg" ] && git -C "$cloud_repo" check-ignore -q .kru/plan/x/proof/a.png && git -C "$cloud_repo" check-ignore -q .kru/shots/b.jpg && git -C "$cloud_repo" check-ignore -q .kru/x/login-shots/c.webp && git -C "$cloud_repo" check-ignore -q .kru/_previous/d.gif && git -C "$cloud_repo" check-ignore -q .kru/issues/screenshots/e.png && echo true || echo false)" "got [$out] [$(cat "$cg/.gitignore" 2>&1)]"
-report "a plan file under the in-branch root stays committable" \
-  "$(! git -C "$cloud_repo" check-ignore -q .kru/plan/x/brief.md && echo true || echo false)" ""
-printf '%s\n' 'custom/' >> "$cg/.gitignore"
-resolve_cloud project >/dev/null; resolve_cloud project >/dev/null
-report "a later resolve keeps a hand-added rule and repeats no rule" \
-  "$(grep -qx 'custom/' "$cg/.gitignore" && [ -z "$(sort "$cg/.gitignore" | uniq -d)" ] && echo true || echo false)" "[$(cat "$cg/.gitignore")]"
 
 # --- where: the line a skill reports ----------------------------------------
 run "$repo" where
 report "where says nothing when both roots sit at their defaults" \
   "$([ -z "$out" ] && echo true || echo false)" "got [$out]"
 
-run "$repo" where CLAUDE_CODE_REMOTE=true
-report "where names the in-repo plan store" \
-  "$(contains 'ships in the branch' "$out" && echo true || echo false)" "got [$out]"
-
-run "$repo" where KRU_STORE_URL=https://claude.ai/code/artifact/abc
-report "where names the artifact backend" \
-  "$(contains 'artifact' "$out" && echo true || echo false)" "got [$out]"
-
-run "$repo" where CLAUDE_CODE_REMOTE=true KRU_STORE_REPO=acme/kru-store
-report "where names the store repo, not the branch" \
-  "$(contains 'acme/kru-store' "$out" && ! contains 'ships in the branch' "$out" && echo true || echo false)" "got [$out]"
-
-# --- options: /plugin values fill an unset env var --------------------------
-run "$repo" where CLAUDE_PLUGIN_OPTION_KRU_STORE_REPO=acme/from-option
-report "the store-repo option stands in for an unset KRU_STORE_REPO" \
-  "$(contains 'synced to acme/from-option' "$out" && echo true || echo false)" "got [$out]"
-
-run "$repo" where KRU_STORE_REPO=acme/from-env CLAUDE_PLUGIN_OPTION_KRU_STORE_REPO=acme/from-option
-report "an exported KRU_STORE_REPO outranks the option" \
-  "$(contains 'synced to acme/from-env' "$out" && ! contains 'from-option' "$out" && echo true || echo false)" "got [$out]"
-
-# a switch reads only after sourcing, so these source the resolver directly
-switch() {
-  out=$(env -u KRU_NO_AUDIT -u CLAUDE_PLUGIN_OPTION_KRU_NO_AUDIT HOME="$home" "$@" \
-    bash -c '. "$1"; printf %s "${KRU_NO_AUDIT:-unset}"' _ "$store" 2>&1)
-}
-switch CLAUDE_PLUGIN_OPTION_KRU_NO_AUDIT=true
-is "a switch option set true turns the switch on" "1"
-switch CLAUDE_PLUGIN_OPTION_KRU_NO_AUDIT=false
-is "a switch option set false leaves it off" "unset"
+run "$repo" where KRU_STORE_REPO=acme/kru-store
+report "where names a synced store repo" \
+  "$(contains 'synced to acme/kru-store' "$out" && echo true || echo false)" "got [$out]"
 
 printf '%s passed, %s failed\n' "$pass" "$fail"
 [ "$fail" -eq 0 ]

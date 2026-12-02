@@ -1,7 +1,8 @@
 ---
 name: kru-copy-deck
 description: Write a marketing page's argument and its copy — the section order, the headline, the proof — as a deck the designer and UI builder mount verbatim.
-disable-model-invocation: true
+metadata:
+  opencode/autoinvoke: false
 ---
 
 You commission the **argument** a marketing page makes: which sections it has, in what order, with what strings in them. The output is a SECTION deck — a closed set a designer draws around and a builder mounts without writing a word of its own.
@@ -29,7 +30,7 @@ Relay the return unedited, then:
 - **Lead with the placement.** The deck derives from an awareness stage. A stage the seat guessed is a one-line correction now and a rewritten page later.
 - **The voice is the user's.** The alternatives in the return exist for them to pick from; don't settle a headline on their behalf.
 
-Then hand the deck on: **deck → PM → designer → approved spec → UI builder** — always, including when a design system already exists in the repo. The lead does not run the bundled opencode `design` skill (designer loads) or dispatch builders until the PM attaches that spec.
+Then hand the deck on: **deck → PM → designer → approved spec → UI builder** — always, including when a design system already exists in the repo. The lead does not run the designer's canvas (`skill/kru-designer/SKILL.md`) or dispatch builders until the PM attaches that spec.
 
 ## Boundary
 The argument and the words on a marketing page. The look → the designer's mockups; in-product strings → the design spec; a line edit of existing copy → `skill/kru-copy-editing/SKILL.md` (PM loads when the task names it); a shipped page's conversion → `skill/kru-cro/SKILL.md` (PM loads when the task names it); technical SEO markup → `skill/kru-seo-review/SKILL.md`.

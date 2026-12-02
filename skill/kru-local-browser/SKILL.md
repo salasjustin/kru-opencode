@@ -1,8 +1,6 @@
 ---
 name: kru-local-browser
 description: Drive the running local dev app in a real browser at localhost — QA a change, reproduce a UI bug, measure rendered DOM and computed styles. Use whenever the target URL is localhost.
-allowed-tools: chrome-devtools_new_page, chrome-devtools_navigate_page, chrome-devtools_list_pages, chrome-devtools_select_page, chrome-devtools_close_page, chrome-devtools_take_snapshot, chrome-devtools_take_screenshot, chrome-devtools_emulate, chrome-devtools_resize_page, chrome-devtools_click, chrome-devtools_hover, chrome-devtools_fill, chrome-devtools_fill_form, chrome-devtools_press_key, chrome-devtools_wait_for, chrome-devtools_evaluate_script, chrome-devtools_list_console_messages, chrome-devtools_list_network_requests, read
-user-invocable: false
 ---
 
 <!-- vendored (locally authored — no upstream) → `skills/local-browser`. Thin project wrapper over the `chrome-devtools` MCP server (ChromeDevTools/chrome-devtools-mcp), backing the `skill/kru-visual-review/SKILL.md` and `skill/kru-accessibility-review/SKILL.md` passes. Every fact below was verified against chrome-devtools-mcp@1.7.0 on 2026-08-24 by driving the server directly — re-verify the clamp and the whole-state behaviour after a server upgrade rather than trusting this file. No upstream skill exists → no re-sync source; maintain it here. -->

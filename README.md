@@ -9,7 +9,7 @@ through opencode zen (`MODELS.md`).
 
 You talk to the lead the way you'd talk to an engineering lead. It does the routing.
 
-This is a **port of [kru](https://github.com/ap-justin/kru)**, the Claude Code original, tracking it
+This is a **port of [kru](https://github.com/ap-justin/kru)**, tracking it
 as a git remote: the fork's own rewrites live in `scripts/port.mjs` so an upstream merge is
 re-normalized rather than hand-patched. What opencode has no equivalent for is in `PORTING.md`.
 
@@ -18,7 +18,7 @@ re-normalized rather than hand-patched. What opencode has no equivalent for is i
 git clone https://github.com/salasjustin/kru-opencode
 cd kru-opencode
 node bin/kru-oc.mjs install          # copies into ~/.config/opencode
-node bin/kru-oc.mjs doctor           # checks the install, the port, and the claude-code side
+node bin/kru-oc.mjs doctor           # checks the install and the port
 ```
 Then run `opencode` and **tab to the `kru` agent** — or make it the default with
 `node bin/kru-oc.mjs install --default-agent`.
@@ -26,20 +26,13 @@ Then run `opencode` and **tab to the `kru` agent** — or make it the default wi
 Install is a copy, not a symlink: the prompts carry absolute paths that only exist once a config dir
 is known. The repo stays the source — edit, `node scripts/port.mjs`, then `kru-oc sync`.
 
-### Alongside the Claude Code original
-The two never collide. opencode reads `~/.config/opencode` and `~/.claude/skills`; the Claude plugin
-lives in `~/.claude/plugins/cache`, which opencode never scans. What they **share on purpose** is the
-state store at `~/.kru/` — the same briefs, plans, tickets, todos and learnings inbox, so a
-plan started in one harness continues in the other.
-
-- **Already running kru, adding opencode** → `kru-oc install`. It reports the Claude-side version and
-  warns when this fork's port is behind it.
-- **Running this fork, adding Claude Code later** → `kru-oc claude` prints the two commands.
-- **opencode only** → nothing else to do; the Claude side is never touched.
+### Install
+`kru-oc install` copies the team into `~/.config/opencode`. Add `--mcp` to register context7 and
+chrome-devtools in `opencode.json`, and `--default-agent` to make `kru` the startup agent.
+`kru-oc sync` re-copies after an edit; `kru-oc doctor` checks the install.
 
 Install writes no `AGENTS.md` into the config dir, on purpose: opencode loads **one** global rules
-file — `~/.config/opencode/AGENTS.md` if it exists, otherwise `~/.claude/CLAUDE.md` — so shipping one
-would silently shadow your own global rules.
+file (`~/.config/opencode/AGENTS.md`), so shipping one would silently shadow your own global rules.
 
 ## Requirements
 - **opencode 1.19 or newer**, and **node 22+** for the port and install scripts.
@@ -96,7 +89,7 @@ upstream's shell gates. Each interruption below is one you can turn off.
 | Session start and every turn end, with `KRU_STORE_REPO` set | Pulls, then commits and pushes, the store through that git repo | `export KRU_NO_STORE_SYNC=1` |
 
 It writes outside your repo. Two things land inside it: `/kru/setup`, which edits that repo's
-`AGENTS.md`, and what the seats learn about the repo, in `.claude/agent-memory-local/` (setup
+`AGENTS.md`, and what the seats learn about the repo, in `.opencode/agent-memory/` (setup
 git-ignores it). Every path below is resolved by `scripts/kru-store.sh`; `bash
 ~/.config/opencode/kru/scripts/kru-store.sh where` prints where yours is when it isn't here.
 
@@ -112,9 +105,7 @@ git-ignores it). Every path below is resolved by `scripts/kru-store.sh`; `bash
 Three env vars move it: **`KRU_HOME`** relocates everything (default `~/.kru` — upstream's name for
 the store, unrelated to this fork's install dir), **`KRU_PROJECT`** names the project's store folder
 in place of the repo's folder name, and **`KRU_PROJECT_STORE`** pins one project's plan store.
-`references/store.md` is the whole map. A store kept at `~/.claude/kru/` by this fork's earlier
-versions moves to `~/.kru/` the first time the plugin loads or `kru-oc install` runs — never over a
-`~/.kru/` that already holds files, and not when `KRU_HOME` names another root.
+`references/store.md` is the whole map.
 
 ## Commands
 **Getting started**
@@ -130,7 +121,6 @@ versions moves to `~/.kru/` the first time the plugin loads or `kru-oc install` 
 - `/kru/remember <what you liked>`: bank a preference for the team to absorb later.
 - `/kru/landed`: after the PR merges, sync back onto the base branch.
 - `/kru/text-fix` `[<path> | <branch> | <pr>]`: every text pass the target earns — comments, rendered copy, doc prose, agent docs — in one go. The three verbs under it run alone too: `/kru/comment-fix`, `/kru/prose-fix`, `/kru/doc-fix`.
-- `/kru/eval-review` `[<eval dir>]`: audit a Claude Code plugin eval suite for checks that pass or fail for the wrong reason, and fix them.
 
 **Backlog and tech debt**
 - `/kru/reflect` `[<pr> | <branch> | <commit> | everything]`: every seat looks back over its own lane, then the fixes get scoped, sliced and landed.

@@ -1,7 +1,6 @@
 ---
 name: kru-web-performance
 description: Browser-side performance recipes for any stack — slow interactions (INP), slow first load (LCP), slow next page, layout shift, flicker-free A/B tests. Measure first, then fix in order. Use when a page feels slow or a vital fails. Server caching, CDN and bundler config are out.
-user-invocable: false
 ---
 
 The recipe layer over Chrome's Modern Web Guidance performance guides (`guides/performance/<id>` in `GoogleChrome/modern-web-guidance-src`, Apache-2.0), which are the source. Every claim cites its guide id in `[brackets]`. Platform status was read from `api.webstatus.dev` on 2026-11-14 (`reference/baseline.md`); the three Baseline states and the aging rule are `modern-css`'s.

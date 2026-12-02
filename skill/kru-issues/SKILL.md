@@ -1,7 +1,8 @@
 ---
 name: kru-issues
 description: Work the project's known defects — reconcile issues/ against the code, size each fix, propose a batch, and fix what the user picks.
-disable-model-invocation: true
+metadata:
+  opencode/autoinvoke: false
 ---
 
 Take the defect list to the user as a decision, not a listing. The artifact is `issues/` at the plan store root, one file per bug; `{KRU_HOME}/kru/TRACKER.md` → *`issues/`* holds its lifecycle. Membership is the status: a file exists until the change that fixes its bug deletes it, so an empty dir is a true *no known defects*.

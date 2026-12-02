@@ -1,7 +1,6 @@
 ---
 name: kru-trail
 description: "Trail, the tracker that replaces Linear: products, teams, projects, todos, issues, notes, bot messages. Use to add a todo, file an issue, add a note, triage, update item status, group items in a project, post a status update, message a bot, or import from Linear once. Linear and plan-store defect files are not this skill."
-user-invocable: false
 ---
 
 # Working a product in trail
@@ -58,7 +57,7 @@ Only the `In review: <PR url>` and done comments of *Status flow* name the PR.
 
 The rest goes where its readers look:
 - Code, commits, CI runs and review findings: the PR, in its body, threads and checks.
-- Run state, such as agent ids, run ids and watcher state: the runner that owns the run (on Sky, `sky status <agent>`).
+- Run state, such as agent ids, run ids and watcher state: the runner that owns the run (for example the runner's `status <agent>`).
 - Reports, briefs and plans: the plan store, at the path `scripts/kru-store.sh` resolves (`{KRU_HOME}/kru/references/store.md`).
 - Approval and watcher logs: your session's own scratch, outside the store's `notes/`.
 

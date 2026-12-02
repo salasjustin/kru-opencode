@@ -1,7 +1,8 @@
 ---
 name: kru-visual-review
 description: Compare the rendered UI to the approved design spec at desktop 1440 and mobile 375, plus coverage of states nobody opens — report mismatches and breakage to the builder. Spawns the sweep to a subagent; report-only.
-disable-model-invocation: true
+metadata:
+  opencode/autoinvoke: false
 ---
 
 You review the UI as it actually renders, in a real browser, against the **approved design spec** the PM handed engineering.
@@ -29,7 +30,7 @@ You review the UI as it actually renders, in a real browser, against the **appro
 ## Dispatch — spawn the sweep, never run it in the main thread
 The sweep is browser-driven and pins a thread for minutes; the main thread must stay free. After gathering target + spec context, spawn **`visual-reviewer`** with: target (URL/pages/states/viewports) and spec (mockup paths/links, build spec pointer, states to reach). Everything outside this section is the sweep body that seat executes.
 
-**Two callers, one body.** The lead loads this file or dispatches `visual-reviewer`. `disable-model-invocation` keeps the skill off the ambient menu.
+**Two callers, one body.** The lead loads this file or dispatches `visual-reviewer`. `metadata.opencode/autoinvoke: false` keeps the skill off the ambient menu.
 
 ## Drive the browser via local-browser
 Follow **`local-browser`** — dev server must already be running; use **`emulate`** for 375 (not `resize_page` below ~500px).

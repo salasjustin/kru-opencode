@@ -1,7 +1,6 @@
 ---
 name: kru-find-animation-opportunities
 description: Find motion opportunities read-only — places that should animate but do not — when the task asks what could animate or how to make an interface feel more alive; fixing existing motion is improve-animations.
-user-invocable: false
 ---
 
 <!-- vendored from `emilkowalski/skills` (main, sha 6bf2443) → `skills/find-animation-opportunities`.

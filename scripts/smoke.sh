@@ -41,13 +41,9 @@ check() {
 
 echo "smoke: opencode $("$oc" --version) · $model · $sandbox"
 
-# --- 1. the installer moves an old store before it creates the new one -------
-mkdir -p "$HOME/.claude/kru/management/acme"
-printf 'install-moved\n' >"$HOME/.claude/kru/management/acme/brief.md"
+# --- 1. the installer lays the team down -------------------------------------
 node "$repo/bin/kru-oc.mjs" install >"$sandbox/install.log" 2>&1
 check "kru-oc install succeeds" grep -q '^installed kru' "$sandbox/install.log"
-check "install moved ~/.claude/kru to ~/.kru" test "$(cat "$HOME/.kru/management/acme/brief.md" 2>/dev/null)" = install-moved
-check "install left no ~/.claude/kru behind" test ! -e "$HOME/.claude/kru"
 
 # re-pin every seat and the lead to a model this key reaches
 find "$cfg/agent" -name '*.md' -exec sed -i.bak "s#^model: .*#model: $model#" {} + && find "$cfg/agent" -name '*.md.bak' -delete
@@ -66,19 +62,12 @@ want_skills=$(ls -d "$repo"/skill/kru-* | wc -l | tr -d ' ')
 got_skills=$(jq -r '.[].name' "$sandbox/skills.json" 2>/dev/null | grep -c '^kru-')
 check "opencode loads $want_skills kru skills (got $got_skills)" test "$got_skills" = "$want_skills"
 
-# --- 3. the plugin moves an old store at load ---------------------------------
-# install already made ~/.kru; the move it must still make is an old store
-# appearing beside a new root that holds nothing — an earlier install's
-# empty dirs — so the first case is staged that way
-rm -rf "$HOME/.kru"
-mkdir -p "$HOME/.kru/management" "$HOME/.claude/kru"
-printf 'plugin-moved\n' >"$HOME/.claude/kru/inbox.md"
-# a second token rides the move into the store, where a read-only seat has to
-# reach it: outside the working repo, so opencode's external_directory rule
-# decides whether the seat may read it at all
+# --- 3. the store sits outside the repo ---------------------------------------
+# a read-only seat has to reach the token here: outside the working repo, so
+# opencode's external_directory rule decides whether the seat may read it at all
 store_token="kru-store-$RANDOM$RANDOM"
-mkdir -p "$HOME/.claude/kru/audit"
-printf '%s\n' "$store_token" >"$HOME/.claude/kru/audit/smoke-token.txt"
+mkdir -p "$HOME/.kru/audit"
+printf '%s\n' "$store_token" >"$HOME/.kru/audit/smoke-token.txt"
 
 # --- 4. the lead dispatches a seat --------------------------------------------
 # the token sits in a file the lead is told not to open, so only a seat that
@@ -108,8 +97,6 @@ check "the lead relayed it" grep -qF "SEAT-RETURNED $token" <<<"$answer"
 # the plugin's tool.execute.after hook writes the dispatch ledger — proof the
 # plugin loaded and its adapter ran the shell hook
 check "the plugin logged the dispatch to the store's ledger" bash -c 'cat "$1"/*.jsonl 2>/dev/null | jq -e --arg s "$2" "select(.seat == \$s)" >/dev/null' _ "$HOME/.kru/audit" "$seat"
-check "the plugin moved ~/.claude/kru to ~/.kru at load" test "$(cat "$HOME/.kru/inbox.md" 2>/dev/null)" = plugin-moved
-check "the plugin left no ~/.claude/kru behind" test ! -e "$HOME/.claude/kru"
 
 if [ "$fail" -gt 0 ]; then
   printf '\nsmoke: %d passed, %d failed — logs in %s (SMOKE_KEEP=1 keeps them)\n' "$pass" "$fail" "$sandbox"

@@ -52,7 +52,7 @@ Mechanical, all of it in `scripts/port.mjs`:
   dropped; opencode has no equivalent.
 - **Seat memory** — upstream's `memory: local` has the harness supply a per-repo memory file. opencode
   has none, so the key is dropped and each seat carrying Block Q gets one line naming the file
-  (`.claude/agent-memory-local/<seat>/MEMORY.md`) to read at the start of a run and keep with `edit`.
+  (`.opencode/agent-memory/<seat>/MEMORY.md`) to read at the start of a run and keep with `edit`.
   The path stays claude's, so `store-sync` and `/kru/setup`'s ignore line cover both forks.
 - **The shell hooks' root** — upstream's hooks take the plugin dir as `$1`; here it is the config dir,
   with the support tree under `kru/`, so `$plugin_root/agents` → `$plugin_root/agent/kru`,
@@ -81,9 +81,10 @@ Mechanical, all of it in `scripts/port.mjs`:
 - **Sibling skill links** — a file at a skill's root links a sibling as `../<name>/`; upstream's dirs
   are bare, this fork's carry `kru-`, so the port prefixes the link when `skill/kru-<name>` exists.
   Deeper files resolve `../` inside their own skill, so the pass is scoped to the skill root.
-- **Claude-Code-subject skills** — `sky` and `claude-code-delegation` describe the *other* harness or a
-  service that runs it, so the rule that turns "Claude Code" into "opencode" is skipped for them
-  (`scripts/port.mjs` → `CLAUDE_SUBJECT`); their paths and command names still normalize.
+- **Dropped surfaces** — `scripts/port.mjs` → `DROP` deletes what has no place in this fork, even
+  when a merge brings it back: the `.claude/` config, `.mcp.json`, `sky`, `claude-code-delegation`,
+  `eval-review`, `design-sync`, the upstream release log, and the Claude-layout dev scripts. The
+  runtime is opencode + local files only.
 - **The design chain** — see below.
 
 The script also **warns** (never rewrites) on references to surfaces opencode cannot reach, so a merge
@@ -156,7 +157,7 @@ human read. `scripts/port.mjs` → `HAND_OWNED` holds the list the rules skip en
 | `skill/kru-roster/audit.md` → assertion 1 | upstream dropped the seat-count check with its tagline; this fork still states a count |
 | `agent/kru/ui-designer.md`, `references/ui-practice.md`, `skill/kru-artboards/` | the design chain above |
 | `skill/kru-designer/`, `skill/kru-doop/`, `skill/kru-reflect-design/` | upstream's newer design entry (a doop canvas); it arrives alongside the fork's artboard chain rather than replacing it, since opencode reaches doop only when the user configures its MCP. Reconciling the two is a product call, not a rewrite |
-| `skill/kru-sky/`, `skill/kru-claude-code-delegation/` | they describe Claude Code (the other harness) or Sky, which runs it; `CLAUDE_SUBJECT` keeps the product's name |
+| `skill/kru-sky/`, `skill/kru-claude-code-delegation/` | dropped (`DROP`): they describe another harness, not this one |
 | `ROSTER.md` → *Model tiers* | upstream argues Claude tiers, `effort:` and prompt-cache TTL; here the section is three lines pointing at `MODELS.md`, and `effort:`/`cacheTtl` have no opencode equivalent |
 | `skill/kru-roster/audit.md` → assertion 8 | upstream measures context load with `claude plugin details`; opencode reports none, so the assertion counts description bytes instead |
 | `SOURCES.md` → *Orchestration / harness mechanics* | the lead's own official source: opencode's docs and Context7, not `claude-code-guide` |
@@ -168,12 +169,11 @@ human read. `scripts/port.mjs` → `HAND_OWNED` holds the list the rules skip en
   fails open by design, so a wrong assumption costs the gate, not the session.
 - A dispatched seat runs in a child session; the plugin asks the server for the session's parent to
   exempt it from the lead's gates, and treats a failed lookup as a child.
-- The store moved with upstream from `~/.claude/kru/` to `~/.kru/` (`KRU_HOME`). `scripts/kru-store-migrate.mjs`
-  moves it once — `plugin/kru.ts` at load, `kru-oc install` before it creates the new root — and never
-  over a `~/.kru/` that already holds files, or when `KRU_HOME` names another root.
-- `/kru/eval-review` and `/kru/propagate` came over as upstream wrote them: the first audits a
-  `claude plugin eval` suite, the second carries a release of *this* repo to set-up repos and has
-  not been checked against the fork's install shape.
+- This is a fresh native install: there is no Claude store to migrate. The store lives at `~/.kru`
+  (`KRU_HOME`), and a shared machine can sync it through `KRU_STORE_REPO` (a git checkout).
+- `/kru/eval-review` is **dropped**: opencode has no plugin-eval command for it to audit. `/kru/propagate`
+  came over as upstream wrote it — it carries a release of *this* repo to set-up repos and has not been
+  checked against the fork's install shape.
 - `skill/kru-update`'s "Claude Code" sweep still reads as upstream wrote it (see the table).
 - Nothing re-checks that a zen model id in `scripts/port.mjs` still exists; `opencode models` is the
   check, and a dead id surfaces as a failed run.

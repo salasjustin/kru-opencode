@@ -1,7 +1,6 @@
 ---
 name: kru-fly
 description: Fly.io platform recipes — fly.toml vs the live fleet, secrets and deploy tokens, deploy strategies and release_command, autostop/scale-to-zero, Volumes, private networking, certs, the Machines API, Managed Postgres wiring, Tigris buckets. Stops where app code begins.
-user-invocable: false
 ---
 
 Claims checked against `docs.fly.io` (its `.md` twin per page) on 2026-10-28, and the Tigris section on 2026-11-21; a rule with no citation is a recipe, and the reason stands beside it. Numbers (timeouts, rate limits, retention) are today's — re-read the cited page before relying on one past a platform change.

@@ -67,7 +67,7 @@ The **designer** runs `audit` on a coverage read, ahead of the element half of `
 
 ## Owned elsewhere
 
-- **The values and the look** — the designer's approved spec (the bundled opencode `design` skill (designer loads) + handoff to PM), transcribed once by a builder.
+- **The values and the look** — the designer's approved spec (the designer's canvas (`skill/kru-designer/SKILL.md`) + handoff to PM), transcribed once by a builder.
 - **Whether a consumer resolves to the token file** — the repo's conformance gate, at every commit (`{KRU_HOME}/kru/references/ui-practice.md` → *The conformance gate*).
 - **What components exist and what they render** — `skill/kru-design-gallery/SKILL.md`, on the app's own dev server.
 - **The rendered states and widths** — `skill/kru-visual-review/SKILL.md` checks the build against the approved spec at 1440 and 375, plus coverage states mockups omit.

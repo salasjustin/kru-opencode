@@ -1,7 +1,6 @@
 ---
 name: kru-ark-ui
 description: Ark UI headless components (Zag.js; React/Vue/Solid/Svelte) for accessible interactive primitives — dialog, menu, combobox, select, date-picker, tabs, tooltip, popover, toast. Use when a feature needs a complex primitive (overlay, form control, date picker) built accessibly instead of hand-rolled.
-user-invocable: false
 ---
 
 Ark UI is the **headless component layer** — accessible, unstyled interactive primitives on Zag.js state machines. It's **ambient craft**: you (the framework builder) build the primitive in-place in the route you're already writing, style it against the design tokens, and place it — no separate hand-off. Load this when a feature needs a real interactive primitive (an overlay, a form control, a date picker) done accessibly, and you're deciding whether to reach for Ark, and how to compose it so its built-in a11y actually fires.
@@ -17,7 +16,7 @@ The reach-for-Ark call is the load-bearing judgment — get it wrong and you eit
 
 ## Consult current docs (official sources first)
 Never answer Ark component/API specifics from memory — the part/anatomy API and per-component props move fast, and there are four framework packages. In priority order:
-1. **Ark UI MCP** — install with `claude mcp add ark-ui -- npx -y @ark-ui/mcp`. If connected (`list_components` / `list_examples` / `get_example` / `styling_guide` tools present), use it: `list_components` to find the primitive, `get_example` for the exact anatomy/props for the repo's framework, `styling_guide` for `data-*` attributes / CSS vars / design tokens. Prefer it over everything below.
+1. **Ark UI MCP** — install with `opencode mcp add ark-ui -- npx -y @ark-ui/mcp`. If connected (`list_components` / `list_examples` / `get_example` / `styling_guide` tools present), use it: `list_components` to find the primitive, `get_example` for the exact anatomy/props for the repo's framework, `styling_guide` for `data-*` attributes / CSS vars / design tokens. Prefer it over everything below.
 2. **`llms.txt`** — `https://ark-ui.com/docs/ai/llms.txt` when the MCP isn't connected.
 3. **Context7 fallback** — `ark-ui` (resolve → query-docs) when nothing above is reachable. Verify component names, part names, and props here before writing.
 

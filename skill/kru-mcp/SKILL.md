@@ -1,7 +1,6 @@
 ---
 name: kru-mcp
 description: "MCP client side. Use when an agent or app connects to MCP servers: version negotiation across the initialize and per-request eras, stdio vs streamable HTTP, OAuth for remote servers, tools/list and tools/call. Building a server is extension-builder's (TypeScript) or python-developer's."
-user-invocable: false
 ---
 
 **An MCP client's dangerous failure is the one that works against the one server it was tried on.** The spec has two protocol eras on the wire, two homes for a failed tool call, and a remote server adds an OAuth dance whose every step has a way to succeed against the wrong party. Three consequences drive the file: the server decides which era it speaks and the client finds out by probing · a transport carries its era's rules · a `tools/call` can fail as a protocol error the model cannot fix or as a result the model should read.

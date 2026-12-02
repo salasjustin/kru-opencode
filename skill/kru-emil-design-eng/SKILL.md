@@ -1,7 +1,6 @@
 ---
 name: kru-emil-design-eng
 description: UI polish and motion craft on a component build — animation decisions, interaction feel, and component-level polish when the task is shipping or refining UI.
-user-invocable: false
 ---
 
 <!-- vendored from `emilkowalski/skills` (main, sha 6bf2443) → `skills/emil-design-eng`.

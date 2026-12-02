@@ -1,7 +1,8 @@
 ---
 name: kru-grilling
 description: Stress-test a plan, decision, or idea — one numbered frontier per run with recommended answers; return the round for the PM to answer on the next invocation.
-disable-model-invocation: true
+metadata:
+  opencode/autoinvoke: false
 ---
 
 <!-- vendored from `mattpocock/skills` (v1.3.2, sha d1478fc) → `skills/grilling`. Plan/design stress-test — the engine under `brief` and the lead's Step 2.5 grilling judgment; also feeds `planner`'s input. Kept verbatim minus the Codex `agents/openai.yaml` metadata (unused here); re-sync: re-download from https://raw.githubusercontent.com/mattpocock/skills/main/skills/productivity/grilling/. -->

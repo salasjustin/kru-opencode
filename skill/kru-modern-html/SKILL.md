@@ -1,7 +1,6 @@
 ---
 name: kru-modern-html
 description: Native HTML that replaces a library or hand-rolled JS — <dialog> vs popover, invoker commands, exclusive <details>, inert, constraint validation, <output>, <search>, loading/priority hints. Use before reaching for a headless primitive, wrapper element, or JS the platform ships.
-user-invocable: false
 ---
 
 The **native-element** half of the platform judgment: what HTML now does on its own, and which of those are safe to reach for. Load it when you're about to build an overlay, a disclosure, a form control, or a status message — before you reach for a primitive library or write JS.

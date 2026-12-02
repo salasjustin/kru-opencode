@@ -5,30 +5,14 @@
 #
 # two roots, because the store holds two lifetimes. the CROSS-PROJECT root is
 # the preference loop and the hooks' own bookkeeping: it follows the user, not a
-# repo. the PROJECT root is one project's plan of record. they diverge on a
-# cloud vm, where there is no user level that outlives the session — the clone
-# is the only thing that leaves the machine, so the plan of record goes in it.
+# repo. the PROJECT root is one project's plan of record.
 #
-# precedence, both roots: an explicit env var, then the surface's default.
-# KRU_HOME set means the user has chosen a root and it wins everywhere,
-# cloud included. KRU_STORE_REPO set means the home is a git checkout that
-# hooks/store-sync.sh clones, pulls and pushes, so it outlives the vm and the
-# plan of record stays in it rather than in the branch.
+# precedence: an explicit env var, then the default. KRU_HOME names the
+# cross-project root; KRU_STORE_REPO (optional) makes it a git checkout that
+# hooks/store-sync.sh keeps in sync, so a store shared across machines travels
+# with git.
 #
 # sourcing defines functions and prints nothing.
-
-# the plugin's /plugin options (plugin.json `userConfig`) reach a hook as
-# CLAUDE_PLUGIN_OPTION_<KEY>. each fills the env var of the same name only
-# when that var is unset, so an export or a settings `env` entry still wins —
-# a cloud vm sets KRU_STORE_REPO that way. a boolean option arrives as the
-# string "true" or "false", and only "true" turns a switch on.
-[ -z "${KRU_STORE_REPO:-}" ] && [ -n "${CLAUDE_PLUGIN_OPTION_KRU_STORE_REPO:-}" ] &&
-  export KRU_STORE_REPO="$CLAUDE_PLUGIN_OPTION_KRU_STORE_REPO"
-for _kru_switch in KRU_NO_LEAD_GATE KRU_NO_GATE KRU_NO_AUDIT KRU_NO_STORE_SYNC; do
-  _kru_option="CLAUDE_PLUGIN_OPTION_$_kru_switch"
-  [ -z "${!_kru_switch:-}" ] && [ "${!_kru_option:-}" = "true" ] && export "$_kru_switch=1"
-done
-unset _kru_switch _kru_option
 
 # the repo the session is working in. a linked worktree resolves to the MAIN
 # repo (--git-common-dir), so a slice dispatched into a worktree keeps the same
@@ -42,7 +26,7 @@ kru_repo_root() {
   esac
   common=$(git rev-parse --show-toplevel 2>/dev/null)
   [ -n "$common" ] && { printf '%s' "$common"; return 0; }
-  printf '%s' "${CLAUDE_PROJECT_DIR:-$PWD}"
+  printf '%s' "$PWD"
 }
 
 # one name identifies a project across both stores — the inbox line `skill/kru-remember/SKILL.md`
@@ -63,8 +47,6 @@ kru_slug() {
   name=$(kru_origin_name)
   printf '%s' "${name:-$(basename "$(kru_repo_root)")}"
 }
-
-kru_is_cloud() { [ "${CLAUDE_CODE_REMOTE:-}" = "true" ]; }
 
 kru_home() { printf '%s' "${KRU_HOME:-$HOME/.kru}"; }
 
@@ -91,20 +73,7 @@ kru_ignore_images() {
 
 kru_project() {
   [ -n "${KRU_PROJECT_STORE:-}" ] && { printf '%s' "$KRU_PROJECT_STORE"; return 0; }
-  # no user level survives a cloud vm, so the plan rides in the branch instead.
-  # committed, not ignored: a .kru/ nobody commits dies with the machine.
-  if [ -z "${KRU_HOME:-}" ] && [ -z "${KRU_STORE_REPO:-}" ] && kru_is_cloud; then
-    # it ships in the branch, so proof images under it are ignored from the first resolve
-    kru_ignore_images "$(kru_repo_root)/.kru/.gitignore"
-    printf '%s/.kru' "$(kru_repo_root)"; return 0
-  fi
   printf '%s/management/%s' "$(kru_home)" "$(kru_slug)"
-}
-
-# which backend holds the cross-project root. the project root is always files.
-kru_backend() {
-  [ -n "${KRU_STORE_URL:-}" ] && { printf 'artifact'; return 0; }
-  printf 'fs'
 }
 
 # logical name -> filesystem path. the names are the seam's vocabulary
@@ -136,10 +105,9 @@ kru_path() {
 # the line a skill reports when the store is not where a reader assumes.
 # silent when both roots sit at their local defaults and files hold them.
 kru_where() {
-  local h p b notes=""
-  h=$(kru_home); p=$(kru_project); b=$(kru_backend)
+  local h p notes=""
+  h=$(kru_home); p=$(kru_project)
   [ "$h" != "$HOME/.kru" ] && notes="preferences: $h"
-  [ "$b" = artifact ] && notes="${notes:+$notes; }preferences: artifact store $KRU_STORE_URL"
   [ -n "${KRU_STORE_REPO:-}" ] && notes="${notes:+$notes; }synced to $KRU_STORE_REPO"
   case "$p" in
     "$h/management/"*) ;;
@@ -154,14 +122,13 @@ if [ "${BASH_SOURCE[0]}" = "$0" ]; then
     home)    kru_home; echo ;;
     project) kru_project; echo ;;
     slug)    kru_slug; echo ;;
-    backend) kru_backend; echo ;;
     where)   kru_where ;;
     path)
       [ $# -ge 2 ] || { printf 'usage: kru-store.sh path <logical>\n' >&2; exit 64; }
       kru_path "$2" || { printf 'kru-store: no such logical path: %s\n' "$2" >&2; exit 64; }
       echo ;;
     *)
-      printf 'usage: kru-store.sh home|project|slug|backend|where|path <logical>\n' >&2
+      printf 'usage: kru-store.sh home|project|slug|where|path <logical>\n' >&2
       exit 64 ;;
   esac
 fi

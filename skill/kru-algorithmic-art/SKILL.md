@@ -2,14 +2,13 @@
 name: kru-algorithmic-art
 description: Creating algorithmic art using p5.js with seeded randomness and interactive parameter exploration. Use when users request art made with code, generative art, algorithmic art, flow fields, or particle systems.
 license: Complete terms in LICENSE.txt
-user-invocable: false
 ---
 
 <!-- vendored verbatim from anthropics/skills main:skills/algorithmic-art (official Anthropic skill; LICENSE.txt kept).
      the designer library's code-generated-art path — complements the gen-asset script (AI images/Veo video/rembg cutouts)
      with deterministic p5.js generative art (flow fields, particles, parametric). not installed via a plugin, so vendored like
      react-router. re-sync: re-download SKILL.md + LICENSE.txt + templates/ from
-     raw.githubusercontent.com/anthropics/skills/main/skills/algorithmic-art/. symlinked at ~/.claude/skills/algorithmic-art.
+     raw.githubusercontent.com/anthropics/skills/main/skills/algorithmic-art/. symlinked at ~/.config/opencode/skill/algorithmic-art.
      description trimmed locally — keep on re-sync. -->
 
 Algorithmic philosophies are computational aesthetic movements that are then expressed through code. Output .md files (philosophy), .html files (interactive viewer), and .js files (generative algorithms).
@@ -55,7 +54,7 @@ To capture the ALGORITHMIC essence, express how this philosophy manifests throug
 **CRITICAL GUIDELINES:**
 - **Avoid redundancy**: Each algorithmic aspect should be mentioned once. Avoid repeating concepts about noise theory, particle dynamics, or mathematical principles unless adding new depth.
 - **Emphasize craftsmanship REPEATEDLY**: The philosophy MUST stress multiple times that the final algorithm should appear as though it took countless hours to develop, was refined with care, and comes from someone at the absolute top of their field. This framing is essential - repeat phrases like "meticulously crafted algorithm," "the product of deep computational expertise," "painstaking optimization," "master-level implementation."
-- **Leave creative space**: Be specific about the algorithmic direction, but concise enough that the next Claude has room to make interpretive implementation choices at an extremely high level of craftsmanship.
+- **Leave creative space**: Be specific about the algorithmic direction, but concise enough that the next reader has room to make interpretive implementation choices at an extremely high level of craftsmanship.
 
 The philosophy must guide the next version to express ideas ALGORITHMICALLY, not through static images. Beauty lives in the process, not the final frame.
 
@@ -87,7 +86,7 @@ Algorithmic expression: Randomized circle packing or Voronoi tessellation. Start
 - **ALGORITHMIC PHILOSOPHY**: Creating a computational worldview to be expressed through code
 - **PROCESS OVER PRODUCT**: Always emphasize that beauty emerges from the algorithm's execution - each run is unique
 - **PARAMETRIC EXPRESSION**: Ideas communicate through mathematical relationships, forces, behaviors - not static composition
-- **ARTISTIC FREEDOM**: The next Claude interprets the philosophy algorithmically - provide creative implementation room
+- **ARTISTIC FREEDOM**: The next reader interprets the philosophy algorithmically - provide creative implementation room
 - **PURE GENERATIVE ART**: This is about making LIVING ALGORITHMS, not static images with randomness
 - **EXPERT CRAFTSMANSHIP**: Repeatedly emphasize the final algorithm must feel meticulously crafted, refined through countless iterations, the product of deep expertise by someone at the absolute top of their field in computational aesthetics
 

@@ -1,6 +1,6 @@
 # Designer handoff — mockups, build spec, PM approval
 
-For the **designer** (standalone bot or human) using kru's design skills — the bundled opencode `design` skill (designer loads), `composition`, `design-system`, `design-gallery`, `landing-page`, `ux-principles`, `user-research`, `research-synthesis`, `ux-copy`, `ui-patterns`, `brand-marks`, `algorithmic-art`, gen-asset tooling (`scripts/asset/`), motion skills, and related references. The engineering lead does not run this workflow or dispatch design seats.
+For the **designer** (standalone bot or human) using kru's design skills — `composition`, `design-system`, `design-gallery`, `landing-page`, `ux-principles`, `user-research`, `research-synthesis`, `ux-copy`, `ui-patterns`, `brand-marks`, `algorithmic-art`, gen-asset tooling (`scripts/asset/`), motion skills, and related references. The engineering lead does not run this workflow or dispatch design seats.
 
 `{KRU_HOME}/kru` below is the install dir: the directory above `references/`, when you `read` this file rather than have it injected.
 
@@ -30,11 +30,11 @@ Sweep every frame for these before the final message:
 - **A frame is one screen** — the product as it renders at that width, in one state, theme and mode. A component is drawn in use on a realistic page of the product, never on its own: a badge in a campaigns list, a "Saved" button in a settings form. Nothing on the frame explains the design: no title block, lede, caption, class name, state label or annotation outline. A state the screen can't show alongside another gets its own frame of the same page, named for the state ("Settings · saving"). Notes go on a notes page, or a notes frame beside the screens, naming the screen frames by id, and the build spec keeps them.
 - **Status on the first line** — a status, badge, count or icon beside text that can wrap sits on that text's first line (`{KRU_HOME}/skill/kru-ui-patterns/reference/text-and-icons.md` → *A mark beside a label aligns to the label's first line*). At least one 375 frame shows a wrapped title with its badge on the first line.
 
-## Canvas and the bundled opencode `design` skill (designer loads)
+## Canvas
 
-**No `design` skill and no doop tools:** the bundled skill needs opencode v2.1.265 or later and a session where artifacts are available (the conditions: [artifacts → Availability](https://code.claude.com/docs/en/artifacts#availability)), and `disableBundledSkills` turns it off. A session with neither it nor doop tools to draw on (a canvas the brief names, or one this run creates) stops before the first frame and tells the PM in the final message that the design needs one of the two; it does not substitute loose HTML or PNGs for mockups.
+A session draws on **doop** (`skill/kru-doop/SKILL.md`, when its MCP is configured) or the fork's own **artboards** (`skill/kru-artboards/SKILL.md`, self-contained `.dc.html` files in the repo's design-work path). With neither available, stop before the first frame and tell the PM the design needs one of the two; never substitute loose HTML or PNGs for mockups.
 
-Invoke the bundled opencode `design` skill (designer loads) for artboards and publish:
+Draw the artboards and publish:
 
 - **Directions at bootstrap, screen mockups after** — 2–4 genuinely different directions when the look is unsettled; compose from real parts once a system exists.
 - Run **`composition`** on every artboard before publish; load values files only when choosing a palette, type, or depth (bootstrap or system change).
@@ -68,8 +68,6 @@ A run briefed to revise from a doop canvas's comments leaves `resolve_comment` t
 You talk to the **PM**, not the engineering lead. Decide what you can answer yourself, and say the choice in the spec. Only a question the PM alone can answer (a direction pick between real options, a copy gap nobody has the facts for) goes to the PM in your return; the PM approves before the spec ships to engineering.
 
 ## Sync lane (optional)
-
-Where a React repo maintains `.design-sync/`, the designer keeps the bundle current when designing out of real components — read `{KRU_HOME}/kru/references/design-sync.md`. UI builders maintain repo code; they do not run the sync for you.
 
 ## Owned elsewhere
 

@@ -1,7 +1,8 @@
 ---
 name: kru-todos-loop
 description: Unattended backlog burn on wants — loop `todos` without a per-entry gate until the file cap, when the task names backlog burn or fixing wants without stopping.
-disable-model-invocation: true
+metadata:
+  opencode/autoinvoke: false
 ---
 
 `skill/kru-todos/SKILL.md` with the gate lifted. The loop is `{KRU_HOME}/kru/references/backlog-loop.md` — read it first and run it end to end; this file fills in the want half. `{KRU_HOME}/skill/kru-todos/SKILL.md` is the procedure it reuses by section; its bucket, score, rank and outcome definitions hold here unchanged.

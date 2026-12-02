@@ -1,10 +1,9 @@
 ---
 name: kru-cloudflare
 description: Discover and choose Cloudflare products for apps, APIs, AI agents, storage, networking, and security. Use for architecture and product selection, including when the user describes a need without naming a Cloudflare product; then find the relevant skill or documentation.
-user-invocable: false
 ---
 
-<!-- vendored verbatim from `cloudflare/skills` main:skills/cloudflare @ 49a31e0 (Apache-2.0; LICENSE kept; `user-invocable: false` added to frontmatter).
+<!-- vendored verbatim from `cloudflare/skills` main:skills/cloudflare @ 49a31e0 (Apache-2.0; LICENSE kept; `metadata.opencode/autoinvoke: false` added to frontmatter).
      the first-party Cloudflare product-discovery skill: SKILL.md maps a need to a product, `references/*`
      route per product to developers.cloudflare.com rather than restating it. backs the `cloudflare-builder`
      seat alongside the connected Cloudflare MCP + Context7, and names its sibling skills

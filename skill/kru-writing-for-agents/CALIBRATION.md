@@ -1,8 +1,8 @@
-<!-- repo-owned, not vendored: the model-generation branch of `writing-for-agents`, sourced from Anthropic's "The New Rules of Context Engineering for Claude 5 Generation Models" (claude.dev/blog/the-new-rules-of-context-engineering-for-claude-5-generation-models/). Survives a re-sync of SKILL.md unchanged; SKILL.md's pointer to it is deviation (4) in that file's vendoring note. -->
+<!-- repo-owned, not vendored: the model-generation branch of `writing-for-agents`, sourced from Anthropic's "The New Rules of Context Engineering" post. Survives a re-sync of SKILL.md unchanged; SKILL.md's pointer to it is deviation (4) in that file's vendoring note. -->
 
-# Calibrating for the Claude 5 generation
+# Calibrating for the current model generation
 
-The model-generation branch of [`writing-for-agents`](SKILL.md): what changes when the reader is a Claude 5 generation model. Anthropic cut over 80% of opencode's own system prompt for these models with no measurable eval loss — most of what came out was guardrails written for an older model's worst case. Everything else about writing is the universal reference in `SKILL.md`; this file says where its levers now point.
+The model-generation branch of [`writing-for-agents`](SKILL.md): what changes when the reader is a current-generation model. Anthropic cut over 80% of its own system prompt for these models with no measurable eval loss — most of what came out was guardrails written for an older model's worst case. Everything else about writing is the universal reference in `SKILL.md`; this file says where its levers now point.
 
 ## Judgment over rules
 
@@ -12,7 +12,7 @@ So the first draft of any rule is its **goal**, and the rule survives only where
 
 ## One voice per topic, across layers
 
-A seat runs under a stack — the harness system prompt, the user's `~/.claude/CLAUDE.md`, the repo's `AGENTS.md`, this plugin's seat prompt and shared blocks, the skills it loads, the brief. Each layer can be right alone and contradict the next: _leave documentation as appropriate_ in one, _do not add comments_ in another. The model spends its judgment reconciling the authors instead of the task.
+A seat runs under a stack — the harness system prompt, the user's global `AGENTS.md`, the repo's `AGENTS.md`, this plugin's seat prompt and shared blocks, the skills it loads, the brief. Each layer can be right alone and contradict the next: _leave documentation as appropriate_ in one, _do not add comments_ in another. The model spends its judgment reconciling the authors instead of the task.
 
 Before a rule lands, read what the layers above already say on its topic. Agreement makes the new line a duplicate (*Pruning*); disagreement is a conflict to resolve at its source, never one to win by louder wording or a `⚠`.
 

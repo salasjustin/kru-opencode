@@ -1,7 +1,8 @@
 ---
 name: kru-reflect-design
 description: A designer re-reads its own mockups against the part map, the repo's design system and Kru's design rules, fixes what it finds on the canvas and reports the fixes. Runs before a design run's final message; also invoked by a person on a canvas. Built UI is out of scope.
-disable-model-invocation: true
+metadata:
+  opencode/autoinvoke: false
 ---
 
 `{KRU_HOME}/kru` below is the install dir: the directory two levels above this file, when you `read` it rather than invoke it.

@@ -1,10 +1,9 @@
 ---
 name: kru-durable-objects
 description: Build, debug, or review Cloudflare Durable Objects code for persistent state and coordination.
-user-invocable: false
 ---
 
-<!-- vendored verbatim from `cloudflare/skills` main:skills/durable-objects @ 41e0d19 (Apache-2.0; LICENSE kept; `user-invocable: false` added to frontmatter).
+<!-- vendored verbatim from `cloudflare/skills` main:skills/durable-objects @ 41e0d19 (Apache-2.0; LICENSE kept; `metadata.opencode/autoinvoke: false` added to frontmatter).
      DO class + state/coordination playbook; the `cloudflare` skill routes here and no longer carries
      references/durable-objects itself. re-sync: re-download skill/kru-durable-objects/ from the cloudflare/skills repo. -->
 

@@ -1,7 +1,6 @@
 ---
 name: kru-base-ui
 description: Base UI 1.x recipes (`@base-ui/react`). Use when composing or reviewing a Base UI part — a `render` prop, a trigger or item rendered as another element, a Select/Combobox inside a form — in a repo with `@base-ui/react` in `package.json`. Not Radix, not Ark UI.
-user-invocable: false
 ---
 
 **Base UI's dangerous failure is the composition that renders.** Every trap below mounts, opens and looks right: a trigger that lost its button semantics, a nested `<button>` from Radix muscle memory, a form field that submits a JSON blob where the server expects an id. The part anatomy itself is loud — a `Popup` outside its `Positioner` throws — so the anatomy is a docs lookup and this file is the quiet half.

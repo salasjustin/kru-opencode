@@ -1,7 +1,6 @@
 ---
 name: kru-ui-patterns
 description: "House rules for how a built surface behaves and is put together — form validation and focus, field order, mutation outcomes, per-row control labels, table filters and tabs, statuses, an icon beside a wrapping label, prose to cut, actionable CLI output spans. Behavior, semantics and grouping, plus a few owner's looks a design system can overrule in writing. Load the one group matching your build target."
-user-invocable: false
 ---
 
 Match what you're about to build in the index, load that **one** `reference/` group, leave the rest. Most patterns don't apply to most components, so loading the corpus is the failure this index exists to prevent.

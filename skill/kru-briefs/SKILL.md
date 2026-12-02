@@ -1,7 +1,8 @@
 ---
 name: kru-briefs
 description: Check every brief against what shipped — tick, archive, or resume the effort the user picks.
-disable-model-invocation: true
+metadata:
+  opencode/autoinvoke: false
 ---
 
 Take the efforts to the user as a decision. The artifact is `plan/` at the plan store root, one `<effort>/` dir each; `{KRU_HOME}/kru/TRACKER.md` → *The brief* holds its lifecycle.

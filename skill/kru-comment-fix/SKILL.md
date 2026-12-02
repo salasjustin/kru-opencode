@@ -1,7 +1,8 @@
 ---
 name: kru-comment-fix
 description: Audit the comments in a target — working tree, path, branch or PR — and fix them in place; a comment that excuses surprising code gets the code fixed, and a constraint code can enforce gets enforced.
-disable-model-invocation: true
+metadata:
+  opencode/autoinvoke: false
 ---
 
 <!-- step 5, fix the cause and encode the constraint, adapts ideas from Cursor pstack's `no-comments` skill and `comment-sicko` agent (MIT, commit 2f87c854fe3e2fcda44ca86b46ede35aad3c46b7), in kru's own wording; see SOURCES.md. -->

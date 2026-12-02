@@ -1,7 +1,6 @@
 ---
 name: kru-lism-css
 description: Lism CSS 1.x recipes (`lism-css`). Use when writing or reviewing Lism props or `-prop:value` classes, a responsive value, or custom CSS beside Lism, in a repo with `lism-css` in `package.json` or a `lism-css` stylesheet link. Not Tailwind, not Panda.
-user-invocable: false
 ---
 
 **Lism's dangerous failure is the value that compiles, renders, and paints the default.** The React/Astro components accept any string for a token prop (the types are `WithArbitraryString`), turn a value off the token list into an inline custom property, and the browser drops it at computed-value time — no type error, no console line, an element at `0px` or `16px` that reads as "close enough" in review. Every trap below is that shape; the primitives and the prop abbreviations are loud by comparison and are a docs lookup.
@@ -9,7 +8,7 @@ user-invocable: false
 Reproduced on **`lism-css@1.1.0`** (npm `latest`, run 2026-11-04), React 19, TypeScript 5, `main.css` in headless Chrome 156, Node 24.
 
 ## Consult current docs
-Props, tokens, primitives and their defaults come from the source. `https://lism-css.com/llms.txt` indexes every page, each served as Markdown at `/en/docs/<page>.md`. The MCP (`claude mcp add lism-css -- npx -y @lism-css/mcp`) does the reverse lookups no page does: abbreviation → property (`fz` → `font-size`), the token values, CSS → Lism props. Naming for the repo's own `c--`/`b--` classes and the upstream antipattern catalogue are the first-party `lism-css-guide` skill (`npx lism-cli skill add --claude`; Japanese) — read its `naming.md` before minting a class.
+Props, tokens, primitives and their defaults come from the source. `https://lism-css.com/llms.txt` indexes every page, each served as Markdown at `/en/docs/<page>.md`. The MCP (`opencode mcp add lism-css -- npx -y @lism-css/mcp`) does the reverse lookups no page does: abbreviation → property (`fz` → `font-size`), the token values, CSS → Lism props. Naming for the repo's own `c--`/`b--` classes and the upstream antipattern catalogue are the first-party `lism-css-guide` skill (`npx lism-cli skill add`; Japanese) — read its `naming.md` before minting a class.
 
 ## A value off the token list paints the default
 A token value becomes a class (`p="20"` → `-p:20`); anything else becomes an inline variable behind the bare `-p` class. That inline path is where typos go:

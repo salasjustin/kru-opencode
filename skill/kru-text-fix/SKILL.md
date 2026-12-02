@@ -1,7 +1,8 @@
 ---
 name: kru-text-fix
 description: Run every text pass a target earns — comments, rendered strings, human docs, agent docs — in one go, each under its own standard.
-disable-model-invocation: true
+metadata:
+  opencode/autoinvoke: false
 ---
 
 Four classes of text, four standards, and a real target almost always carries more than one. **One target, one read, every class that fires — each still under its own standard, none of them restated here.**
@@ -26,7 +27,7 @@ Four classes of text, four standards, and a real target almost always carries mo
 
 3. **Run pass by pass, not file by file.** Load one standard, run it over every file that fired it, then move to the next — each pass's classes are a lens, and two cut-lists read at once blur both. A pass no file fired is skipped, and step 6 says so.
 
-4. **The three `-fix` standards carry their own bounds. The agent-doc rows are a standard rather than a pass, so the bounds are here.** Cut what the bars and the levers name: no-ops, duplication, a re-authored rule whose home is elsewhere, cheap caches of what the environment already answers, stale lines, self-description, a prohibition where the positive target reads better, a pointer whose wording is too weak to fire it. Two things stay: **frontmatter `name` and `disable-model-invocation`**, which are API rather than prose — a `description` is prose and in scope — and a **vendored body**, upstream's text, whose disclosed deviations are the only part that is ours.
+4. **The three `-fix` standards carry their own bounds. The agent-doc rows are a standard rather than a pass, so the bounds are here.** Cut what the bars and the levers name: no-ops, duplication, a re-authored rule whose home is elsewhere, cheap caches of what the environment already answers, stale lines, self-description, a prohibition where the positive target reads better, a pointer whose wording is too weak to fire it. Two things stay: **frontmatter `name` and `metadata.opencode/autoinvoke: false`**, which are API rather than prose — a `description` is prose and in scope — and a **vendored body**, upstream's text, whose disclosed deviations are the only part that is ours.
 
    **Fixed wording stays fixed.** In an always-loaded agent doc, a line matching a block under `{KRU_HOME}/skill/kru-setup/sheet.md` → *Fixed wording* is left as written, and the report names each one.
 

@@ -1,7 +1,6 @@
 ---
 name: kru-vercel
 description: Vercel platform recipes — environments incl. Pro/Enterprise custom ones, env-var scoping and system vars, deploy/preview/rollback mechanics, choosing Node vs Edge vs Fluid compute, function config/limits, domains, vercel.json vs framework-config precedence. Stops at Cloudflare's edge.
-user-invocable: false
 ---
 
 Claims checked against `vercel.com/docs` (its `.md` twin per page) on 2026-10-26; a rule with no citation is a recipe, and the reason stands beside it. Numbers (durations, memory, bundle size) are today's — cite `vercel.com/docs/functions/limitations` for current ones rather than trusting the figure here past a platform change.

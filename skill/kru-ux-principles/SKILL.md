@@ -1,7 +1,6 @@
 ---
 name: kru-ux-principles
 description: UX principles from the canon (Krug, Norman, Nielsen, Yablonski, Cooper), each with the code signal that betrays it and the fix. Use when auditing a user flow for usability defects, specifying the states a flow must handle, or when another skill needs the mechanism behind an interaction decision.
-user-invocable: false
 ---
 
 Canonical UX principles, written for an agent that has **only the source** — no browser, no screenshots. Each entry pairs the principle with its **signal**: what violating it looks like in real component code.

@@ -1,7 +1,8 @@
 ---
 name: kru-issues-loop
 description: Unattended backlog burn on defects — loop `issues` without a per-entry gate until the file cap, when the task names backlog burn or fixing bugs without stopping.
-disable-model-invocation: true
+metadata:
+  opencode/autoinvoke: false
 ---
 
 `skill/kru-issues/SKILL.md` with the gate lifted. The loop is `{KRU_HOME}/kru/references/backlog-loop.md` — read it first and run it end to end; this file fills in the defect half. `{KRU_HOME}/skill/kru-issues/SKILL.md` is the procedure it reuses by section; its bucket, rank and outcome definitions hold here unchanged.

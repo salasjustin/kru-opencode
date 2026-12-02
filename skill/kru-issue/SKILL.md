@@ -1,7 +1,8 @@
 ---
 name: kru-issue
 description: Open a defect file in the project's plan store from what the user just said, un-investigated. PM loads when no task is running to sweep from.
-disable-model-invocation: true
+metadata:
+  opencode/autoinvoke: false
 ---
 
 Write the defect file from what the user just told you and get out. They hit something *wrong* and want it recorded before it evaporates. See `{KRU_HOME}/kru/TRACKER.md` → *`issues/`* for the artifact's lifecycle — you don't need to read it to run this.

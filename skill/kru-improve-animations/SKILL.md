@@ -1,14 +1,15 @@
 ---
 name: kru-improve-animations
 description: Motion roadmap — audit animation code read-only and write prioritized implementation plans when the task asks to improve animations, audit motion, or fix motion across the codebase (not a single-diff review).
-disable-model-invocation: true
+metadata:
+  opencode/autoinvoke: false
 ---
 
 <!-- vendored from `emilkowalski/skills` (main, sha 6bf2443) → `skills/improve-animations`.
      Emil Kowalski (Sonner, Vaul, animations.dev) — the reference source for web-animation craft;
      no first-party animation source exists, so this authored pack is the legitimate backing.
      User-invoked motion audit; the build-side pack rides ambiently with the UI component builders (`react-ui-builder`/`svelte-ui-builder`).
-     **Local deviation:** `disable-model-invocation: true` — non-interactive default; the PM or lead `read`s this file when the task names a motion roadmap (upstream is interactive).
+     **Local deviation:** `metadata.opencode/autoinvoke: false` — non-interactive default; the PM or lead `read`s this file when the task names a motion roadmap (upstream is interactive).
      Kept verbatim; re-sync: re-download from https://raw.githubusercontent.com/emilkowalski/skills/main/skills/improve-animations/.
      description trimmed locally — keep on re-sync. -->
 
