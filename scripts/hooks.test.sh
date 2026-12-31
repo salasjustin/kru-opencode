@@ -59,6 +59,17 @@ check "the refusal names the coordinate" grep -q 'coordinates' <<<"$out"
 handoff kru/node-developer "Add a --json flag to the export command (the \`exportCommand\` handler in src/cli.ts) and cover it with a test."
 check "check-handoff passes a clean brief" test "$code" = 0
 check "check-handoff supplies the learnings channel" bash -c 'jq -e ".hookSpecificOutput.updatedInput.prompt | contains(\"inbox.md\")" <<<"$1" >/dev/null' _ "$out"
+# the grouping scan only logs, so an error in it refuses nothing: hold the log
+# line it writes, for a sheet in either harness's spelling
+mkdir -p "$work/.agents/rules"
+for sep in / :; do
+  file=apps/api/export$([ "$sep" = / ] && echo -slash || echo -colon).ts
+  printf -- '- **api** → `kru%shono-builder` — `apps/api/`\n- **cli** → `kru%snode-developer` — `apps/cli/`\n' "$sep" "$sep" >"$work/.agents/rules/kru.md"
+  handoff kru/node-developer "Add a --json flag to the \`exportCommand\` handler in $file and cover it with a test."
+  check "check-handoff reads a kru${sep}<seat> sheet without an error" bash -c '[ "$1" = 0 ] && jq -e . <<<"$2" >/dev/null 2>&1' _ "$code" "$out"
+  check "a file in another seat's directory is logged (kru${sep}<seat> sheet)" grep -rqs "$file.*hono-builder" "$KRU_HOME"
+done
+rm -rf "$work/.agents"
 handoff kru/no-such-seat "anything at src/cli.ts:42"
 check "check-handoff ignores a seat that is not on the team" test "$code" = 0
 check "refusal logged to the store" test -s "$KRU_HOME/refusals.jsonl"

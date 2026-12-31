@@ -292,8 +292,8 @@ shadow=""
 # so an owner counts only when it is a seat.
 lanes=""
 for f in "$cwd/.agents/rules/kru.md" "$cwd/AGENTS.md"; do
-  [ -f "$f" ] && lanes="$lanes$(grep -E 'kru/[a-z-]+' "$f" | awk '{
-    if (!match($0, /kru/[a-z-]+/)) next
+  [ -f "$f" ] && lanes="$lanes$(grep -E 'kru[:\/][a-z-]+' "$f" | awk '{
+    if (!match($0, /kru[:\/][a-z-]+/)) next
     owner = substr($0, RSTART + 4, RLENGTH - 4); rest = $0
     while (match(rest, /`[^` ]+\/[^` ]*`/)) {
       d = substr(rest, RSTART + 1, RLENGTH - 2); sub(/\/+$/, "", d)
