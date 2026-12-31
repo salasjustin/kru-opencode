@@ -89,7 +89,7 @@ Mechanical, all of it in `scripts/port.mjs`:
   when a merge brings it back: the `.claude/` config, `.mcp.json`, `sky`, `claude-code-delegation`,
   `eval-review`, `design-sync`, the upstream release log, and the Claude-layout dev scripts. The
   runtime is opencode + local files only.
-- **The design seats** — upstream removed the four design subagents in v0.156.0, and this fork carries the same 41 seats as upstream; what opencode lacks for a designer session is below.
+- **The design seats:** upstream removed the four design subagents in v0.156.0, and this fork carries the same 41 seats as upstream; what opencode lacks for a designer session is below.
 
 The script also **warns** (never rewrites) on references to surfaces opencode cannot reach, so a merge
 that reintroduces one is seen. The residue today is intentional: `SOURCES.md` spends a few lines
@@ -99,7 +99,7 @@ saying what upstream uses and what this fork does instead.
 
 **The design canvas.** A design session loads upstream's `designer` skill (`skill/kru-designer/SKILL.md`), which draws on a **doop canvas** (`skill/kru-doop/`) and re-checks its frames with `skill/kru-reflect-design/`; it needs the doop MCP configured, and the skill's stop line covers a session without it. opencode reaches neither Claude Design's canvas editor nor a claude.ai/design project, and the `design-sync.md` bundle targets Claude Design's command, so `DROP` removes it.
 
-**The `Artifact` tool** — claude.ai publishing has no opencode equivalent (`TOOLS` → `Artifact: null`); the `algorithmic-art` skill writes a local HTML file instead.
+**The `Artifact` tool.** claude.ai publishing has no opencode equivalent (`TOOLS` → `Artifact: null`); the `algorithmic-art` skill writes a local HTML file instead.
 
 **A blocking stop hook.** Upstream refuses the end of a turn that dispatched seats until the dispatch
 auditor runs. opencode has no hook that can block a turn's end, so the nudge is a standing line
@@ -135,7 +135,7 @@ human read. `scripts/port.mjs` → `HAND_OWNED` holds the list the rules skip en
 |---|---|
 | `README.md`, `PORTING.md`, `MODELS.md` | the fork's own documents; they name both harnesses on purpose |
 | `SOURCES.md` → prose | the official-source map names claude's surfaces on purpose. It is `PATHS_ONLY` in `scripts/port.mjs`: the layout and name rules run on it, the vocabulary rules don't, and the design, orchestration and vendoring rows are rewritten by hand |
-| `skill/kru-update/SKILL.md` | hand-owned: its "Claude Code" ground is about the *other* harness's releases — this fork's equivalent ground is opencode's. The fork keeps its own `opencode.md`/`reviewed.md`; `libs.md` and `vendored.md` track upstream and are normalized by `scripts/port.mjs`, whose `DROP` removes upstream's `claude.md` |
+| `skill/kru-update/SKILL.md` | hand-owned: its "Claude Code" ground is about the *other* harness's releases, while this fork's equivalent ground is opencode's. The fork keeps its own `opencode.md`/`reviewed.md`; `libs.md` and `vendored.md` track upstream and are normalized by `scripts/port.mjs`, whose `DROP` removes upstream's `claude.md` |
 | `skill/kru-setup/references/grants.md` | upstream writes Claude permission/settings docs; this fork states opencode `opencode.json` permissions and the user-level store grants |
 | `ROSTER.md` → `update` row | follows the fork's `skill/kru-update/` (opencode ground, `/kru/update`); `scripts/port.mjs` keeps the fork's row over upstream's `claude\|vendored\|libs` line |
 | `ROSTER.md` → `Model tiers` | upstream argues Claude tiers, `effort:` and prompt-cache TTL; `scripts/port.mjs` keeps the fork's three paragraphs pointing at its `ZEN`/`SEATS` map and `MODELS.md`, since neither key has an opencode equivalent |

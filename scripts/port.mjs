@@ -52,7 +52,7 @@ const SEATS = {
   // vision
   "visual-reviewer": { model: ZEN.vision, temperature: 0.1 },
   "accessibility-reviewer": { model: ZEN.vision, temperature: 0.1 },
-  // mechanical — no temperature: the provider default applies
+  // mechanical
   "dispatch-auditor": { model: ZEN.mechanical },
 }
 const DEFAULT_SEAT = { model: ZEN.coding }
@@ -260,8 +260,7 @@ const REWRITES = [
   [/\bmcp__[A-Za-z0-9_-]*/g, (m) => m.slice(5).replace(/__/g, "_") || "MCP"],
 ]
 
-// ROSTER.md rows for skills DROP removes, and the fork's own `update` row
-// (its scope names opencode, not Claude Code).
+// the fork's own `update` row in ROSTER.md (its scope names opencode, not Claude Code)
 const ROSTER_UPDATE_ROW =
   "- **`update`** (`skill/kru-update/`) — **self-contained user-invoked maintenance skill**: `/kru/update [opencode|vendored|libs]` sweeps the three grounds that move under the plugin — the opencode releases above the mark (`opencode.md`), each vendored copy's provenance sha against upstream's head (`vendored.md`), each first-party skill's `Reproduced on` pin against the registry and the release notes for the range (`libs.md`) — and returns a verdict per change with the file it lands in. **The thing on disk is the authority and the announcement is the lead**: a candidate frontmatter key is confirmed in `opencode debug agent <name>`, a subcommand against its `--help`, an upstream commit against its diff, a release note against the identifiers the skill claims. It writes `reviewed.md` and nothing else — one section per ground, declines recorded with their reason so the next sweep doesn't re-litigate them; wiring an adoption is `/kru/roster`'s, a re-sync or re-verification is `/kru/roster author <name>` → *Refresh*. **User-invoked** for the same reason as `todo`/`issue`: a sweep the agent can fire is a network fetch and a prompt-text rewrite nobody asked for."
 
@@ -603,9 +602,6 @@ function portText() {
     let src = HAND_OWNED.has(rel)
       ? before
       : rewrite(before, seats, { sh: rel.endsWith(".sh"), pathsOnly: PATHS_ONLY.has(rel), keepClaude: CLAUDE_SUBJECT.test(rel) })
-    // a file at a skill's root links a sibling as `../<name>/`; upstream's dirs
-    // are bare, this fork's carry the kru- prefix. deeper files resolve `../`
-    // inside their own skill, so the pass is scoped to the root only
     if (rel === "ROSTER.md") {
       src = src.replace(/(^## Model tiers\n)[\s\S]*?(?=^## |(?![\s\S]))/m, `$1${ROSTER_MODEL_TIERS}\n\n`)
       src = src.replace(/^- \*\*`update`\*\*.*$/m, ROSTER_UPDATE_ROW)
@@ -619,6 +615,9 @@ function portText() {
         src = src.replace(new RegExp("^- \\*\\*`" + name + "`\\*\\*[^\\n]*(?:\\n(?![-#\\n]).*)*\\n?", "gm"), "")
       }
     }
+    // a file at a skill's root links a sibling as `../<name>/`; upstream's dirs
+    // are bare, this fork's carry the kru- prefix. deeper files resolve `../`
+    // inside their own skill, so the pass is scoped to the root only
     if (/^skill\/kru-[^/]+\/[^/]+\.md$/.test(rel))
       src = src.replace(/\]\(\.\.\/([a-z0-9-]+)\//g, (m, n) =>
         existsSync(join(ROOT, "skill", `kru-${n}`)) ? `](../kru-${n}/` : m,

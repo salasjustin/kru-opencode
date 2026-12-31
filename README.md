@@ -3,7 +3,7 @@
 *(said “crew”)*
 
 An engineering team for **opencode**. A primary `kru` agent scopes the work, detects the stack, and
-routes it to 41 specialist subagents — builders, reviewers, platform — each pinned to its
+routes it to 41 specialist subagents (builders, reviewers, platform), each pinned to its
 framework's official source rather than to training data, and each **on the model its seat is worth**
 through the Vercel AI Gateway (`MODELS.md`).
 
@@ -60,7 +60,7 @@ file (`~/.config/opencode/AGENTS.md`), so shipping one would silently shadow you
   { "mcp": { "context7": { "type": "remote", "enabled": true, "url": "https://mcp.context7.com/mcp" } } }
   ```
 - **Optional, for generated image/video assets:** `GOOGLE_API_KEY` (Google AI Studio) and a one-time
-  `npm` on the PATH — the asset script installs its own deps on first run. Without them the designer
+  `npm` on the PATH (the asset script installs its own deps on first run). Without them the designer
   library's gen-asset script reports what's missing instead of shipping a placeholder.
 
 ## First run
