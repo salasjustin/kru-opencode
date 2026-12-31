@@ -25,7 +25,7 @@ the tree is not normalized (the installer refuses to build an un-normalized tree
 | `skills/<name>/` | `skill/kru-<name>/` | opencode's skill namespace is flat and global, and the loader requires the frontmatter `name` to match its directory |
 | — | `command/kru/<name>.md` | opencode keeps commands separate from skills; one is generated per user-invoked skill (`argument-hint` upstream, or named as `/kru/<name>` in ported prose) |
 | `hooks/hooks.json` + 12 `.sh` | `plugin/kru.ts` + 7 `.sh` | opencode hooks are a TS plugin. `check-handoff`, `lead-first`, `log-dispatch`, `log-return`, `setup-nudge`, `store-sync` and the shared `readonly-bash` test run behind an adapter; `require-lead` and `brainstorm-guard` read a transcript opencode doesn't expose, so the plugin tracks their state itself; `nudge-audit` became a system line and `check-task-tools` has nothing to check (opencode's `todowrite` is always on). `lead-first` is upstream's SessionStart reminder to load the entry contract; opencode has no SessionStart output, so the plugin appends it to the system prompt once per session |
-| `hooks/*.test.sh`, `TESTING.md`, `evals/`, `.claude/` | — | upstream's hook tests take the plugin root as laid out upstream, its evals run under `claude plugin eval`, and `.claude/` is its own release tooling; none runs here. `scripts/kru-store.test.sh` stays, and `scripts/hooks.test.sh` runs the ported hooks against an installed tree |
+| `hooks/*.test.sh`, `TESTING.md`, `evals/`, `.claude/` | — | upstream's hook tests take the plugin root as laid out upstream, its evals run under `claude plugin eval`, and `.claude/` is its own release tooling; none runs here. `scripts/kru-store.test.sh` stays, `scripts/hooks.test.sh` runs the ported hooks against an installed tree, and `scripts/port.test.sh` runs `scripts/port.mjs`'s ROSTER transforms against an upstream-shaped file |
 | `.claude-plugin/` | `bin/kru-oc.mjs` | no plugin manifest; installation is a copy into a config dir. The roster's wiring map follows: the version lives in `package.json`, the seat count in its `description` and `README.md` (upstream dropped its count; `skill/kru-roster/audit.md` keeps assertion 1 for it here) |
 | `scripts/asset/package.json` | same | the asset seats' deps install on first run into a data dir (`scripts/asset/run.sh`), so the root `package.json` carries only the fork's own scripts |
 | `ROSTER.md`, `SOURCES.md`, `TRACKER.md`, `PREFERENCES.md`, `references/`, `scripts/`, `hooks/` | same, installed under `<config>/kru/` | the support tree the prompts read through `{KRU_HOME}` |
@@ -58,7 +58,7 @@ Mechanical, all of it in `scripts/port.mjs`:
   with the support tree under `kru/`, so `$plugin_root/agents` → `$plugin_root/agent/kru`,
   `$plugin_root/scripts/` → `$plugin_root/kru/scripts/` and so on.
 - **Tool names** — `Read`/`Grep`/`Bash`/… → `read`/`grep`/`bash`; `TodoWrite` → `todowrite`; the
-  `Agent` tool → the `task` tool; `SendMessage`/resume → a `task` call carrying the prior `task_id`.
+  `Agent` tool → the `subagent` tool; `SendMessage`/resume → a `subagent` call carrying the prior `sessionID`.
 - **MCP tool names** — `mcp__<server>__<tool>` → `<server>_<tool>`, which is how opencode registers
   them. The server key in `opencode.json` *is* the prefix, so `context7` and `chrome-devtools` have to
   be keyed exactly that (`skill/kru-setup/SKILL.md` says why).
@@ -89,7 +89,7 @@ Mechanical, all of it in `scripts/port.mjs`:
   when a merge brings it back: the `.claude/` config, `.mcp.json`, `sky`, `claude-code-delegation`,
   `eval-review`, `design-sync`, the upstream release log, and the Claude-layout dev scripts. The
   runtime is opencode + local files only.
-- **The design chain** — see below.
+- **The design seats** — upstream removed the four design subagents in v0.156.0, and this fork carries the same 41 seats as upstream; what opencode lacks for a designer session is below.
 
 The script also **warns** (never rewrites) on references to surfaces opencode cannot reach, so a merge
 that reintroduces one is seen. The residue today is intentional: `SOURCES.md` and
@@ -98,28 +98,9 @@ instead.
 
 ## What opencode has no equivalent for
 
-**The design canvas.** Upstream's design turn publishes Claude Design's canvas editor as an artifact:
-the user reshapes artboards directly and saves, and the whole practice hangs off that surface.
-opencode reaches neither that editor nor a claude.ai/design project. The fork replaces the *surface*
-and keeps the *practice*:
+**The design canvas.** A design session loads upstream's `designer` skill (`skill/kru-designer/SKILL.md`), which draws on a **doop canvas** (`skill/kru-doop/`) and re-checks its frames with `skill/kru-reflect-design/`; it needs the doop MCP configured, and the skill's stop line covers a session without it. opencode reaches neither Claude Design's canvas editor nor a claude.ai/design project, and the `design-sync.md` bundle targets Claude Design's command, so `DROP` removes it.
 
-- a first-party **`kru-artboards`** skill holds the artboard mechanics — self-contained `.dc.html`
-  files written into the repo's design-work path
-- `kru/ui-designer` **drafts the look itself** (upstream keeps it to the frame around someone else's
-  look), the lead opens the files in the user's browser, and the verdict is still the user's
-- the reshape loop is a **re-brief**, not a drag: two rounds is normal, a third means the brief is wrong
-- the **sync lane** (`design-sync.md`, a bundle of real components pushed to a claude.ai/design
-  project) was once dropped with nothing in its place; upstream's newer designer references link to it
-  from several seats, so it is carried again (ported) to keep those links live, while the artboard chain
-  remains the fork's route
-
-Upstream later moved its own design turn to a **doop canvas** (`skill/kru-designer`, `skill/kru-doop`,
-`skill/kru-reflect-design`). Those merged intact; they need the doop MCP configured, and their own stop
-line covers a session without it. The fork's artboard chain is still the one its lead contract routes
-to, so the two coexist until a product call collapses them into one.
-
-**The `Artifact` tool** — dropped from `ui-designer`'s permissions; the `algorithmic-art` skill writes
-a local HTML file instead of publishing one.
+**The `Artifact` tool** — claude.ai publishing has no opencode equivalent (`TOOLS` → `Artifact: null`); the `algorithmic-art` skill writes a local HTML file instead.
 
 **A blocking stop hook.** Upstream refuses the end of a turn that dispatched seats until the dispatch
 auditor runs. opencode has no hook that can block a turn's end, so the nudge is a standing line
@@ -155,14 +136,14 @@ human read. `scripts/port.mjs` → `HAND_OWNED` holds the list the rules skip en
 |---|---|
 | `README.md`, `PORTING.md`, `MODELS.md` | the fork's own documents; they name both harnesses on purpose |
 | `SOURCES.md` → prose | the official-source map names claude's surfaces on purpose. It is `PATHS_ONLY` in `scripts/port.mjs`: the layout and name rules run on it, the vocabulary rules don't, and the design, orchestration and vendoring rows are rewritten by hand |
-| `skill/kru-update/` | its "Claude Code" ground is about the *other* harness's releases — this fork's equivalent ground is opencode's, so the directory keeps its fork-owned `opencode.md`/`reviewed.md`/`vendored.md` and does not take upstream's `claude.md` |
+| `skill/kru-update/SKILL.md` | hand-owned: its "Claude Code" ground is about the *other* harness's releases — this fork's equivalent ground is opencode's. The fork keeps its own `opencode.md`/`reviewed.md`/`vendored.md`; `scripts/port.mjs`'s `DROP` removes upstream's `claude.md` |
 | `skill/kru-setup/references/grants.md` | upstream writes Claude permission/settings docs; this fork states opencode `opencode.json` permissions and the user-level store grants |
+| `ROSTER.md` → `update` row | follows the fork's `skill/kru-update/` (opencode ground, `/kru/update`); `scripts/port.mjs` keeps the fork's row over upstream's `claude\|vendored\|libs` line |
+| `ROSTER.md` → `Model tiers` | upstream argues Claude tiers, `effort:` and prompt-cache TTL; `scripts/port.mjs` keeps the fork's three paragraphs pointing at `scripts/port.mjs` + `MODELS.md` |
 | `references/store.md` | upstream adds cloud-session and artifact backends; this fork is local files only and keeps the user-level `~/.kru` store |
 | `plugin/kru.ts` → the lead gate and the brainstorm lock | upstream's `require-lead.sh` and `brainstorm-guard.sh` read the session transcript, which opencode does not expose, so their state is tracked in TS (a `kru-lead` load, a `/kru/brainstorm` run, the user's go). Both call upstream's `hooks/readonly-bash.sh` for the read-only test, so an edit to its verb lists needs no mirror |
 | `hooks/check-handoff.sh` → the user rules files | opencode loads `~/.config/opencode/AGENTS.md` or `~/.claude/CLAUDE.md`, so the machine-budget and shingle scans read both |
 | `skill/kru-roster/audit.md` → assertion 1 | upstream dropped the seat-count check with its tagline; this fork still states a count |
-| `agent/kru/ui-designer.md`, `references/ui-practice.md`, `skill/kru-artboards/` | the design chain above |
-| `skill/kru-designer/`, `skill/kru-doop/`, `skill/kru-reflect-design/` | upstream's newer design entry (a doop canvas); it arrives alongside the fork's artboard chain rather than replacing it, since opencode reaches doop only when the user configures its MCP. Reconciling the two is a product call, not a rewrite |
 | `skill/kru-sky/`, `skill/kru-claude-code-delegation/` | dropped (`DROP`): they describe another harness, not this one |
 | `ROSTER.md` → *Model tiers* | upstream argues Claude tiers, `effort:` and prompt-cache TTL; here the section is three lines pointing at `MODELS.md`, and `effort:`/`cacheTtl` have no opencode equivalent |
 | `skill/kru-roster/audit.md` → assertion 8 | upstream measures context load with `claude plugin details`; opencode reports none, so the assertion counts description bytes instead |
