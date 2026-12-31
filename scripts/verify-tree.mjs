@@ -227,7 +227,7 @@ for (const p of files) {
 // files that name claude code on purpose: the fork's own docs, the rewriter,
 // these checks and the official-source map (PATHS_ONLY in
 // port.mjs), and the update sweep, whose claude ground is a PORTING.md known gap
-const ABOUT_CLAUDE = /^(README\.md|PORTING\.md|MODELS\.md|SOURCES\.md|scripts\/port\.mjs|scripts\/verify(-tree\.mjs|\.sh)|skill\/kru-update\/)/
+const ABOUT_CLAUDE = /^(README\.md|PORTING\.md|MODELS\.md|SOURCES\.md|scripts\/port\.mjs|scripts\/port\.test\.sh|scripts\/verify(-tree\.mjs|\.sh)|skill\/kru-update\/)/
 // the old store path is legal only where the move happens and where it's explained
 const STORE_MOVE = /^(PORTING\.md|scripts\/verify-tree\.mjs)$/
 const SCANS = [

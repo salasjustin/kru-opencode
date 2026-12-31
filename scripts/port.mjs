@@ -118,6 +118,8 @@ const REWRITES = [
   // in-tree path references that survived as bare relative paths
   [/(^|[\s`('"])skills\/([a-z0-9-]+)\/SKILL\.md/g, "$1skill/kru-$2/SKILL.md"],
   [/(^|[\s`('"])skills\/([a-z0-9-]+)\//g, "$1skill/kru-$2/"],
+  [/(^|[\s`('"])(?<!─ )skills\/(<[a-z0-9-]+>)\//g, "$1skill/kru-$2/"],
+  [/first-party skill under `skills\/`/g, "first-party skill under `skill/kru-*/`"],
   [/(^|[\s`('"])agents\/([a-z0-9-]+)\.md/g, "$1agent/kru/$2.md"],
   [/(^|[\s`('"])agents\/(\*|<[a-z0-9-]+>)\.md/g, "$1agent/kru/$2.md"],
   [/`agents\/`/g, "`agent/kru/`"],
@@ -681,7 +683,7 @@ function audit() {
   for (const path of walk(ROOT)) {
     if (!/\.(md|sh)$/.test(path)) continue
     const rel = relative(ROOT, path)
-    if (rel === "PORTING.md") continue
+    if (rel === "PORTING.md" || FORK_OWNED.test(rel)) continue
     const src = readF(path)
     if (!HAND_OWNED.has(rel))
       for (const re of FORBIDDEN) {

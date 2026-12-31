@@ -73,7 +73,7 @@ function materialize(src, home) {
 
 const TEXT = /\.(md|sh|ts|mjs|js|json|txt|html|css|py)$/
 // the repo's own checks: they run from a checkout, never from a config dir
-const DEV_ONLY = new Set(["verify.sh", "verify-tree.mjs", "smoke.sh", "hooks.test.sh", "port.mjs"].map((f) => join(REPO, "scripts", f)))
+const DEV_ONLY = new Set(["verify.sh", "verify-tree.mjs", "smoke.sh", "hooks.test.sh", "kru-store.test.sh", "port.test.sh", "port.mjs"].map((f) => join(REPO, "scripts", f)))
 const version = () => readFileSync(join(REPO, "VERSION"), "utf8").trim()
 const log = (...a) => console.log(...a)
 

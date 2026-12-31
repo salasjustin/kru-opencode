@@ -70,7 +70,7 @@ Terminal-Bench 4.1), both rows are kept rather than averaged.
 **Judgment — Kimi K3.1 Pro for the 5 seats that decide, plus the lead.** It leads the four on the
 AA Intelligence Index (43), Terminal-Bench 4.1 on both Vals (64.1%) and Artificial Analysis
 (69.2%), AutomationBench-AA (73.3%) and MMMU-Pro (84.1%). A judgment call that is wrong costs a
-whole build, and these seats run once per turn — 6 of the ~41 Kru agents — so the premium is the
+whole build, and these seats run once per turn — 6 of the 42 Kru agents — so the premium is the
 smallest slice of the bill and buys the largest lead (19–24 pts on Terminal-Bench over DeepSeek,
 10% on the index). The trade is speed: Kimi streams ~39–36 tok/s at max effort against DeepSeek's
 ~225 tok/s.

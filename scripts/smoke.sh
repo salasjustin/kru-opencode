@@ -84,7 +84,7 @@ prompt="This is a harness smoke test, not a code review. Do not read any file yo
 rc=$?
 check "opencode run exits 0 (rc=$rc)" test "$rc" = 0
 
-dispatch=$(jq -c --arg s "kru/$seat" 'select(.part.type? == "tool" and (.part.tool == "task" or .part.tool == "subagent") and ((.part.state.input.subagent_type // .part.state.input.agent) == $s))' "$sandbox/run.jsonl" 2>/dev/null | tail -n 1)
+dispatch=$(jq -c --arg s "kru/$seat" 'select(.part.type? == "tool" and (.part.tool == "task" or .part.tool == "subagent") and ((.part.state.input.subagent_type // .part.state.input.subagentType // .part.state.input.agent) == $s))' "$sandbox/run.jsonl" 2>/dev/null | tail -n 1)
 check "the lead called the subagent tool for kru/$seat" test -n "$dispatch"
 check "the kru/$seat subagent completed" bash -c 'jq -e ".part.state.status == \"completed\"" <<<"$1" >/dev/null' _ "$dispatch"
 check "the seat returned the token only it read" bash -c 'jq -r ".part.state.output // \"\"" <<<"$1" | grep -qF "$2"' _ "$dispatch" "$token"

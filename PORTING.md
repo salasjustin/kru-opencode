@@ -115,9 +115,9 @@ artifact's database. Here the switches are env vars only, and the store is alway
 git sync `KRU_STORE_REPO` drives).
 
 **A seat kept running for its return pass.** Upstream's `log-return.sh` holds a seat at
-`SubagentStop` until it states its `Return pass:` line. opencode's `subagent` call returns
-synchronously and nothing can hold it open, so the plugin appends the ask to the return for the
-lead to make (same `sessionID`), and a second miss from that seat is what reaches the ledger.
+`SubagentStop` until it states its `Return pass:` line. opencode's `execute.after` hook cannot hold
+a seat open, so the plugin appends the ask to the return for the lead to make (passing the seat's
+returned `sessionID`), and a second miss from that seat is what reaches the ledger.
 
 **`/verify`, `/run`, `/simplify`, `/research`** — Claude Code bundled skills. Their references resolve
 to what this fork has: the suite (`kru-testing`), the browser (`kru-local-browser`), the
@@ -135,7 +135,7 @@ human read. `scripts/port.mjs` → `HAND_OWNED` holds the list the rules skip en
 |---|---|
 | `README.md`, `PORTING.md`, `MODELS.md` | the fork's own documents; they name both harnesses on purpose |
 | `SOURCES.md` → prose | the official-source map names claude's surfaces on purpose. It is `PATHS_ONLY` in `scripts/port.mjs`: the layout and name rules run on it, the vocabulary rules don't, and the design, orchestration and vendoring rows are rewritten by hand |
-| `skill/kru-update/SKILL.md` | hand-owned: its "Claude Code" ground is about the *other* harness's releases — this fork's equivalent ground is opencode's. The fork keeps its own `opencode.md`/`reviewed.md`/`vendored.md`; `scripts/port.mjs`'s `DROP` removes upstream's `claude.md` |
+| `skill/kru-update/SKILL.md` | hand-owned: its "Claude Code" ground is about the *other* harness's releases — this fork's equivalent ground is opencode's. The fork keeps its own `opencode.md`/`reviewed.md`; `libs.md` and `vendored.md` track upstream and are normalized by `scripts/port.mjs`, whose `DROP` removes upstream's `claude.md` |
 | `skill/kru-setup/references/grants.md` | upstream writes Claude permission/settings docs; this fork states opencode `opencode.json` permissions and the user-level store grants |
 | `ROSTER.md` → `update` row | follows the fork's `skill/kru-update/` (opencode ground, `/kru/update`); `scripts/port.mjs` keeps the fork's row over upstream's `claude\|vendored\|libs` line |
 | `ROSTER.md` → `Model tiers` | upstream argues Claude tiers, `effort:` and prompt-cache TTL; `scripts/port.mjs` keeps the fork's three paragraphs pointing at its `ZEN`/`SEATS` map and `MODELS.md`, since neither key has an opencode equivalent |
