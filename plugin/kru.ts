@@ -325,7 +325,7 @@ export default {
                   .join("\n")
               : ""
       // upstream checks the return at subagentstop and keeps the seat running
-      // once to state its pass. opencode's task is synchronous and cannot be
+      // once to state its pass. opencode's subagent call is synchronous and cannot be
       // kept running, so the ask goes to the lead with the return, and a second
       // miss from the same seat is what reaches the ledger.
       const ret = { ...base, agent_type: seat, last_assistant_message: outputText }
