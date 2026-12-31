@@ -52,7 +52,7 @@ const SEATS = {
   // vision
   "visual-reviewer": { model: ZEN.vision, temperature: 0.1 },
   "accessibility-reviewer": { model: ZEN.vision, temperature: 0.1 },
-  // mechanical — no temperature: claude-haiku-5-5 rejects the parameter (400, "deprecated for this model")
+  // mechanical — no temperature: the provider default applies
   "dispatch-auditor": { model: ZEN.mechanical },
 }
 const DEFAULT_SEAT = { model: ZEN.coding }
@@ -192,9 +192,9 @@ const REWRITES = [
   // both spellings named one file upstream, so the pair collapses to one branch
   [/(`?)AGENTS\.md\1\s*(?:\/|,|\bor\b)\s*\1AGENTS\.md\1/g, "$1AGENTS.md$1"],
   [/\ba (`?)AGENTS\.md/g, "an $1AGENTS.md"],
-  // claude.ai's design canvas has no opencode equivalent. the phrase kept is
-  // "Claude Design canvas", which PORTING.md spends once to say what upstream
-  // does and this fork doesn't.
+  // claude.ai's design canvas has no opencode equivalent. rewrite that surface
+  // to the design turn / draft; PORTING.md documents what upstream has and
+  // this fork doesn't.
   [/\*\*Claude Design\*\*(?! canvas)/g, "**the design draft**"],
   [/Claude Design's(?! canvas)/g, "the design draft's"],
   [/\bClaude Design\b(?! canvas)/g, "the design turn"],

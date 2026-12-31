@@ -160,6 +160,5 @@ human read. `scripts/port.mjs` → `HAND_OWNED` holds the list the rules skip en
 - `/kru/eval-review` is **dropped**: opencode has no plugin-eval command for it to audit. `/kru/propagate`
   came over as upstream wrote it: it carries a release of *this* repo to set-up repos and has not been
   checked against the fork's install shape.
-- `skill/kru-update`'s "Claude Code" sweep still reads as upstream wrote it (see the table).
 - Nothing re-checks that a `vercel/<model>` id in `scripts/port.mjs` still exists; `opencode models`
   is the check, and a dead id surfaces as a failed run.
