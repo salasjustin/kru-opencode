@@ -25,6 +25,9 @@ const HOOKS = join(KRU_HOME, "kru", "hooks")
 // placeholder
 const STORE = process.env.KRU_HOME || join(homedir(), ".kru")
 const LEDGER_DIR = join(STORE, "audit")
+// OpenBot runs its bots over ACP with its own instruction files; the lead gate and
+// setup nudges are for a human session on the default agent, not for them.
+const OPENBOT_SESSION = Boolean(process.env.OPENBOT_AGENT_PROCESS)
 
 const LEAD_MARKER = "You are the engineering lead."
 const GATE_MESSAGE =
@@ -214,10 +217,12 @@ export default {
         synced.add(event.sessionID)
         await storeSync("start", event.sessionID)
       }
-      const first = firstNudge()
-      if (first) event.system.push({ type: "text", text: first })
-      const setup = nudge()
-      if (setup) event.system.push({ type: "text", text: setup })
+      if (!OPENBOT_SESSION) {
+        const first = firstNudge()
+        if (first) event.system.push({ type: "text", text: first })
+        const setup = nudge()
+        if (setup) event.system.push({ type: "text", text: setup })
+      }
       const n = ledgerCount(event.sessionID)
       if (!n || process.env.KRU_NO_AUDIT) return
       event.system.push({
@@ -277,6 +282,7 @@ export default {
       if (brainstorming.has(event.sessionID) && writes && !reads()) throw new Error(BRAINSTORM_MESSAGE)
 
       // --- the lead gate -----------------------------------------------------
+      if (OPENBOT_SESSION) return
       if (process.env.KRU_NO_LEAD_GATE) return
       if (existsSync(join(STORE, "lead-gate", "off"))) return
       if (!event.sessionID || lead.has(event.sessionID)) return
