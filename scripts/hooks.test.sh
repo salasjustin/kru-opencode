@@ -79,7 +79,7 @@ check "log-return ledgers a second miss" bash -c 'jq -e "select(.event == \"retu
 
 # --- setup-nudge ---------------------------------------------------------------
 nudge() { jq -n --arg cwd "$1" '{cwd:$cwd}' | bash "$hooks/setup-nudge.sh" "$cfg"; }
-check "setup-nudge fires in a repo with no sheet" bash -c 'jq -e ".hookSpecificOutput.additionalContext | contains(\"/kru/setup\")" <<<"$1" >/dev/null' _ "$(nudge "$work")"
+check "setup-nudge fires in a repo with no sheet" bash -c 'jq -e ".hookSpecificOutput.additionalContext | contains(\"skill/kru-setup/SKILL.md\")" <<<"$1" >/dev/null' _ "$(nudge "$work")"
 printf '<!-- kru v0.148.0 -->\n' >"$work/AGENTS.md"
 check "setup-nudge is quiet once the sheet exists" test -z "$(nudge "$work")"
 check "setup-nudge is quiet outside a repo" test -z "$(nudge "$sandbox")"

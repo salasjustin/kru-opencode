@@ -43,7 +43,7 @@ definitions instead.
 
 Mechanical, all of it in `scripts/port.mjs`:
 
-- **Agent frontmatter** — `mode: subagent`, the seat's zen model (`MODELS.md`), a temperature where
+- **Agent frontmatter** — `mode: subagent`, the seat's gateway model (`MODELS.md`), a temperature where
   the seat wants one, and upstream's `tools:` allowlist translated into opencode's `permission` block
   (`"*": deny` then the seat's own tools re-allowed). `"*": deny` also denies `external_directory`,
   opencode's gate on any path outside the working repo, so the block re-allows exactly the install
@@ -77,7 +77,11 @@ Mechanical, all of it in `scripts/port.mjs`:
   a config dir that `kru-oc sync` overwrites, which is what the rules about the install dir, the
   preference inbox's home and the vendored skills say instead.
 - **The hooks** — `hooks/hooks.json` → `plugin/kru.ts`, and every "Stop hook" becomes the standing
-  audit nudge, because opencode has no hook that can block the end of a turn (below).
+  audit nudge, because opencode has no hook that can block the end of a turn (below). The plugin is
+  a v2 opencode plugin (default export `{ id, setup(ctx) }`): gates register on `ctx.tool.hook`,
+  the system prompt and nudges on `ctx.session.hook("context")`, prompt text on
+  `ctx.session.hook("prompt")`, and turn-end sync on `ctx.event.subscribe` (`session.idle` and
+  `session.execution.*`).
 - **Sibling skill links** — a file at a skill's root links a sibling as `../<name>/`; upstream's dirs
   are bare, this fork's carry `kru-`, so the port prefixes the link when `skill/kru-<name>` exists.
   Deeper files resolve `../` inside their own skill, so the pass is scoped to the skill root.
@@ -151,7 +155,9 @@ human read. `scripts/port.mjs` → `HAND_OWNED` holds the list the rules skip en
 |---|---|
 | `README.md`, `PORTING.md`, `MODELS.md` | the fork's own documents; they name both harnesses on purpose |
 | `SOURCES.md` → prose | the official-source map names claude's surfaces on purpose. It is `PATHS_ONLY` in `scripts/port.mjs`: the layout and name rules run on it, the vocabulary rules don't, and the design, orchestration and vendoring rows are rewritten by hand |
-| `skill/kru-update/SKILL.md` | its "Claude Code" ground is about the *other* harness's releases — this fork's equivalent ground is opencode's, and the sweep needs rewriting by hand |
+| `skill/kru-update/` | its "Claude Code" ground is about the *other* harness's releases — this fork's equivalent ground is opencode's, so the directory keeps its fork-owned `opencode.md`/`reviewed.md`/`vendored.md` and does not take upstream's `claude.md` |
+| `skill/kru-setup/references/grants.md` | upstream writes Claude permission/settings docs; this fork states opencode `opencode.json` permissions and the user-level store grants |
+| `references/store.md` | upstream adds cloud-session and artifact backends; this fork is local files only and keeps the user-level `~/.kru` store |
 | `plugin/kru.ts` → the lead gate and the brainstorm lock | upstream's `require-lead.sh` and `brainstorm-guard.sh` read the session transcript, which opencode does not expose, so their state is tracked in TS (a `kru-lead` load, a `/kru/brainstorm` run, the user's go). Both call upstream's `hooks/readonly-bash.sh` for the read-only test, so an edit to its verb lists needs no mirror |
 | `hooks/check-handoff.sh` → the user rules files | opencode loads `~/.config/opencode/AGENTS.md` or `~/.claude/CLAUDE.md`, so the machine-budget and shingle scans read both |
 | `skill/kru-roster/audit.md` → assertion 1 | upstream dropped the seat-count check with its tagline; this fork still states a count |
@@ -164,9 +170,10 @@ human read. `scripts/port.mjs` → `HAND_OWNED` holds the list the rules skip en
 
 ## Known gaps
 
-- The plugin's hooks are written against opencode's documented plugin API (typechecked against
-  `@opencode-ai/plugin` 1.19) and have not been exercised against a long live session yet; every gate
-  fails open by design, so a wrong assumption costs the gate, not the session.
+- The plugin's hooks are written against opencode's v2 plugin API, load cleanly on opencode 2.7.0
+  (checked with `opencode --standalone debug agents` and the server log), and have not been exercised
+  against a long live session yet; every gate fails open by design, so a wrong assumption costs the
+  gate, not the session.
 - A dispatched seat runs in a child session; the plugin asks the server for the session's parent to
   exempt it from the lead's gates, and treats a failed lookup as a child.
 - This is a fresh native install: there is no Claude store to migrate. The store lives at `~/.kru`
@@ -175,5 +182,5 @@ human read. `scripts/port.mjs` → `HAND_OWNED` holds the list the rules skip en
   came over as upstream wrote it: it carries a release of *this* repo to set-up repos and has not been
   checked against the fork's install shape.
 - `skill/kru-update`'s "Claude Code" sweep still reads as upstream wrote it (see the table).
-- Nothing re-checks that a zen model id in `scripts/port.mjs` still exists; `opencode models` is the
-  check, and a dead id surfaces as a failed run.
+- Nothing re-checks that a `vercel/<model>` id in `scripts/port.mjs` still exists; `opencode models`
+  is the check, and a dead id surfaces as a failed run.
