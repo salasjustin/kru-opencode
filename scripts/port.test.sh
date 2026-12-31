@@ -56,7 +56,7 @@ check "bare skill path gains skill/ prefix" grep -qF 'loads `skill/kru-seo-revie
 check "trailing-slash skill path stays skill/kru-<name>/" grep -qF '`skill/kru-typescript/`' "$sandbox/ROSTER.md"
 check "Model tiers heading is kept" grep -qxF '## Model tiers' "$sandbox/ROSTER.md"
 check "Model tiers points at the fork's seat map" grep -qF '`scripts/port.mjs` → `ZEN` + `SEATS`' "$sandbox/ROSTER.md"
-for token in 'claude-opus-5-6' 'effort:'; do
+for token in 'claude-opus-5-6' 'claude-haiku-5-5'; do
   check "Model tiers drops upstream's $token" not grep -qF "$token" "$sandbox/ROSTER.md"
 done
 check "update row keeps the fork's scope" grep -qF '`/kru/update [opencode|vendored|libs]`' "$sandbox/ROSTER.md"
@@ -93,7 +93,7 @@ ROSTER
 node "$sandbox/scripts/port.mjs" --quiet || { echo "FAIL: port.mjs exited non-zero on EOF layout"; exit 1; }
 check "EOF layout keeps preceding skill rows" grep -qF '**`reflect`**' "$sandbox/ROSTER.md"
 check "Model tiers is replaced when it ends the file" grep -qF '`scripts/port.mjs` → `ZEN` + `SEATS`' "$sandbox/ROSTER.md"
-for token in 'claude-opus-5-6' 'effort:'; do
+for token in 'claude-opus-5-6' 'claude-haiku-5-5'; do
   check "EOF Model tiers drops upstream's $token" not grep -qF "$token" "$sandbox/ROSTER.md"
 done
 check "port is idempotent on the EOF layout" node "$sandbox/scripts/port.mjs" --check

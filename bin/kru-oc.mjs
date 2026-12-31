@@ -153,7 +153,7 @@ function install() {
   writeConfig(home)
 
   log(`installed kru ${version()} → ${home}`)
-  log(`  ${stats.written} file(s) written, ${stats.same} unchanged${stats.removed ? `, ${stats.removed} removed` : ""}`)
+  log(`  ${stats.written} file(s) written, ${stats.same} unchanged${stats.removed ? `, ${stats.removed} path(s) removed` : ""}`)
   log(`  agents: kru (primary) + kru/<seat> · commands: /kru/<name> · skills: kru-<name>`)
   log(`\nnext: opencode, then tab to the \`kru\` agent`)
 }
