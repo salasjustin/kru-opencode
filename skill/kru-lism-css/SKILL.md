@@ -8,7 +8,7 @@ description: Lism CSS 1.x recipes (`lism-css`). Use when writing or reviewing Li
 Reproduced on **`lism-css@1.1.0`** (npm `latest`, run 2026-11-04), React 19, TypeScript 5, `main.css` in headless Chrome 156, Node 24.
 
 ## Consult current docs
-Props, tokens, primitives and their defaults come from the source. `https://lism-css.com/llms.txt` indexes every page, each served as Markdown at `/en/docs/<page>.md`. The MCP (`opencode mcp add lism-css -- npx -y @lism-css/mcp`) does the reverse lookups no page does: abbreviation → property (`fz` → `font-size`), the token values, CSS → Lism props. Naming for the repo's own `c--`/`b--` classes and the upstream antipattern catalogue are the first-party `lism-css-guide` skill (`npx lism-cli skill add`; Japanese) — read its `naming.md` before minting a class.
+Props, tokens, primitives and their defaults come from the source. `https://lism-css.com/llms.txt` indexes every page, each served as Markdown at `/en/docs/<page>.md`. The MCP (`opencode mcp add lism-css -- npx -y @lism-css/mcp`) does the reverse lookups no page does: abbreviation → property (`fz` → `font-size`), the token values, CSS → Lism props. Naming for the repo's own `c--`/`b--` classes and the upstream antipattern catalogue are the first-party `lism-css-guide` skill (`npx lism-cli skill add --claude`; Japanese) — read its `naming.md` before minting a class.
 
 ## A value off the token list paints the default
 A token value becomes a class (`p="20"` → `-p:20`); anything else becomes an inline variable behind the bare `-p` class. That inline path is where typos go:

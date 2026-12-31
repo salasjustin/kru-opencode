@@ -1,10 +1,10 @@
 #!/bin/bash
 # pretooluse on the subagent-dispatch tool: the mechanized half of the lead
 # contract's handoff scan (lead SKILL.md step 3). refuses a team-seat dispatch
-# whose brief asserts a file:line coordinate, a verbatim run of an always-loaded
-# rule, a paraphrase of the user AGENTS.md
-# machine budget or the comment standard, a request for the return-pass line,
-# or a hedged term — or a planner brief
+# whose brief asserts a file:line or approximate coordinate, a verbatim run of
+# an always-loaded rule, a paraphrase of the user AGENTS.md machine budget,
+# the comment standard or the official-sources rule, a request for the
+# return-pass line, or a hedged term — or a planner brief
 # naming no brief.md, or a review brief naming no report path — and hands the
 # reason back so the lead re-anchors and dispatches again, logging the refusal
 # on the way out (see the refusal branch). the learnings channel
@@ -30,6 +30,11 @@ seat="${seat#kru/}"
 
 prompt=$(printf '%s' "$input" | jq -r '.tool_input.prompt // empty' 2>/dev/null)
 [ -z "$prompt" ] && exit 0
+# a re-sent brief can carry this hook's own appended paragraphs (the tail): the
+# hook's text, not the lead's, so no scan reads them — the supplied-or-not
+# checks below read the brief as sent.
+sent=$prompt
+prompt=$(printf '%s\n' "$sent" | awk '/^kru hook — / { s = 1; next } s && /^$/ { s = 0; next } !s')
 
 cwd=$(printf '%s' "$input" | jq -r '.cwd // empty' 2>/dev/null)
 # the engagement stamp `skill/kru-roster/learn.md` (PM or lead loads) counts distinct repos with — the store's
@@ -49,13 +54,30 @@ reasons=""
 # output — a fenced block or a "> " quote line, where a stack trace or a failing
 # test's output lands — is evidence the brief observed rather than a location it asserts.
 asserted=$(printf '%s\n' "$prompt" | awk '/^[[:space:]]*```/ { fence = !fence; next } !fence && !/^[[:space:]]*>/')
-coords=$(printf '%s' "$asserted" | grep -oE '\.(tsx?|jsx?|mjs|cjs|svelte|vue|astro|md|go|py|rs|css|scss|json|sql|html|ya?ml|toml|sh)\b ?~?:~?[0-9]+|~L[0-9]+|\blines? [0-9]+' | head -5 | tr '\n' ' ')
+# a "line" followed by a unit is a measurement ("a divider line 12px under the
+# heading"), and no file has a line 0. each token is quoted so the reason
+# names the exact text the lead greps for.
+coords=$(printf '%s' "$asserted" | grep -oE '\.(tsx?|jsx?|mjs|cjs|svelte|vue|astro|md|go|py|rs|css|scss|json|sql|html|ya?ml|toml|sh)\b ?~?:~?[0-9]+|~L[0-9]+|\blines? [0-9]+([-–][0-9]+)?(px|r?em|ch|pt|vh|vw|ms|%)?' |
+  grep -vE '(px|r?em|ch|pt|vh|vw|ms|%)$|^lines? 0$' | head -5 | sed 's/.*/"&"/' | tr '\n' ' ')
 [ -n "$coords" ] && reasons="coordinates instead of named anchors: ${coords}(re-anchor each to its function/const/section — item 2, scan 1). "
+# the approximate coordinates scan 1's pattern misses: a file named then "~N",
+# "lines ~N", and the extensions and extensionless files outside its list.
+coords2=""
+[ -z "$coords" ] && coords2=$(printf '%s' "$asserted" |
+  grep -oE '[A-Za-z0-9_-]+\.[A-Za-z]+ ~[0-9]+(\.[0-9]+)?[A-Za-z%]*|\blines? ~[0-9]+(\.[0-9]+)?[A-Za-z%]*|\b(Dockerfile|Makefile|Justfile)~?:[0-9]+|\.(zig|java|kt|swift|rb|c|h|cpp|env[A-Za-z.]*):~?[0-9]+' |
+  grep -viE '(px|r?em|ch|pt|vh|vw|ms|%|[kmg]?b|s)$|~[0-9]+\.[0-9]|^(next|node|vue|nuxt|react|solid|three|alpine|chart|express)\.js ' |
+  head -3 | sed 's/.*/"&"/' | tr '\n' ' ')
+[ -n "$coords2" ] && reasons="${reasons}coordinates-approx: ${coords2}— re-anchor each to its function/const/section (item 2, scan 1). "
+# the official-sources rule rides in every stack seat's prompt. require "from"
+# or "your" before "memory" so storage/RAM specs ("Redis instead of memory")
+# do not false-refuse.
+official=$(printf '%s' "$asserted" | tr '\n' ' ' | grep -oiE '\b(not|never|rather than|instead of) ((from )?(your )?training data|(from (your )?|your )memory)\b|\b(via|through|with|use) context7\b' | head -1)
+[ -n "$official" ] && reasons="${reasons}official-sources: \"${official}\" — the seat prompt pins its official source; cut that clause (scan 2). "
 # the learnings channel is the same literal path on every brief, so the hook
 # supplies it rather than refusing over its absence — a refusal costs a whole
 # re-dispatch to re-type text this file already holds.
 inject_channel=false
-printf '%s' "$prompt" | grep -q 'inbox.md' || inject_channel=true
+printf '%s' "$sent" | grep -q 'inbox.md' || inject_channel=true
 # a hedge on a term the builder codes against is a decision delegated by
 # accident — scan 3's hedge half. a sentence that names what each answer does
 # ("report which, fix that one", "handle both") is the investigation item 3
@@ -79,19 +101,15 @@ opencall=$(printf '%s' "$prompt" | tr '\n' ' ' | tr '.' '\n' | grep -viE '(^| )i
 
 # the two texts briefs re-type as paraphrase, which no shingle sees — lead scan 2
 # names these greps.
-# opencode loads its own global AGENTS.md, so it is always-loaded canon a
-# brief must point at rather than re-type
-USER_CANON=""
-f="${XDG_CONFIG_HOME:-$HOME/.config}/opencode/AGENTS.md"
-[ -f "$f" ] && USER_CANON="$f"
-if [ -n "$USER_CANON" ]; then
+USER_CANON="$HOME/.claude/CLAUDE.md"
+if [ -f "$USER_CANON" ]; then
   # a brief naming some other limit — an R2 object cap, a container's memory
   # request, a machine that isn't this one — states a fact about the slice, so
   # the figure has to be one this file spends before it reads as re-typed, and
   # its sentence can't be about a deployed resource ("resize the Machine to 8 GB").
   DEPLOYED='\b(resize|scale|deploy(ed|s)?|provision(ed)?|instances?|vms?|containers?|pods?|fly|vercel|tier|region)\b'
   nfig() { tr '[:upper:]' '[:lower:]' | tr -d ' ' | sed 's/cores$/core/'; }
-  figs=$(grep -hoiE '\b[0-9]+ ?(gb|cores?)\b' $USER_CANON | nfig | sort -u)
+  figs=$(grep -oiE '\b[0-9]+ ?(gb|cores?)\b' "$USER_CANON" | nfig | sort -u)
   budget=""
   # the reason quotes the brief's own spelling — the lead greps for the
   # sentence it names.
@@ -110,7 +128,7 @@ if [ -n "$USER_CANON" ]; then
     grep -oiE '[^.]*\b(one|a single)( [a-z-]+){1,3} at a time\b[^.]*' |
     grep -iE '\b(ram|memory|swap|cores?|cpu|machine|budget|background shells?|long-running|headless|chromium|vitest|playwright|tsc)\b' |
     grep -oiE '\b(one|a single)( [a-z-]+){1,3} at a time\b' | head -1)
-  [ -n "$budget" ] && reasons="${reasons}paraphrases the user rules file's machine budget: \"${budget}\" — that file loads into every seat on its own; cut that clause, keep any command the slice runs (scan 2). "
+  [ -n "$budget" ] && reasons="${reasons}paraphrases the user AGENTS.md machine budget: \"${budget}\" — that file loads into every seat on its own; cut that clause, keep any command the slice runs (scan 2). "
 fi
 # Block I rules on comments as a class; a brief naming one comment — "a
 # lowercase doc comment on `ticker`", "the `SKIP_STATUSES` comment", "keep what
@@ -120,21 +138,38 @@ fi
 # case and grammar follow the comments around the new one. a bare "case" is
 # left out — "a comment on the empty case" is slice content, not the rule.
 CVOICE='(lower ?case|upper ?case|capitali[sz]ed|sentence[- ]case|case and grammar|grammar and case|(own|file.s) voice|full sentences)'
-CRULE="\\bcomments?\\b[^.]{0,80}\\b${CVOICE}|\\b${CVOICE}[^.]{0,80}\\bcomments?\\b"
+CRULE="\\bcomments?\\b[^.?!]{0,80}\\b${CVOICE}|\\b${CVOICE}[^.?!]{0,80}\\bcomments?\\b"
 # the standard's other half — comments already in the file survive your edit.
 # reworded it escapes the shingle check, and it is the clause whose loss prunes
 # the comment that carried the reason.
-CKEEP='\b(preserve|keep|retain|never drop|do not drop|don.t drop)\b[^.]{0,60}\bcomments?\b|\bcomments?\b[^.]{0,60}\b(preserved|retained|survive|kept)\b'
-cctx=$(printf '%s' "$prompt" | grep -oiE "[^.]{0,40}(${CRULE})[^.]{0,40}" | head -1)
-[ -z "$cctx" ] && cctx=$(printf '%s' "$prompt" | grep -oE '[^.]+' |
-  # "a comment about the email being kept" names what one comment says — the
-  # verb belongs to its subject, not to the standard. markdown emphasis may
-  # sit between the noun and its preposition.
-  grep -viE '\bcomments?[*_]* (about|explaining|noting|saying|stating|describing|on|why|that|for)\b' |
-  grep -oiE "[^.]{0,40}(${CKEEP})[^.]{0,40}" | head -1)
+CKEEP='\b(preserve|keep|retain|never drop|do not drop|don.t drop)\b[^.;?!]{0,60}\bcomments?\b|\bcomments?\b[^.;?!]{0,60}\b(preserved|retained|survive|kept)\b'
+# strip diff-summary "comment-only" annotations so they don't pair with a
+# nearby word like "lowercased" in the same summary line. POSIX ERE (no /i or
+# \b) so BSD sed on macOS runs the same expression.
+cprompt=$(printf '%s' "$prompt" | sed -E 's/(^|[^[:alnum:]_])[Cc][Oo][Mm][Mm][Ee][Nn][Tt]-[Oo][Nn][Ll][Yy]([^[:alnum:]_]|$)/\1 \2/g')
+ckind=""
+cctx=$(printf '%s' "$cprompt" | grep -oiE "[^.?!]{0,40}(${CRULE})[^.?!]{0,40}" | head -1)
+[ -n "$cctx" ] && ckind="rule"
+if [ -z "$cctx" ]; then
+  cctx=$(printf '%s' "$cprompt" | grep -oE '[^.?!]+' |
+    # "a comment about the email being kept" names what one comment says — the
+    # verb belongs to its subject, not to the standard. markdown emphasis may
+    # sit between the noun and its preposition. "keep no … comments" forbids a
+    # kind of comment, the opposite of the keep half.
+    grep -viE '\bcomments?[*_]* (about|explaining|noting|saying|stating|describing|on|why|that|for)\b|\bkeep no\b' |
+    grep -oiE "[^.?!]{0,40}(${CKEEP})[^.?!]{0,40}" | head -1)
+  [ -n "$cctx" ] && ckind="keep"
+fi
 comments=""
 if [ -n "$cctx" ]; then
   comments=$(printf '%s' "$cctx" | grep -oiE "${CRULE}|${CKEEP}" | head -1)
+  # don't let CKEEP bridge across ", and " / ", or " into an unrelated item
+  # ("flags that keep two versions alive, and stale comments") unless the list
+  # names a class-wide comment phrase ("existing comments", "all comments").
+  if [ "$ckind" = "keep" ] && printf '%s' "$comments" | grep -qiE ', (and|or) ' &&
+    ! printf '%s' "$comments" | grep -qiE '\b(existing|all|every|any) comments?\b'; then
+    comments=""
+  fi
   # a backtick, a position or a possessive beside the noun points at one comment
   # in one file, and "a comment" is one the brief asks for. the class-wide
   # quantifiers are what the standard itself spends, so they hold the refusal
@@ -142,14 +177,18 @@ if [ -n "$cctx" ]; then
   # "existing" only on the plural, since "its existing comment" names one.
   # a singular "the comment" or "a one-line comment" is one comment too, and
   # "keep its hand edits: lock_timeout, comments" lists one file's contents.
-  if printf '%s' "$cctx" | grep -qiE '`|\b(above|below|beside)\b|\b(its|this|that|each|whose|a) comments?\b|\b(the|a|an)( [a-z-]+){0,2} comment\b|\bits\b[^.]{0,60}\bcomments?\b' &&
+  if [ -n "$comments" ] &&
+    printf '%s' "$cctx" | grep -qiE "\`|\\b(above|below|beside)\\b|\\b(its|this|that|each|whose|a) comments?\\b|\\b(the|a|an)( [A-Za-z0-9_'’-]+){0,2} comment\\b|"'\bits\b[^.?!]{0,60}\bcomments?\b' &&
     ! printf '%s' "$cctx" | grep -qiE '\b(every|all|any) comments?\b|\bexisting comments\b'; then
     comments=""
   fi
 fi
 # the return-pass line is Block O's, already in every code-writing seat's prompt — a
-# brief asking for it is a second source of that block (scan 2).
-retpass=$(printf '%s' "$prompt" | grep -oiE 'return pass:?[^.]{0,40}' | head -1)
+# brief asking for it is a second source of that block (scan 2). a seat without
+# the block (test-writer, the reviewers) has no return pass to restate.
+retpass=""
+grep -q '^## The return pass' "$plugin_root/agent/kru/$seat.md" &&
+  retpass=$(printf '%s' "$prompt" | grep -oiE 'return pass:?[^.]{0,40}' | head -1)
 [ -n "$retpass" ] && reasons="${reasons}restates Block O: \"${retpass}\" — the seat prompt carries the return pass; cut that mention and keep the slice's own return items (item 7, scan 2). "
 [ -n "$comments" ] && reasons="${reasons}paraphrases the comment standard: \"${comments}\" — Block I rides in the seat prompt; cut that clause, keep the rest of the sentence (scan 2). "
 
@@ -161,18 +200,23 @@ retpass=$(printf '%s' "$prompt" | grep -oiE 'return pass:?[^.]{0,40}' | head -1)
 # derived from the seat and the description, and a refusal spends a whole re-dispatch
 # to re-type text this file already holds.
 inject_report=""
-dslug=$(printf '%s' "$input" | jq -r '.tool_input.description // empty' 2>/dev/null |
+desc=$(printf '%s' "$input" | jq -r '.tool_input.description // empty' 2>/dev/null)
+dslug=$(printf '%s' "$desc" |
   tr '[:upper:]' '[:lower:]' | tr -cs '[:alnum:]' '-' | sed 's/^-*//;s/-*$//' | cut -c1-40 | sed 's/-*$//')
+# a look-back (`skill/kru-reflect/SKILL.md`) goes to stack seats, and its report
+# is a review's, so a brief naming the phase gets the path too.
+review=false
 case "$seat" in
-  code-reviewer|architecture-reviewer|accessibility-reviewer|visual-reviewer|ux-auditor)
-    printf '%s' "$prompt" | grep -q 'kru-review' ||
-      inject_report="\n\nkru hook — report: \${TMPDIR:-/tmp}/kru-review/${cwd_slug:-repo}/${seat}${dslug:+-$dslug}.md. Write the long half of your return there; hand back the capped fix list plus that path (item 7, gates.md)." ;;
+  code-reviewer|architecture-reviewer|accessibility-reviewer|visual-reviewer|ux-auditor) review=true ;;
 esac
+printf '%s' "$prompt" | grep -qiE '\blook-?back\b' && review=true
+$review && ! printf '%s' "$sent" | grep -q 'kru-review' &&
+  inject_report="\n\nkru hook — report: \${TMPDIR:-/tmp}/kru-review/${cwd_slug:-repo}/${seat}${dslug:+-$dslug}.md. Write the long half of your return there; hand back the capped fix list plus that path (item 7, gates.md)."
 
 # an always-loaded rule restated in the brief is a second source that drifts —
 # scan 2 says point at the file instead. the mechanizable half is the verbatim
 # one: a run of SHINGLE words from the brief found unchanged in a canonical
-# text. paraphrase stays a reading check; a shorter run would misfire on
+# text. paraphrase is the shadow scan below; a shorter run would misfire on
 # ordinary phrasing, so the length is the fail-open margin. rule files are
 # terse, so the run shortens with them: six words from the repo's own
 # AGENTS.md or rules, five from the user's, where the machine budget is the
@@ -182,10 +226,10 @@ SHINGLE_REPO=6
 SHINGLE_USER=5
 canon=""
 repo_canon=""
-for f in "$cwd/AGENTS.md" "$cwd/.opencode/AGENTS.md"; do
+for f in "$cwd/AGENTS.md" "$cwd"/.agents/rules/*.md; do
   [ -f "$f" ] && canon="$canon $f" && repo_canon="$repo_canon $f"
 done
-for f in $USER_CANON "$plugin_root/skill/kru-roster/shared-blocks.md"; do
+for f in "$USER_CANON" "$plugin_root/skill/kru-roster/shared-blocks.md"; do
   [ -f "$f" ] && canon="$canon $f"
 done
 # the plan store's contract is the file a planner brief re-types (lead step 2.6)
@@ -194,14 +238,19 @@ done
 # of the text, and stripping punctuation turns one of them into a six-word run
 # any repo's own path map already spends — the gate refusing its own remedy.
 # barrier each with a word no canon holds, so a pointer neither matches on its
-# own nor joins the prose on either side of it.
+# own nor joins the prose on either side of it. a quoted string is the same
+# kind of pointer — wording the slice edits or replaces, cited.
 BARRIER=' zzpointerzz '
 point() { sed -E -e "s/\`[^\`]*\`/${BARRIER}/g" \
+  -e "s/\"[^\"]{1,200}\"/${BARRIER}/g" -e "s/“[^”]{1,200}”/${BARRIER}/g" \
+  -e "s/\(([Yy][Oo][Uu][Rr]|[Ss][Hh][Ee][Ee][Tt]) [Ll][Ii][Nn][Ee]:[^)]*\)/${BARRIER}/g" \
+  -e "s#[A-Za-z0-9_@~.-]*/[A-Za-z0-9_@~./-]*\{[^}[:space:]]+\}[A-Za-z0-9_@~./-]*#${BARRIER}#g" \
+  -e "s#(@[A-Za-z0-9._-]+[+/])?[A-Za-z0-9._-]+@[0-9][A-Za-z0-9._-]*#${BARRIER}#g" \
   -e "s#[A-Za-z0-9_@~.-]*/[A-Za-z0-9_@~./-]*#${BARRIER}#g" \
   -e "s/[A-Za-z0-9_-]+\.(tsx?|jsx?|mjs|cjs|svelte|vue|astro|md|go|py|rs|css|scss|json|sql|html|ya?ml|toml|sh)/${BARRIER}/g"; }
 norm() { tr '[:upper:]' '[:lower:]' | tr -c '[:alnum:]\n' ' ' | tr -s ' \n' ' '; }
 shingle() { # files → "file<TAB>run" of the first verbatim hit
-  printf '%s' "$prompt" | point | norm | awk -v n="$SHINGLE" -v nr="$SHINGLE_REPO" -v ns="$SHINGLE_USER" -v short="$USER_CANON " -v repo=" $repo_canon " -v files="$1" '
+  printf '%s' "$prompt" | point | norm | awk -v n="$SHINGLE" -v nr="$SHINGLE_REPO" -v ns="$SHINGLE_USER" -v short="$USER_CANON" -v repo=" $repo_canon " -v files="$1" '
     BEGIN {
       split(files, fs, " ")
       for (i in fs) { f = fs[i]; if (f == "") continue
@@ -211,14 +260,20 @@ shingle() { # files → "file<TAB>run" of the first verbatim hit
         gsub(/[^[:alnum:]]+/, " ", text)
         corpus[f] = text }
     }
-    { for (f in corpus) { m = index(short, " " f " ") ? ns : (index(repo, " " f " ") ? nr : n)
+    { for (f in corpus) { m = (f == short) ? ns : (index(repo, " " f " ") ? nr : n)
         for (i = 1; i + m - 1 <= NF; i++) {
           s = $i; for (j = 1; j < m; j++) s = s " " $(i + j)
           if (index(corpus[f], " " s " ")) { print f "\t" s; exit } } } }'
 }
 if [ -n "$canon" ]; then
   hit=$(shingle "$canon")
-  [ -n "$hit" ] && reasons="${reasons}restates a file verbatim: \"${hit#*	}\" is in ${hit%%	*} — point at the file instead (scan 2). "
+  if [ -n "$hit" ]; then
+    # the run is normalized; the reason quotes the brief's own spelling of it,
+    # which is what the lead greps for and what the log's span finds.
+    run=${hit#*	}
+    own=$(printf '%s' "$prompt" | tr '\n' ' ' | grep -oiE "$(printf '%s' "$run" | sed 's/ /[^[:alnum:]]+/g')" | head -1)
+    reasons="${reasons}restates a file verbatim: \"${own:-$run}\" is in ${hit%%	*} — point at the file instead (scan 2). "
+  fi
 fi
 
 # planner reads a written brief.md (lead step 2.6)
@@ -236,7 +291,7 @@ shadow=""
 # a sheet line names skills as kru:<skill> too, and a skill owns no directory,
 # so an owner counts only when it is a seat.
 lanes=""
-for f in "$cwd/AGENTS.md"; do
+for f in "$cwd/.agents/rules/kru.md" "$cwd/AGENTS.md"; do
   [ -f "$f" ] && lanes="$lanes$(grep -E 'kru/[a-z-]+' "$f" | awk '{
     if (!match($0, /kru/[a-z-]+/)) next
     owner = substr($0, RSTART + 4, RLENGTH - 4); rest = $0
@@ -249,34 +304,110 @@ for f in "$cwd/AGENTS.md"; do
 done
 readonly_seat=false
 grep -q '^  "\*": deny' "$plugin_root/agent/kru/$seat.md" && ! grep -q '^  edit: allow' "$plugin_root/agent/kru/$seat.md" && readonly_seat=true
+# a look-back to a seat that can edit says it reads only, and reads every lane it names
+printf '%s' "$prompt" | grep -qiE "\bread[- ]only\b|\bedit nothing\b|\bdo(n'?t| not) edit any\b|\bfindings only\b|\bworking tree (unchanged|as is)\b" && readonly_seat=true
 if [ -n "$lanes" ] && ! $readonly_seat && printf '%s' "$lanes" | awk -v s="$seat" '$2 == s { f = 1 } END { exit !f }'; then
   # a scoped package (`@libsql/client`) is a dependency, not a directory; a
   # sentence handing a path to its owner ("the auth seat owns that file") names
   # it for reading. Exempt `mounted by` / `leave it` (reference only), and a
   # fence around a parallel builder's files ("another builder edits x — don't
-  # touch those"), which names them so this seat stays out. Bare sheet dirs log
-  # as grouping-mention; file paths as grouping (shadow).
+  # touch those"), which names them so this seat stays out, and a path named for
+  # reading — context, a mount point, an import. A bare sheet directory is a
+  # read or fence pointer; the edit target names a file, so only a path below
+  # the sheet's entry logs.
   misroute=$(printf '%s\n' "$prompt" | sed 's/\. /\
-/g' | grep -viE "\banother (seat|lane|builder)|\bseat owns\b|\bowns (that|this|the) file\b|\boutside (the|your|its) lane\b|\bmounted by\b|\bleave it\b|\bdo(n'?t| not) touch\b|\btouch only\b|\bbelongs to\b|\bin parallel\b|\bat the same time\b|\bconcurrently\b" |
-    grep -oE '(^|[^@A-Za-z0-9_.-])[A-Za-z0-9_.-]+(/[][A-Za-z0-9_.@()+-]+)+' | sed -E 's#^[^A-Za-z0-9_.-]##' | sort -u | head -40 |
+/g' | grep -viE "\banother (seat|lane|builder)|\bone seat is (still )?editing\b|\bseat owns\b|\bowns (that|this|the) file\b|\bout(side)?[- ]of[- ](the |your |its )?lane\b|\bother seats?.?s? (own|lanes?)\b|\bbelongs? to\b|\bare the [a-z-]+ seat.s\b|\bnot yours\b|\bstay out of\b|\btouch nothing\b|\buntouched\b|\bdo(n.?t| not) (touch|edit|revert)\b|\bleave [^ ]+ alone\b|\btouch only\b|\bmounted( later)? by\b|\bmount\b|\bleave it\b|\bimports?\b|\bread(s|ing)?\b|\bgrep\b|\bfor (context|reference)\b|\bcontext (only|you)\b|\bonly to (check|verify|answer|judge)\b|\bin parallel\b|\bat the same time\b|\bconcurrently\b" |
+    grep -oE '(^|[^@A-Za-z0-9_.-])[A-Za-z0-9_.-]+(/[][A-Za-z0-9_.@()+$-]+)+' | sed -E 's#^[^A-Za-z0-9_.-]##; s#[).,;:]+$##' | sort -u | head -40 |
     awk -v s="$seat" 'NR == FNR { if (NF == 2) { dir[++n] = $1; own[n] = $2 }; next }
-      { best = ""; bl = 0; bare = 0
+      { if (s == "toolchain-engineer" && $0 ~ /(^|\/)(tsconfig[^\/]*\.json|package\.json|biome\.jsonc?|vite\.config\.[^\/]+)$/) next
+        best = ""; bl = 0; bare = 0
         for (i = 1; i <= n; i++) if (($0 == dir[i] || index($0, dir[i] "/") == 1) && length(dir[i]) > bl) {
           best = own[i]; bl = length(dir[i]); bare = ($0 == dir[i])
         }
-        if (best != "" && best != s) { print $0 "\t" best "\t" bare; exit } }' <(printf '%s' "$lanes") -)
+        if (best != "" && best != s && !bare) { print $0 "\t" best; exit } }' <(printf '%s' "$lanes") -)
   if [ -n "$misroute" ]; then
     path=${misroute%%	*}
-    rest=${misroute#*	}
-    owner=${rest%%	*}
-    bare=${rest##*	}
-    if [ "$bare" = 1 ]; then
-      shadow="${shadow}grouping-mention: \"${path}\" is ${owner}'s per the sheet (directory name only — low confidence). "
-    else
-      shadow="${shadow}grouping: \"${path}\" is ${owner}'s per the sheet — split it into that seat's brief (step 3). "
-    fi
+    owner=${misroute#*	}
+    shadow="${shadow}grouping: \"${path}\" is ${owner}'s per the sheet — split it into that seat's brief (step 3). "
   fi
 fi
+
+# scan 2's paraphrase half, which the verbatim run can't see: a brief sentence
+# whose content words sit, most of them, in one line of an always-loaded file.
+STOP=' the and for with are not you your its this that from into than then when what which who any every each was were has have had but all can will must use only one also via per out them they their there here such '
+para=$(printf '%s\n' "$prompt" |
+  sed -E 's/\(([Yy][Oo][Uu][Rr]|[Ss][Hh][Ee][Ee][Tt]) [Ll][Ii][Nn][Ee]:[^)]*\)/ /g' |
+  sed 's/\([.;!?]\) /\1\
+/g' | awk -v files="$repo_canon $USER_CANON" -v stop="$STOP" '
+  function words(s, out,   n, w, i, k, seen) {
+    s = tolower(s); gsub(/`[^`]*`|[^ ]*\/[^ ]*/, " ", s); gsub(/[^a-z0-9]+/, " ", s)
+    n = split(s, w, " "); k = 0; split("", seen)
+    for (i = 1; i <= n; i++) if (length(w[i]) > 2 && w[i] !~ /^[0-9]+$/ && !index(stop, " " w[i] " ") && !seen[w[i]]++) out[++k] = w[i]
+    return k }
+  BEGIN { split(files, fs, " ")
+    for (i in fs) { f = fs[i]; if (f == "") continue
+      while ((getline line < f) > 0) { k = words(line, w); if (k < 6) continue
+        c = " "; for (j = 1; j <= k; j++) c = c w[j] " "; canon[++n] = c; src[n] = f }
+      close(f) } }
+  { k = words($0, w); if (k < 6) next
+    for (i = 1; i <= n; i++) { hit = 0
+      for (j = 1; j <= k; j++) if (index(canon[i], " " w[j] " ")) hit++
+      if (hit >= 6 && hit / k >= 0.75) { s = $0; sub(/^[[:space:]]+/, "", s); print substr(s, 1, 110) "\t" src[i]; exit } } }')
+[ -n "$para" ] && shadow="${shadow}paraphrase: \"${para%%	*}\" re-types a line of ${para#*	} — point at the file instead (scan 2). "
+
+# a version pin is a sheet fact the seat reads from its own line (lead Step 3,
+# *Ambient blocks*); a package and version pair the brief shares with the
+# repo's always-loaded files is that fact re-typed. too short for any shingle.
+if [ -n "$repo_canon" ]; then
+  PIN='[A-Za-z@][A-Za-z0-9@/._-]* v?[0-9]+\.[0-9]+(\.[0-9]+)?'
+  # kru sheet stamps and standards (WCAG, RFC, HTTP, …) are not repo package pins
+  pinset=$(cat $repo_canon 2>/dev/null | grep -oE "$PIN" | tr '[:upper:]' '[:lower:]' | sed -E 's/ v/ /' |
+    grep -viE '^(kru|wcag|rfc|http|tls|iso|ecma|oauth|oidc|html|css) ' | sort -u)
+  pin=""
+  [ -n "$pinset" ] && while IFS= read -r raw; do
+    [ -z "$raw" ] && continue
+    printf '%s\n' "$pinset" | grep -Fxq "$(printf '%s' "$raw" | tr '[:upper:]' '[:lower:]' | sed -E 's/ v/ /')" && { pin=$raw; break; }
+  done < <(printf '%s\n' "$asserted" | grep -oE "$PIN")
+  [ -n "$pin" ] && shadow="${shadow}version-pin: \"${pin}\" is the sheet's — name the line it rides on instead (scan 2). "
+fi
+
+# scan 3's report-back in other words: the choice handed down without asking
+# which way it went.
+opencall2=""
+[ -z "$opencall" ] && opencall2=$(printf '%s' "$prompt" | tr '\n' ' ' | tr '.' '\n' |
+  grep -viE '(^| )if .* instead|depart from|\b(record|state|explain|note|justify|document) your call\b' |
+  grep -oiE '\byour call\b|\bup to you\b|\bpick (one|either|whichever)\b|\bchoose (one|either|whichever)\b|\bsay which you (picked|chose|took)\b' | head -1)
+[ -n "$opencall2" ] && shadow="${shadow}open-call: \"${opencall2}\" — resolve the decision, or name what each answer resolves to (item 3, scan 3). "
+
+# a fix the brief names with no licence to depart reads as settled — the seat
+# that finds the code disagrees has nowhere to say so. read-only look-backs and
+# conditional questions ("whether/where/if the fix is ...") are not settled fixes.
+fix=""
+if ! $readonly_seat; then
+  fix=$(printf '%s' "$prompt" | tr '\n' ' ' | tr '.?!' '\n' |
+    grep -viE '\b(whether|where|if|when)\b[^.?!]{0,30}\bthe fix (is|:)' |
+    grep -oiE '\bthe fix (is|:)[^.?!]{0,50}|\bfix it by [^.?!]{0,50}' | head -1)
+fi
+[ -n "$fix" ] && ! printf '%s' "$prompt" | grep -qiE 'depart|disagree|if the code (shows|says)|otherwise' &&
+  shadow="${shadow}settled-fix: \"${fix}\" — say the seat departs from it if the code disagrees (item 3). "
+
+# a stack no seat owns goes to `skill/kru-roster/request.md`, not the nearest seat.
+# read-only look-backs legitimately let an unowned doc ride with a dispatched reader.
+noseat=""
+if ! $readonly_seat; then
+  noseat=$(printf '%s' "$prompt" | tr '\n' ' ' | grep -oiE '\bno (kru )?seat (owns|covers|for)\b[^.]{0,40}|\bclosest (fit|seat)\b|\bnearest seat\b' | head -1)
+fi
+[ -n "$noseat" ] && shadow="${shadow}no-seat: \"${noseat}\" — an unowned stack is a seat request (skill/kru-roster/request.md). "
+
+# a UI build names its approved mockups and build spec (item 6); a read-only
+# look-back or a bug/copy/behavior/test fix slice has no new mockup.
+case "$seat" in
+  react-ui-builder|svelte-ui-builder|hono-ui-builder|web-components-builder)
+    ! $readonly_seat &&
+      ! printf '%s' "$desc" | grep -qiE '^[[:space:]]*fix\b|\b(fixes|bug|copy|wording|regression|tests?)\b' &&
+      ! printf '%s' "$prompt" | grep -qiE 'look-?back|mockup|build spec|design spec|design plan|doop|/c/[A-Za-z0-9]|frame|\b(bug|copy|wording|behavior|behaviour|test) fix\b|\bfix(ing)? (the )?(bug|crash|regression|copy|wording|defect|label|message|focus|keyboard|test|spec)\b|\bregression test\b|\bfailing test\b' &&
+      shadow="${shadow}no-design-pointer: the UI brief names no approved mockup or build spec (item 6). " ;;
+esac
 
 # the cross-session log `skill/kru-roster/learn.md` (PM or lead loads) sweeps for misfires, reading each quoted
 # span against the sentence around it — so the log stores those windows, and

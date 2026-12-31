@@ -1,7 +1,7 @@
 #!/bin/bash
 # sessionstart: a repo that never ran `skill/kru-setup/SKILL.md` has no sheet, so the lead routes
 # with no answers and the seats work from defaults. the stamp setup writes into
-# AGENTS.md is the one proof it ran, and its absence is the only thing
+# .agents/rules/kru.md (or legacy AGENTS.md) is the one proof it ran, and its absence is the only thing
 # this checks — whether the sheet is *behind* is lead Step 0's, read from the
 # stamp itself.
 #
@@ -23,10 +23,11 @@ cwd=$(printf '%s' "$input" | jq -r '.cwd // empty' 2>/dev/null)
 [ -n "$cwd" ] || cwd=$PWD
 top=$(git -C "$cwd" rev-parse --show-toplevel 2>/dev/null) || exit 0
 [ -f "$top/scripts/port.mjs" ] && exit 0
+grep -q '<!-- kru v' "$top/.agents/rules/kru.md" 2>/dev/null && exit 0
 grep -q '<!-- kru v' "$top/AGENTS.md" 2>/dev/null && exit 0
 
 setup_path="$plugin_root/skill/kru-setup/SKILL.md"
-msg="kru: this repo has no kru sheet in AGENTS.md. Name /kru/setup to the user once this session (it is theirs to type) — it reads ${setup_path} and derives the sheet — otherwise carry on: brainstorming, briefs and grilling need no setup, and on a blank repo setup is where the stack gets settled."
+msg="kru: this repo has no kru sheet in .agents/rules/kru.md (or AGENTS.md). Once this session, read \{KRU_HOME}/skill/kru-setup/SKILL.md (${setup_path}) and run it when the task is to derive the sheet — otherwise carry on: brainstorming, briefs and grilling need no setup, and on a blank repo setup is where the stack gets settled."
 
 jq -n --arg ctx "$msg" '{
   hookSpecificOutput: {

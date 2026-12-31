@@ -1,9 +1,9 @@
 #!/bin/bash
 # sessionstart + stop: keeps the store's home a git checkout of KRU_STORE_REPO,
-# so one store reaches every machine the user works on. `start` clones or pulls
+# so it outlives the machine and reaches every surface. `start` clones or pulls
 # it and restores this repo's agent memory from it; `stop` saves the agent
-# memory back and pushes whatever changed. every turn end is a save point, so a
-# session that dies without an end event still leaves its work pushed.
+# memory back and pushes whatever changed. stop, not session end: a vm is
+# reclaimed without a reliable end event, so every turn end is a save point.
 #
 # KRU_STORE_REPO is `owner/repo` on github, or any url or path git can clone.
 # unset, this hook does nothing. fail soft: a sync failure prints one line and
@@ -16,7 +16,7 @@ input=$(cat 2>/dev/null)
 # can write to the store, and a clean tree with nothing ahead is a no-op
 plugin_root="${2:-}"
 . "$plugin_root/kru/scripts/kru-store.sh" 2>/dev/null || exit 0
-# both read after the resolver, which resolves the store root
+# both read after the resolver, which maps the /plugin options onto them
 [ -z "${KRU_STORE_REPO:-}" ] && exit 0
 [ -n "${KRU_NO_STORE_SYNC:-}" ] && exit 0
 

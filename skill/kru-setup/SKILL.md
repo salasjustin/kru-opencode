@@ -1,6 +1,6 @@
 ---
 name: kru-setup
-description: Derive this repo's kru sheet when `AGENTS.md` has no `<!-- kru v` stamp, or when the task says to derive, re-derive, or run the `prose` pass alone.
+description: Derive this repo's kru sheet when `.agents/rules/kru.md` (or legacy `AGENTS.md`) has no `<!-- kru v` stamp, or when the task says to derive, re-derive, or run the `prose` pass alone.
 ---
 
 The plugin is the **fractional CTO**: one practice, carried across every engagement. What it cannot
@@ -8,9 +8,9 @@ carry is the engagement itself — this stack, this token file, this gate, this 
 **answers**, and a session that re-derives them every time pays twice: once reading the repo, and
 again in the routing deliberation it spends reaching a conclusion this repo settled long ago.
 
-This skill runs that derivation once and writes the answers into the repo's `AGENTS.md`,
-which loads on every session there with no setup stamp. **They arrive as prose in that file's own
-voice** — the file belongs to the repo, and a section that reads as a foreign object is one a human
+This skill runs that derivation once and writes the answers into the repo's `.agents/rules/kru.md`
+(with thin entry pointers for every harness; `{KRU_HOME}/skill/kru-setup/references/layout.md`).
+**They arrive as prose in the repo's own voice** — the file belongs to the repo, and a section that reads as a foreign object is one a human
 skips and a later hand-edit works around.
 
 Two jobs: **derive this repo's answers**, and **leave its always-loaded file better than you found
@@ -47,14 +47,14 @@ before this step writes anything: step 4 overwrites the stamp, and step 6's repo
 | Field | Derive from | What it retires |
 |---|---|---|
 | seat pointers | the repo's dependency manifests and lockfile, run through **`{KRU_HOME}/kru/references/routing.md`** | that table, on every later session |
-| project seats | `.opencode/skills/*`, `.opencode/agent/*` | seats this plugin has no way to know exist |
+| project seats | `.agents/skills/*` (or legacy `.opencode/skills/*`), `.claude/agents/*` | seats this plugin has no way to know exist |
 | `skills` | the same manifests, run through **`{KRU_HOME}/kru/references/routing.md`** → *Conditional skills* | a seat reading `package.json` for its libraries on every dispatch — and the silence when a seat that never carried the skill writes against the library anyway |
 | `tokens` | the design system's file, and the gate that closes it (hook config, test script) | a builder's hunt for the `## Design system` pointer — and the from-scratch design chain, since a system already exists |
 | `screens` | whether this repo renders UI, and what starts its dev server | the screen passes and the PM's design-spec gate |
 | `uncovered` | the source tree read against the seats the rows above named — every stack and path none of them owns | a nearby seat pressed into a stack it doesn't own |
 | `test` | the runner, its command, and **what a run costs** | rediscovering the repo's testing conventions |
-| `verify` | typecheck and lint commands | the behavior gate's generic form |
-| `mcp` | `opencode mcp list` and `opencode agent list`, against the seats the rows above named and their **`{KRU_HOME}/kru/SOURCES.md`** rows | a seat reaching mid-run for a server this repo never enabled, and a dispatch spent finding that out |
+| `verify` | typecheck and lint commands: the whole-project typecheck gate (`typescript` skill → *The typecheck gate*) and the linter (`vp check` in a `vite-plus` repo, whose `vite.config.ts` `lint`/`fmt`/`staged` blocks and `.vite-hooks/` are then its config and hooks) | the behavior gate's generic form |
+| `mcp` | the seats' **`{KRU_HOME}/kru/SOURCES.md`** rows (project-specific servers only, harness-neutral per `sheet.md`; local wiring checked in step 1c) | a seat reaching mid-run for a server this repo never enabled, and a dispatch spent finding that out |
 
 **Cost is a field.** A runner that spawns a browser per test file, a suite that takes ten minutes, a
 machine that swaps under a fan-out — none of it is knowable from the plugin, and it decides whether a
@@ -67,26 +67,7 @@ bound on the file count.
 Prefer a **project seat** over a plugin seat wherever the two overlap: a repo that wrote its own skill
 for its own subsystem knows something the plugin does not.
 
-**What the repo knows that a skill lacks goes upstream.** The derivation reads the repo's own testing
-docs, configs and `.opencode/skills/*`; where one carries a recipe a plugin skill would need in the next
-repo too — a `vitest` gotcha `skill/kru-vitest/` has no row for, a runner cost the skill doesn't state, a
-convention its docs are silent on — append it to the file `bash "{KRU_HOME}/kru/scripts/kru-store.sh" path inbox` names, in
-`{KRU_HOME}/kru/PREFERENCES.md`'s line format: lane `[code]`, source `setup`, citing the repo
-file it came from. The sheet still cites the fact for this repo (*The line between the plugin and the
-repo*, below).
-
-**A repo a major behind a skill gets a todo.** Each skill the `skills` field names carries its pin on
-the *Reproduced on* line beneath its frontmatter — the packages before its `with` are the claims, the
-ones after are context. Where the lockfile resolves one of those packages a major below the pin, the
-skill is coaching code the repo can't run, so the upgrade is a want: append it to the file
-`bash "{KRU_HOME}/kru/scripts/kru-store.sh" path todos` names, `discovered`, `plan: —`, value
-`~3`, urgency `~2`, effort `~3` per major behind (cap `~5`), one sub-bullet citing the skill's pin line, the
-lockfile entry, and the skill's `reference/migration.md` when it has one. A line already there naming
-the package is the want, filed — leave it.
-
-**Every other outdated dependency gets a todo too** — `pnpm outdated` (or the stack's equivalent)
-names them. Patch and minor bumps file as one catch-up line; each remaining major files as its own,
-same fields as above minus the skill pin. The lockfile is the evidence either way.
+**`{KRU_HOME}/skill/kru-setup/references/upstream-and-todos.md`** holds the lockfile-vs-pin comparison, the `pnpm outdated` run, and the inbox and todo lines with their fields. Open it when you run the derivation, before Completion.
 
 Completion: every field carries a value with its derivation, or is absent — because this repo has no
 answer for it, or because the repo's own docs already are the answer (step 2); every repo-held recipe a
@@ -110,37 +91,20 @@ Completion: the sheet holds the decided stack with its seats.
 
 ### 1c. Wire what the seats reach for — *full run*
 A seat's source chain names an MCP server, and opencode reads those from `opencode.json` (`mcp`) — so
-a repo that never configured one leaves that seat holding tool names and none of the tools. Run
+a repo that never configured one leaves that seat holding the tool names and none of the tools. Run
 `opencode mcp list`, diff against what the step-1 seats reach for (**`{KRU_HOME}/kru/SOURCES.md`**),
 and wire the gap with `opencode mcp add` (or an `mcp` entry in `opencode.json`).
 
-**Scope is the server's blast radius, not habit.** A server that encodes a fact about *this* project —
+**Scope is the server's blast radius, not habit.** A server encoding a fact about *this* project —
 Sentry, Stripe, an auth provider, a queue — belongs in the repo's own `opencode.json` (or
 `.opencode/opencode.json`), committed with it. A server reached from every engagement belongs in the
 user's `~/.config/opencode/opencode.json`, and that set stays small — today `context7` and
-`chrome-devtools`. **Count the footprint before promoting one**: a byte-identical entry in twenty repos
-is the duplication the repo-local rule prevents, not an instance of it.
+`chrome-devtools`. **Count the footprint before promoting one**: a config byte-identical across
+twenty repos is the duplication the project rule prevents, not an instance of it.
 
 **The board is always on.** opencode ships `todowrite`/`todoread` enabled.
 
-Two that fail with no error:
-
-- **The key is the prefix.** opencode registers an MCP tool as `<server>_<tool>`, and the key in
-  `opencode.json` *is* the prefix. Several seats name `context7_resolve-library-id` / `query-docs`, so
-  Context7 has to be keyed exactly `context7` (remote, `https://mcp.context7.com/mcp`). The Svelte
-  seats name `svelte_*` the same way: a Svelte repo keys a bare `svelte` server in its `opencode.json`
-  (remote, `https://mcp.svelte.dev/mcp`). A renamed key silently breaks every tool the seat names.
-- **A permission entry is coupled to that same prefix.** Renaming a server's key dead-letters every
-  `permission` rule that names its tools: the rule stops matching, nothing errors, and the user is
-  re-prompted forever. Re-point the rule in the same change that renames the server.
-
-**A language server is opencode's.** opencode manages LSP from its `lsp` config
-(`opencode debug lsp`); a project that needs a language beyond the built-ins names it there, and the
-server binary has to be on PATH or opencode's download has to be allowed. The compiler's `--version`
-says nothing about the server; check the LSP itself.
-
-Where a remote and a stdio `npx -y <pkg>@latest` serve the same server, take the remote — the stdio
-form spawns a process per session and re-resolves `@latest` on every start.
+**`{KRU_HOME}/skill/kru-setup/references/mcp-wiring.md`** holds the three wirings that fail with no error — the bare server name a seat's tool list resolves, the allowlist entry tied to that prefix, the language server that ships no binary — and which transport to take. Open it before you register, move or enable a server or plugin.
 
 Completion: every seat the derivation named can reach the source its row names, or the user has been
 told which one it can't and what enabling it would cost.
@@ -149,70 +113,7 @@ told which one it can't and what enabling it would cost.
 Two sets of actions repeat in every project, and each prompts until something grants it — with no
 error and no log line, so the gap survives by being answered rather than noticed.
 
-**The store, once.** The cross-project root is reached from every engagement. Run
-`bash "{KRU_HOME}/kru/scripts/kru-store.sh" home` and write the grant against **what it prints**, in
-the user's `~/.config/opencode/opencode.json` (or the repo's `opencode.json` when the store is kept
-with the repo):
-
-```json
-{ "permission": { "external_directory": { "<home>/**": "allow" } } }
-```
-
-The store sits outside the working dir, and `external_directory` is opencode's gate on every path
-outside it. The allowlisted seats already carry this grant in their own prompt (`scripts/port.mjs` →
-`EXTERNAL`); the lead and the unrestricted builders do not, so this top-level rule is what lets the
-lead append a todo, rewrite a brief, and delete the defect file a landed fix closes
-(`skill/kru-lead/references/reconcile.md`). Substitute the absolute path `home` printed — `~` expands
-in an opencode pattern, but the resolver's answer is the authority.
-
-- **Write the rule against the root the resolver prints** — a grant against a path the files left
-  silently covers nothing. `TRACKER.md` carries why that path and no other, and
-  `{KRU_HOME}/kru/references/store.md` carries the surfaces that move it.
-- **A `bash` rule matches command text, not the file it resolves to.** Add one only where a seat
-  shells out to a command that would otherwise prompt; the store grant above is the one that matters,
-  and `external_directory` covers the file the command touches.
-
-**The store repo, when the user shares the store across machines.** `KRU_STORE_REPO` — a private repo
-the user owns — makes the cross-project root a git checkout that `hooks/store-sync.sh` keeps synced.
-opencode has no committed per-project env file, so set it in the shell or the environment opencode is
-launched from, and tell the user the same variable must be present on every machine that shares the
-store. `KRU_NO_STORE_SYNC=1` turns the sync off for one session. The mechanics:
-`{KRU_HOME}/kru/references/store.md` → *The store repo*.
-
-**The repo's gates, per repo.** Step 1 derived `test` and `verify`, and each of those commands prompts
-on first use in each repo. opencode permissions live in `opencode.json` (committed at the repo root or
-under `.opencode/`) — there is no per-machine local settings file, so a rule that should not ship goes
-in the user's global `~/.config/opencode/opencode.json`. **Narrow to the commands the sheet names**:
-`"bash": {"pnpm test:*": "allow"}` grants the suite, `{"pnpm:*": "allow"}` grants the install and the
-publish with it. The config is the record, so no sheet field states it — an `AGENTS.md` line would be
-the cache bar 3 rejects.
-
-**The gate before every commit, as the repo's `verify` skill.** opencode has no pre-commit hook of its
-own, so this is two pieces: write `.opencode/skills/verify/SKILL.md` (the gate the agent runs before a
-commit) and, when the repo wants it enforced regardless of the agent, a `.git/hooks/pre-commit` that
-runs the same commands. Write the skill when the sheet has a `verify` line and no
-`.opencode/skills/verify/` exists; one the repo already has is a project seat, left as it is. The body
-is the line's commands and nothing else — the `test` line stays out, since a suite per commit is the
-cost the sheet's `test` bound exists to price:
-
-```markdown
----
-name: verify
-description: Typecheck and lint this repo before a commit. Written by `skill/kru-setup/SKILL.md` from the sheet's `verify` line.
----
-
-Run from the repo root: `<the sheet's verify commands>`. Red → fix it before the commit; the commit waits.
-```
-
-A re-run rewrites the body when the sheet's `verify` line changed and the file still carries that
-description; an edited description means the repo owns it now. The `.git/hooks/pre-commit` half is the
-repo's to keep; name it as a gap when the write scope stops it.
-
-**The seats' repo memory, ignored.** The seats write what they learn about this repo to
-`.opencode/agent-memory/<seat>/` — opencode supplies no agent memory, so `scripts/port.mjs` writes that
-path and its read/write line into each seat (Block Q). The repo's `.gitignore` is what keeps it out:
-add `.opencode/agent-memory/` when no line already covers the path (`git check-ignore -q
-.opencode/agent-memory/x` answers that), so the first `git add -A` after a build leaves it behind.
+**`{KRU_HOME}/skill/kru-setup/references/grants.md`** holds the store grants (`external_directory`, `read`/`edit`, the bash rule), the repo's gate permissions in `opencode.json`, the project `verify` skill's template, and the `.gitignore` line for `.opencode/agent-memory/`. Open it before you write a grant, the `verify` skill or the `.gitignore` line.
 
 Completion: every grant traces to evidence the derivation already produced, the `verify` skill
 matches the sheet's line, is the repo's own or is named as a gap for step 6, the memory path is
@@ -220,8 +121,8 @@ ignored or named as a gap for step 6, and the report names what the team may now
 
 ### 1e. Encode what the seats would otherwise be told — *full run*
 **`{KRU_HOME}/kru/references/lint-rules.md`** is the catalog of seat rules a check can hold. Take the rows whose stack
-step 1 found, diff each against the repo's own config (`biome.json` rules and `plugins`, the
-`tsconfig`, `pyproject.toml`'s `[tool.ruff]`/`[tool.mypy]`, `.golangci.yml`, `vite.config.ts`'s `sveltekit({...})`),
+step 1 found, diff each against the repo's own config (`biome.json` rules and `plugins`, or the `lint`
+block of a Vite+ `vite.config.ts`, the `tsconfig`, `pyproject.toml`'s `[tool.ruff]`/`[tool.mypy]`, `.golangci.yml`, `vite.config.ts`'s `sveltekit({...})`),
 and file each unwired row as a slice for its owner — a lint rule is the team's call, not the
 user's, and setup's part ends at the filing. The report counts them in one clause.
 
@@ -229,11 +130,10 @@ Completion: every catalog row for this stack is wired, filed as a slice for its 
 gap for step 6.
 
 ### 2. Read what the repo already says
-Open the repo's `AGENTS.md` at the root and any nested member `AGENTS.md`, plus any
-`.opencode/` instruction or skill file the repo ships. That is the whole always-loaded surface, and
-reading it in one pass is the vantage step 3 works from.
+Open the repo's `AGENTS.md`, `.agents/rules/*`, nested member `AGENTS.md`, and `.agents/skills/*` (or legacy `.opencode/skills/*`). That is the whole repo instruction surface, and reading it in one pass is the vantage
+step 3 works from.
 
-Completion: every always-loaded file in the repo is read.
+Completion: every repo instruction file and project skill is read.
 
 ### 3. The bars, and the pass
 Seven bars. They govern **the line you add and the line already there alike** — which is what makes
@@ -309,17 +209,15 @@ Completion: every line, added or already there, clears all seven bars; every lin
 cutting is named with the file that answers it, and that file was opened and found to carry it.
 
 ### 4. Blend — *full run*
-The answers land as a **team section in the host file's own idiom** — the shape derived from that
-file the way the content is derived from the repo. Read what the file already does and match it:
+The answers land in `.agents/rules/kru.md` in the **repo's own idiom** — matching `AGENTS.md` (or existing repo docs) the way the content is derived from the repo:
 `{KRU_HOME}/skill/kru-setup/sheet.md` carries the fields, the lines whose wording is
 fixed, and one sheet rendered in two idioms.
 
-**Placement is the file's own order.** The pointer orients a session before work starts, so it sits
-with the file's other orienting material rather than appended below its last section. A derived fact
-with a natural home in an existing section goes *there* instead — a test's cost beside the repo's
-commands, a token file beside its gate — which leaves the team section holding the seats.
+**Placement splits sheet from repo prose.** The pointer opens `.agents/rules/kru.md` above the seats
+and derived answers. Repo-owned sections (`## Design system`, commands, conventions) live in
+`AGENTS.md` and stay there — cite them rather than duplicating them into `.agents/rules/kru.md`.
 
-**The stamp** is one HTML comment directly above that section:
+**The stamp** is one HTML comment directly above the sheet:
 
 ```
 <!-- kru vX.Y.Z · derived YYYY-MM-DD · `skill/kru-setup/SKILL.md` to re-derive -->
@@ -333,15 +231,17 @@ Completion: the section reads as though the file's own author wrote it, and the 
 installed `VERSION`.
 
 ### 5. Write, returning product cuts to the PM
-`AGENTS.md` is checked in and read by everyone who clones the repo — teammates without this
-plugin included, and the hand that wrote whatever you are proposing to cut. The sheet's lines and the
-pass's edits that cut a copy another file answers are the team's: write them. Before cutting a rule
-a human authored whose only copy is here, **return one question** — in their words, with what dropping
-it would cost — and apply only when the invoking task approves that cut. Everything else is written
-without waiting.
+**`{KRU_HOME}/skill/kru-setup/references/layout.md`** defines the committed layout (`.agents/rules/kru.md`, `.agents/skills/`, `AGENTS.md` pointer, thin `AGENTS.md`, optional `.codex/config.toml`), the 24,000-byte cap, and all three setup paths (fresh repo, migrated re-run, and lossless legacy `AGENTS.md` migration). Open it before writing.
 
-Completion: the file holds the pass and the sheet, and no human-authored rule left without explicit
-approval in the task.
+These files are checked in and read by everyone who clones the repo — teammates without this
+plugin included, and the hand that wrote whatever you are proposing to cut. The sheet's lines, layout
+pointers, and the pass's edits that cut a copy another file answers are the team's: write them. Before
+cutting a rule a human authored whose only copy is here, **return one question** — in their words, with
+what dropping it would cost — and apply only when the invoking task approves that cut. Everything else
+is written without waiting.
+
+Completion: the committed layout matches `layout.md`, every rule file and repo skill was checked
+against the 24,000-byte cap, and no human-authored rule left without explicit approval in the task.
 
 ### 6. Report
 On a full re-run, the report opens with *Re-run*'s `since` lines. Then a short paragraph, in the user's vocabulary: what the team now knows about this project and what it
@@ -351,7 +251,7 @@ The pass's edits, filed lint slices and inbox lines ride as one counted
 clause ("plus 6 cleanups to the project notes"); the diff is there if asked.
 
 **Every file setup would write but was told not to is a gap, named in the return** with its path and
-the limit that stopped it (`.gitignore`: write scope limited to `.opencode/`). A skipped `verify` skill,
+the limit that stopped it (`.gitignore`: write scope limited to `.claude/`). A skipped `verify` skill,
 seat or skill file counts the same, each named on its own line.
 
 Completion: before you send it, check yourself — every line that went in traces to a derivation, and
@@ -380,8 +280,8 @@ yet, "since vX.Y.Z: changed seat `<name>` matches `<signal>`" when they do.
 *The answers* says.
 
 **The citations are what make a re-run an edit rather than a second copy.** Each derived line carries
-what it came from, so a re-run reads the file, re-derives, and edits the lines it can account for.
-Everything else in the file is the repo's, whoever wrote it: an answer already stated in someone
+what it came from, so a re-run reads the repo's docs (`AGENTS.md`, `.agents/rules/kru.md`, or legacy `AGENTS.md`), re-derives, and edits the lines it can account for.
+Everything outside the stamped sheet is the repo's, whoever wrote it: an answer already stated in someone
 else's words is theirs — cite it and move on. That includes a `## Design system` section a product wrote, such as a registry or reference-canvas pointer: a re-run keeps its lines.
 
 ## The line between the plugin and the repo

@@ -72,22 +72,22 @@ A grid of pairs, each rendered as the surface with "Aa" in its foreground color,
 | `destructive` on `background`         | Yes          |
 | Each extra text token on `background` | When defined |
 
-When the repo's design system names APCA — in `AGENTS.md` › `## Design system` or the DESIGN.md — label each pair with the APCA Lc its ledger records, and show no WCAG 2 ratio or level: `ColorPair` computes only WCAG, so it isn't used here. Report only a pair the ledger records no Lc for, as unsettled and the designer's to judge (`skill/kru-design-system/SKILL.md` › *Contrast is recorded*). Otherwise: use `ColorPair` from the helpers. It measures contrast live and re-measures when the theme changes. Report any pair below 4.5:1 for body-size text, even when the DESIGN.md specifies it. A brand primary at 3:1 behind 14px labels is a real finding.
+When the repo's design system names APCA — in `## Design system` (`AGENTS.md`, `.agents/rules/kru.md`, or legacy `AGENTS.md`) or the DESIGN.md — label each pair with the APCA Lc its ledger records, and show no WCAG 2 ratio or level: `ColorPair` computes only WCAG, so it isn't used here. Report only a pair the ledger records no Lc for, as unsettled and the designer's to judge (`skill/kru-design-system/SKILL.md` › *Contrast is recorded*). Otherwise: use `ColorPair` from the helpers. It measures contrast live and re-measures when the theme changes. Report any pair below 4.5:1 for body-size text, even when the DESIGN.md specifies it. A brand primary at 3:1 behind 14px labels is a real finding.
 
 ### Palette
 
-Swatches grouped the way the DESIGN.md groups them (brand, surfaces, text, status, accents). Label each with its DESIGN.md name and token, for example "Warm Stone · `surface-warm`". Show `border`, `input`, `ring`, `chart-1…5` and `sidebar-*` here too.
+Swatches grouped the way the DESIGN.md groups them (brand, surfaces, text, status, accents). Label each with its DESIGN.md name, and its token on the line below: "Warm Stone", then `surface-warm`. Show `border`, `input`, `ring`, `chart-1…5` and `sidebar-*` here too.
 
 ### Typography
 
 A specimen table, one row per type token (Cloudscape, Carbon, Atlassian):
 
-| Column   | Content                                           |
-| -------- | ------------------------------------------------- |
-| Token    | `type-display-lg`                                 |
-| Spec     | size / line height / weight / tracking            |
-| Use      | "Section heads", taken from the DESIGN.md         |
-| Specimen | Real copy set in the token, truncated to one line |
+| Column   | Content                                            |
+| -------- | -------------------------------------------------- |
+| Token    | `type-display-lg`                                  |
+| Spec     | Size, line height, weight, tracking: a column each |
+| Use      | "Section heads", taken from the DESIGN.md          |
+| Specimen | Real copy set in the token, truncated to one line  |
 
 Group the rows display → title → body → label/caption → code. Below the table, show one paragraph of running text at body size, with a link and inline code, so line length and rhythm are visible.
 
@@ -97,7 +97,7 @@ The base unit and the scale as labeled horizontal bars (Carbon, Atlassian), then
 
 ### Radius
 
-The same box at every step, labeled with the token, the value and what uses it (Material 3). Example: `md · 8px · buttons, inputs`.
+The same box at every step, labeled with the token, the value and what uses it (Material 3), one per line: `md`, `8px`, "Buttons and inputs".
 
 ### Elevation
 
@@ -140,7 +140,7 @@ Wide components (Table, NavigationMenu, Menubar, Sidebar, Chart, MessageScroller
 
 ## States Without Interaction
 
-Pin interaction states with a `data-preview` attribute. Override the hover, focus-visible and active variants so each also matches the attribute. Copy [assets/showcase/preview-states.css](./assets/showcase/preview-states.css) into `tailwindCssFile`:
+Pin interaction states with a `data-preview` attribute. Override the hover, focus-visible and active variants so each also matches the attribute. Copy [assets/showcase/preview-states.css](./assets/showcase/preview-states.css) into `tailwindCss`:
 
 ```css
 @custom-variant hover {

@@ -1,5 +1,5 @@
 ---
-description: Derive this repo's kru sheet when `AGENTS.md` has no `<!-- kru v` stamp, or when the task says to derive, re-derive, or run the `prose` pass alone.
+description: Derive this repo's kru sheet when `.agents/rules/kru.md` (or legacy `AGENTS.md`) has no `<!-- kru v` stamp, or when the task says to derive, re-derive, or run the `prose` pass alone.
 agent: kru
 ---
 

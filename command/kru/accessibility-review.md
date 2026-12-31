@@ -1,5 +1,5 @@
 ---
-description: WCAG 2.1 AA accessibility audit of a design or page — keyboard navigation, focus order, touch target size, screen reader/ARIA.
+description: WCAG 2.2 AA accessibility audit of a design or page — keyboard and focus, accessible names and ARIA, forms, screen-reader announcements, hit areas, motion and zoom.
 agent: kru
 ---
 

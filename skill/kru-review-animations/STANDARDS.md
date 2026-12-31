@@ -2,6 +2,16 @@
 
 The precise values, curves, and rules behind the review. Cite these in findings instead of approximating. Distilled from Emil Kowalski's design engineering philosophy.
 
+<!-- Kru adaptation of `emilkowalski/skills` (sha 82d613b) → `review-animations/STANDARDS.md`; edits: (1) the Motion `x`/`y`/`scale`
+     shorthand note keeps Kru's correction (independent transforms are hardware accelerated, motion.dev/docs/performance: never
+     rewrite them into a `transform` string), scoped to upstream's `motion` 14.2; (2) *Motion library
+     rules* added from `skill/kru-motion/` (`AnimatePresence` mode, `initial={false}`, `layoutId`, `MotionConfig reducedMotion` and blur,
+     theme-switch suppression) and the `will-change` containing-block note in *Performance*; (3) the Low Power Mode line in *Debugging*,
+     adapted from `vercel-labs/web-interface-guidelines` (sha 434b7f9, MIT © 2025 Vercel Labs); (4) the Radix origin variable stays
+     (upstream dropped it; `skill/kru-motion/` still covers Radix); (5) the *Performance* first bullet keeps Kru's `filter` allowance;
+     (6) `../choreograph/SKILL.md` points at `{KRU_HOME}/skill/kru-motion/reference/choreography.md`; (7) the exit-focus line in *Accessibility*, adapted from `jakubkrehel/make-interfaces-feel-better` (sha 2a1d3af, MIT © 2026 Jakub Krehel); (8) the hover example moves a child and the stagger example keeps its hidden state in the keyframe, matching `motion`. The value set here is `motion`'s. -->
+
+
 ## Should it animate? (frequency table)
 
 | Frequency | Decision |
@@ -46,7 +56,7 @@ Find curves at [easing.dev](https://easing.dev/) or [easings.co](https://easings
 | Modals, drawers | 200–500ms |
 | Marketing / explanatory | Can be longer |
 
-**Rule: UI animations stay under 300ms.** A 180ms dropdown feels more responsive than a 400ms one. Faster spinners make load feel faster (same actual time). Instant tooltips after the first (skip delay + animation) make a toolbar feel faster.
+**Rule: UI animations stay under 300ms. Modals, drawers, sheets, and toasts are the documented exceptions** (modals and drawers up to 500ms; toasts use Sonner's 400ms `ease`, see Cohesion). A 180ms dropdown feels more responsive than a 400ms one. Faster spinners make load feel faster (same actual time). Instant tooltips after the first (skip delay + animation) make a toolbar feel faster.
 
 ## Physicality
 
@@ -57,7 +67,7 @@ Find curves at [easing.dev](https://easing.dev/) or [easings.co](https://easings
   .popover { transform-origin: var(--transform-origin); }                       /* Base UI */
   ```
   **Modals are exempt** — they appear centered in the viewport, keep `transform-origin: center`.
-- **Button press feedback.** `transform: scale(0.97)` on `:active`, `transition: transform 160ms ease-out`. Subtle (0.95–0.98). Applies to any pressable element.
+- **Button press feedback.** `transform: scale(0.97)` on `:active`, `transition: transform 160ms var(--ease-out)`. Subtle (0.95–0.98). Applies to any pressable element.
 
 ## Springs
 
@@ -104,23 +114,20 @@ Legacy fallback: `useEffect(() => setMounted(true), [])` + `data-mounted` attrib
 Slow where the user is deciding, fast where the system responds.
 
 ```css
-.overlay { transition: clip-path 200ms ease-out; }            /* release: fast */
+.overlay { transition: clip-path 200ms var(--ease-out); }            /* release: fast */
 .button:active .overlay { transition: clip-path 2s linear; }  /* press: slow, deliberate */
 ```
 
 ## Performance
 
-- **Only animate `transform` and `opacity`** — they skip layout/paint and run on the GPU. `padding`/`margin`/`height`/`width`/`top`/`left` trigger all three rendering steps.
+- **Default to `transform` and `opacity` for movement** — they skip layout/paint and run on the GPU. `filter` (a short blur on exit or swap), `clip-path` reveals and one measured `height` are allowed, not findings. `padding`/`margin`/`width`/`top`/`left` trigger all three rendering steps and are the finding.
 - **Don't drive child transforms via a CSS variable on the parent** — it recalcs styles for all children. Set `transform` directly on the element.
   ```js
   element.style.setProperty('--swipe-amount', `${d}px`); // bad: recalc on all children
   element.style.transform = `translateY(${d}px)`;        // good: only this element
   ```
-- **Framer Motion shorthands are NOT hardware-accelerated.** `x`/`y`/`scale` run on the main thread via rAF and drop frames under load. Use the full transform string:
-  ```jsx
-  <motion.div animate={{ x: 100 }} />                          // drops frames under load
-  <motion.div animate={{ transform: "translateX(100px)" }} />  // hardware accelerated
-  ```
+- **Motion's `x`/`y`/`scale` shorthands are fine from `motion` 14.2.** From that version independent transforms are hardware accelerated on HTML elements, like `transform` itself — Motion runs them through WAAPI where eligible ([motion.dev/docs/performance](https://motion.dev/docs/performance)). On 14.2+ never report them, and never rewrite them into a `transform` string. Before 14.2 they run on the main thread via rAF and drop frames under load, so on those versions the fix is an upgrade, or the full transform string. Layout animations (`layout`, `layoutId`) run on the main thread in every version.
+- **`will-change`** only after you have seen the first frame stutter or the element shift 1–2px; name the property (never `all`). On a transform property or `filter` it makes the element the containing block of its `position: fixed` descendants, so a fixed modal or tooltip inside it stops tracking the viewport.
 - **CSS animations beat JS under load** — they run off the main thread; rAF-based animations stutter while the browser loads/scripts/paints. Use CSS for predetermined motion, JS for dynamic/interruptible.
 - **WAAPI** gives JS control with CSS performance (hardware-accelerated, interruptible, no library):
   ```js
@@ -135,6 +142,15 @@ Slow where the user is deciding, fast where the system responds.
 - **3D**: `rotateX/Y` + `transform-style: preserve-3d` for depth/orbit/flip without JS.
 - **`clip-path: inset(t r b l)`** is a powerful animation tool: each value eats in from that side. Uses: reveal-on-scroll (`inset(0 0 100% 0)` → `inset(0 0 0 0)`), hold-to-delete overlay, seamless tab color transitions (duplicate + clip the active copy), comparison sliders.
 
+## Motion library rules
+
+- **`AnimatePresence` mode by where the children sit**: `sync` (default) when they occupy different places, `wait` when the new child may enter only after the old one left, `popLayout` when they cross-fade in the same place. A child that swaps for another needs a `key` that changes with the state.
+- **`initial={false}`** on an `AnimatePresence` that wraps a state swap, so the default state does not animate in on first render. Around an intentional entrance (a staggered hero) it skips the entrance — a finding the other way.
+- **`layoutId`**: one id per shared pair; unrelated elements sharing one animate into each other. No `initial`/`exit` on a `layoutId` element — they run during the move.
+- **Animated height** measures an inner wrapper and animates the outer element to that number; never `height: "auto"` on a container whose children swap.
+- **`MotionConfig reducedMotion="user"`** drops transform and layout animation but keeps opacity, and **blur still runs** — branch on `useReducedMotion()` where a recipe animates `filter`.
+- **Theme switch**: suppress every transition for the swap (inject `transition: none !important`, force a style flush, remove after the next frame), or each color transition fires at once and the switch smears.
+
 ## Gestures & drag
 
 - **Momentum dismissal**: don't require crossing a distance threshold — compute velocity (`Math.abs(distance)/elapsedMs`); dismiss if `> ~0.11`. A flick should be enough.
@@ -145,17 +161,17 @@ Slow where the user is deciding, fast where the system responds.
 
 ## Masking imperfect crossfades
 
-When a crossfade shows two overlapping states despite tuning easing/duration, add subtle `filter: blur(2px)` during the transition to blend them into one perceived transformation. Keep blur < 20px (heavy blur is expensive, especially Safari).
+When a crossfade shows two overlapping states despite tuning easing/duration, add subtle `filter: blur(2-4px)` during the transition to blend them into one perceived transformation. Keep blur < 20px (heavy blur is expensive, especially Safari).
 
 ## Stagger
 
-Stagger group entrances; 30–80ms between items. Longer delays feel slow. Stagger is decorative — never block interaction while it plays.
+Stagger group entrances; 30–80ms between items. Longer delays feel slow. Stagger is decorative — never block interaction while it plays. For group entrances, follow `{KRU_HOME}/skill/kru-motion/reference/choreography.md` (one entrance per container, non-uniform delays).
 
 ```css
-.item { opacity: 0; transform: translateY(8px); animation: fadeIn 300ms ease-out forwards; }
+.item { animation: fadeIn 300ms var(--ease-out) both; } /* hidden state in the keyframe, never the base rule */
 .item:nth-child(2) { animation-delay: 50ms; }
-.item:nth-child(3) { animation-delay: 100ms; }
-@keyframes fadeIn { to { opacity: 1; transform: translateY(0); } }
+.item:nth-child(3) { animation-delay: 90ms; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } }
 ```
 
 ## Accessibility
@@ -164,8 +180,9 @@ Stagger group entrances; 30–80ms between items. Longer delays feel slow. Stagg
 @media (prefers-reduced-motion: reduce) {
   .element { animation: fade 0.2s ease; } /* keep opacity/color, drop transform-based motion */
 }
+@keyframes fade { from { opacity: 0; } }
 @media (hover: hover) and (pointer: fine) {
-  .element:hover { transform: scale(1.05); } /* gate hover motion — touch fires false hovers on tap */
+  .element:hover .element-surface { transform: scale(1.05); } /* move a child, not the hovered box; gate hover motion — touch fires false hovers on tap */
 }
 ```
 
@@ -176,11 +193,14 @@ const closedX = reduce ? 0 : '-100%';
 
 Reduced motion means fewer and gentler animations, not zero — keep transitions that aid comprehension, remove movement/position changes.
 
+An exit leaves the element out of the focus order: a closed panel kept mounted at `opacity: 0` with no `inert` (or primitive focus management) still takes Tab and clicks, and a dismissal held open to let a fade finish is a finding.
+
 ## Debugging (recommend in reviews when feel is uncertain)
 
 - **Slow motion**: bump duration 2–5× or use DevTools animation inspector. Check colors crossfade cleanly, easing doesn't stop abruptly, `transform-origin` is right, coordinated properties stay in sync.
 - **Frame-by-frame**: Chrome DevTools Animations panel reveals timing drift between coordinated properties.
 - **Real devices** for gestures (drawers, swipe) — connect a phone, hit the dev server by IP, use Safari remote devtools.
+- **Low Power Mode and desktop Safari** — iOS Low Power Mode throttles frame callbacks, so JS-driven motion that is smooth on a dev machine stutters there.
 - **Fresh eyes next day** — imperfections invisible during development surface later.
 
 ## Cohesion

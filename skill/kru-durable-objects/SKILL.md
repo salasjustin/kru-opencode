@@ -3,9 +3,12 @@ name: kru-durable-objects
 description: Build, debug, or review Cloudflare Durable Objects code for persistent state and coordination.
 ---
 
-<!-- vendored verbatim from `cloudflare/skills` main:skills/durable-objects @ 41e0d19 (Apache-2.0; LICENSE kept; `metadata.opencode/autoinvoke: false` added to frontmatter).
+<!-- vendored verbatim from `cloudflare/skills` main:skills/durable-objects @ 5e8ada8 (Apache-2.0; LICENSE kept; `user-invocable: false` added to frontmatter).
      DO class + state/coordination playbook; the `cloudflare` skill routes here and no longer carries
-     references/durable-objects itself. re-sync: re-download skill/kru-durable-objects/ from the cloudflare/skills repo. -->
+     references/durable-objects itself. re-sync: re-download skill/kru-durable-objects/ from the cloudflare/skills repo.
+     deviations, re-applied on re-sync: upstream's `## Skill feedback` section and `references/skill-feedback.md`
+     left out (a seat can't get the user's approval for the public issue it drafts);
+     the *Config form* note here and in `references/workers.md`, and the binding lines that name `cloudflare.config.ts` first. -->
 
 # Durable Objects
 
@@ -30,7 +33,7 @@ Fetch the relevant doc page when implementing features.
 - Creating new Durable Object classes for stateful coordination
 - Implementing RPC methods, alarms, or WebSocket handlers
 - Reviewing existing DO code for best practices
-- Configuring wrangler.jsonc/toml for DO bindings and migrations
+- Configuring DO bindings and exports (`worker.env` / `worker.exports` in `cloudflare.config.ts`; wrangler.jsonc in a Wrangler project)
 - Writing tests with Cloudflare’s Vitest integration
 - Designing sharding strategies and parent-child relationships
 
@@ -38,7 +41,7 @@ Fetch the relevant doc page when implementing features.
 
 - `./references/rules.md` - Core rules, storage, concurrency, RPC, alarms
 - [Testing reference](./references/testing.md) - Current Vitest documentation, migration choices, and test selection
-- `./references/workers.md` - Workers handlers, types, wrangler config, observability
+- [Workers reference](./references/workers.md) - Workers handlers, types, configuration, tracing, and local debugging
 
 Search: `blockConcurrencyWhile`, `idFromName`, `getByName`, `setAlarm`, `sql.exec`
 
@@ -62,7 +65,10 @@ Search: `blockConcurrencyWhile`, `idFromName`, `getByName`, `setAlarm`, `sql.exe
 
 ## Quick Reference
 
-### Wrangler Configuration
+### Worker Configuration
+
+> **Config form.** Examples here use the Wrangler form. In a `cf` project the same bindings go under `worker.env` in `cloudflare.config.ts` with the matching `bindings` builder (Durable Object exports under `worker.exports`); use `cf dev`, `cf build`, `cf deploy` and the Vite+ `vp` scripts, and do not add a Wrangler file. See the `cf` skill's command and config map.
+
 
 ```jsonc
 // wrangler.jsonc

@@ -3,10 +3,11 @@ name: kru-nextjs-on-cloudflare
 description: Build, migrate, and deploy Next.js apps on Cloudflare Workers with vinext. Use when starting a Next.js project on Cloudflare, moving an existing app to Workers, choosing between vinext and OpenNext, or setting up vinext for Workers.
 ---
 
-<!-- vendored verbatim from `cloudflare/skills` main:skills/nextjs-on-cloudflare @ 41e0d19 (Apache-2.0; LICENSE kept).
+<!-- vendored verbatim from `cloudflare/skills` main:skills/nextjs-on-cloudflare @ 29de2b2 (Apache-2.0; LICENSE kept; `user-invocable: false` added to frontmatter).
      vinext-vs-OpenNext decision + Next-on-Workers setup; the `cloudflare` skill routes here.
      re-sync: re-download skill/kru-nextjs-on-cloudflare/SKILL.md from the cloudflare/skills repo.
-     description trimmed locally — keep on re-sync. -->
+     description trimmed locally — keep on re-sync. upstream's `## Skill feedback` section and
+     `references/skill-feedback.md` left out (a seat can't get the user's approval for the public issue it drafts). -->
 
 # Next.js on Cloudflare
 

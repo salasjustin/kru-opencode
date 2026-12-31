@@ -1,7 +1,7 @@
 ---
 description: Web-ready visual assets from the design direction and token file — Imagen/Gemini stills (hero art, textures, icons, OG images, photo edits), Veo loop video, p5.js art, rembg cutouts. Use when a page needs generated imagery; hands builders drop-in files. The logo set is `brand-designer`'s.
 mode: subagent
-model: opencode/kimi-k3
+model: vercel/moonshotai/kimi-k3.1-pro
 permission:
   "*": deny
   bash: allow

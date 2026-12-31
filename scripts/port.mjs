@@ -23,11 +23,11 @@ const QUIET = process.argv.includes("--quiet")
 // only place a seat's model is decided, so a retier is one edit here + a port.
 // ---------------------------------------------------------------------------
 const ZEN = {
-  judgment: "opencode/claude-opus-5", //   orchestration, adversarial review, planning
-  ui: "opencode/kimi-k3", //               component + design craft
-  coding: "opencode/glm-5.3", //           builders, data, auth, payments, platform
-  vision: "opencode/gemini-3.8-flash", //  seats that read screenshots
-  mechanical: "opencode/claude-haiku-5-5", // ledger-shaped work, no design calls
+  judgment: "vercel/zai/glm-5.4", //              orchestration, adversarial review, planning
+  ui: "vercel/moonshotai/kimi-k3.1-pro", //       component + design craft
+  coding: "vercel/deepseek/deepseek-v4.1-flash-1214", // builders, data, auth, payments, platform
+  vision: "vercel/moonshotai/kimi-k3.1-pro", //   seats that read screenshots
+  mechanical: "vercel/zai/glm-5.3-flash", //      ledger-shaped work, no design calls
 }
 
 const SEATS = {

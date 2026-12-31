@@ -1,5 +1,5 @@
 ---
-description: Compare the rendered UI to the approved design spec at desktop 1440 and mobile 375, plus coverage of states nobody opens — report mismatches and breakage to the builder.
+description: Compare the rendered UI to the approved design spec at desktop 1440 and mobile 375, then walk the design playbook's twelve steps and the states nobody opens — report mismatches, misses and breakage to the builder.
 agent: kru
 ---
 

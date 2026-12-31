@@ -1,6 +1,6 @@
 # Security — what a Go server does for itself
 
-No framework sets any of this. A Go-served SPA gets exactly the headers, cookie flags and checks the code writes. Severity labels are the pack's (Bearer SAST-derived); the API shapes are checked with `go doc` on go1.27.1.
+No framework sets any of this. A Go-served SPA gets exactly the headers, cookie flags and checks the code writes. Severity labels are the pack's (Bearer SAST-derived); the API shapes are checked with `go doc` on go1.27.1, and the CSRF, path, `pprof` and log lines run on go1.27.5.
 
 ## Sessions and cookies
 - **Token bytes from `crypto/rand`**, never `math/rand` — `math/rand/v2` is auto-seeded and still not cryptographic. 32 bytes, base64url.
@@ -35,7 +35,7 @@ h.Set("Referrer-Policy", "strict-origin-when-cross-origin")
 h.Set("Permissions-Policy", "geolocation=(), microphone=(), camera=()")
 ```
 
-The CSP is the one that breaks a SPA: Vite's dev server injects inline scripts, so the dev proxy path skips CSP and prod sets it. An inline `<script>` the built `index.html` needs (a theme flip, analytics) is a hashed `'sha256-…'` source, not `'unsafe-inline'`.
+Because Vite serves dev HTML directly and proxies only `/api` to Go, keep `Content-Security-Policy` in the single outermost headers middleware above with no stage branch or config toggle. Only when Go itself reverse-proxies dev HTML to Vite (which injects inline scripts) does CSP move onto the embedded-SPA handler instead. An inline `<script>` the built `index.html` needs (a theme flip, analytics) is a hashed `'sha256-…'` source, not `'unsafe-inline'`.
 
 ## Request-side trust
 - **`X-Forwarded-For` is forged by the client.** Rate limits and admin checks keyed on it are bypassable. Trust it only from a known load balancer — strip or overwrite it at the edge and read the last hop the proxy appended.

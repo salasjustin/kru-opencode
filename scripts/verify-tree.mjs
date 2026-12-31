@@ -73,7 +73,7 @@ for (const seat of seats) {
   agents.set(seat, fm)
   if (!nonEmpty(fm.description)) fail("frontmatter", `${rel(path)}: no description`)
   if (fm.mode !== "subagent") fail("frontmatter", `${rel(path)}: mode is ${fm.mode}, want subagent`)
-  if (!/^opencode\/[a-z0-9.-]+$/.test(String(fm.model))) fail("frontmatter", `${rel(path)}: model ${fm.model} is not a pinned opencode/<id>`)
+  if (!/^(opencode|vercel)\/[a-z0-9.-]+(\/[a-z0-9.-]+)?$/.test(String(fm.model))) fail("frontmatter", `${rel(path)}: model ${fm.model} is not a pinned provider/model id`)
   if (fm.temperature !== undefined && typeof fm.temperature !== "number") fail("frontmatter", `${rel(path)}: temperature is not a number`)
   if (fm.permission !== undefined) {
     if (typeof fm.permission !== "object") fail("frontmatter", `${rel(path)}: permission is not a mapping`)
@@ -289,7 +289,7 @@ for (const n of notes) console.log(`note ${n}`)
 for (const c of CHECKS) {
   const hits = results.filter(([k]) => k === c)
   console.log(`${hits.length ? "FAIL" : "ok  "} ${c.padEnd(17)} ${hits.length ? `${hits.length} problem(s)` : detail[c]}`)
-  for (const [, msg] of hits.slice(0, 25)) console.log(`       ${msg}`)
+  for (const [, msg] of hits.slice(0, 500)) console.log(`       ${msg}`)
   if (hits.length > 25) console.log(`       … ${hits.length - 25} more`)
 }
 process.exit(results.length ? 1 : 0)

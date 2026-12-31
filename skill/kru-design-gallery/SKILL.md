@@ -5,6 +5,9 @@ metadata:
   opencode/autoinvoke: false
 ---
 
+<!-- technique adapted from jakubkrehel/skills `state-machine` (MIT © 2026 Jakub Krehel): where a preview's states come from, how the data reaches them, and the check that each renders.
+     TEAM-ADAPTED: upstream's throwaway route and `__state` switcher are left out, since the gallery is permanent previews by design. -->
+
 Every component and every state it has, on one page, out of the repo's real parts — with the loop a builder already has: save the file, see it.
 
 ## Convention over configuration — the whole design
@@ -30,7 +33,7 @@ const previews = import.meta.glob("./previews/*.tsx", { eager: true });
 
 A gallery that lists its components in a config has a second place to update, and the list is the half that gets forgotten — so a builder adds a component, ships it, and it is missing from the surface people open to find out what exists. Under convention the add is one file and the removal is a delete. The filename is the label; the import says what it renders.
 
-`import.meta.glob` is Vite's (SvelteKit, React Router 7, TanStack Start). Elsewhere the same move is whatever the stack reads a directory with — the format holds, the glob call is the stack's.
+`import.meta.glob` is Vite's (SvelteKit, React Router, TanStack Start). Elsewhere the same move is whatever the stack reads a directory with — the format holds, the glob call is the stack's.
 
 ## Stand one up
 
@@ -45,7 +48,23 @@ The repo's own typecheck and lint already cover it — it is app code.
 
 **The states, not the happy variant.** The default render is the one everyone has already seen; a preview earns its line by holding the ones nobody opens — empty, loading, error, disabled, focus, the string long enough to wrap, the list of one. Shipping only the primary variant tells the next reader the other states are fine when nobody has looked.
 
-Sample data is a literal in the file: it reads at a glance and it diffs.
+### Where the states come from
+
+The component's own code branches, and nothing else. Read it and its data hooks:
+
+- **Data** — loading, empty, error, one item, a typical set, a set long enough to scroll or paginate, some requests resolved and others pending, stale data refetching.
+- **Account** — plan tier, role and permission checks, owner versus member.
+- **Feature** — flags, trials, limits reached, a locked feature.
+
+A state the code cannot reach is not a state: never add a branch to a component to make one reachable. Where the design shows a state the code lacks, list it as missing in the slice's report and leave it out of the preview. Name each state the way the product talks about it (`empty`, `enterprise`, `member-no-access`), and combine kinds only where the code branches on the combination (`member-empty`), never as a cross product.
+
+### How the data gets in
+
+Feed each state at the data boundary, without editing the component. Props first, where the component takes its data as props. Otherwise the app's own seam: a seeded query cache, a mock provider or the project's request handlers. A fixture threaded through five levels of props tests a path production never takes. Where the only way in is editing the component, say so and ask before adding a seam.
+
+Sample data is a literal in the file: it reads at a glance and it diffs. It is shaped like the product, with real-looking names, timestamps, amounts and the item counts users actually have; three rows of "Test item" make every state look fine. A loading or pending state holds still: it stays pending, never resolving after a timeout.
+
+**Open the route and check each state renders.** The preview must show the mock data, not the real data and not a blank region. Mock data that never appears is the common failure: live sync, a cache that refetches over the seed, or a server boundary dropping the fixture. Fix the plumbing before the slice is done; with no browser at hand, say so rather than claim it.
 
 Three things a screen gives a component for free, which a preview supplies itself:
 
@@ -63,5 +82,5 @@ Three things a screen gives a component for free, which a preview supplies itsel
 
 - **Rendered routes** — the states and widths of the running app, and the `file:line` behind a defect: `skill/kru-visual-review/SKILL.md`.
 - **Whether a value is on-system** — the repo's conformance gate, at every commit.
-- **Publishing to people who don't write code** — the gallery's dev-server route is the surface; open it in the browser for the PM.
+- **Publishing to people who don't write code** — the sync lane for the **designer** (`{KRU_HOME}/kru/references/design-sync.md`), not the engineering lead.
 - **Whether the build matches the approved spec** — `visual-reviewer` at 1440 and 375.

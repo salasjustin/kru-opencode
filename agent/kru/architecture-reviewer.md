@@ -1,7 +1,7 @@
 ---
 description: Structural review of a change or proposed interface — module boundaries, seams, interface depth, coupling, dependency direction, testability. Use at design time to shape seams before code, or at review time to gate boundary integrity. Correctness is `code-reviewer`'s. Reports and specs; no edits.
 mode: subagent
-model: opencode/claude-opus-5
+model: vercel/zai/glm-5.4
 temperature: 0.1
 permission:
   "*": deny

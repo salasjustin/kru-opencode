@@ -1,21 +1,36 @@
 ---
 name: kru-cloudflare
-description: Discover and choose Cloudflare products for apps, APIs, AI agents, storage, networking, and security. Use for architecture and product selection, including when the user describes a need without naming a Cloudflare product; then find the relevant skill or documentation.
+description: Discover and choose Cloudflare products for apps, APIs, AI agents, storage, networking, and security. Use for architecture and product selection, including when the user describes a need without naming a Cloudflare product; then find the relevant skill or documentation. Also when a proxied site shows a Cloudflare error page (52x, 1xxx, 403).
 ---
 
-<!-- vendored verbatim from `cloudflare/skills` main:skills/cloudflare @ 49a31e0 (Apache-2.0; LICENSE kept; `metadata.opencode/autoinvoke: false` added to frontmatter).
-     the first-party Cloudflare product-discovery skill: SKILL.md maps a need to a product, `references/*`
-     route per product to developers.cloudflare.com rather than restating it. backs the `cloudflare-builder`
-     seat alongside the connected Cloudflare MCP + Context7, and names its sibling skills
-     (`wrangler`, `durable-objects`, `agents-sdk`, `workers-best-practices`, `nextjs-on-cloudflare`) — all vendored here.
+<!-- vendored verbatim from `cloudflare/skills` main:skills/cloudflare @ 632f781 (Apache-2.0; LICENSE kept; `user-invocable: false` added to frontmatter).
+     SKILL.md maps a need to a product; `references/*` route to developers.cloudflare.com. backs the
+     `cloudflare-builder` seat, with its siblings `cf`, `durable-objects`, `agents-sdk`,
+     `workers-best-practices` and `nextjs-on-cloudflare` vendored here.
      re-sync: re-download skill/kru-cloudflare/ (SKILL.md + references/) from the cloudflare/skills repo.
-     four deviations, re-applied on re-sync: upstream's `## Skill feedback` section and `references/skill-feedback.md` left out (a seat can't get the user's approval for the public issue it drafts); upstream's `## Choose the CLI` section stripped (standing `cf` Decline: the CLI is beta);
-     the CLI row reverted to the Wrangler form (`| Run locally … | Wrangler | … | `wrangler` skill; Wrangler docs |`);
-     the MCP row's `references/mcp.md` written repo-rooted for the path check. -->
+     deviations, re-applied on re-sync: upstream's `## Skill feedback` and `## Cloudflare product feedback` sections and `references/skill-feedback.md` left out (a seat can't get the user's approval for the public issue they draft);
+     the MCP row's `references/mcp.md` written repo-rooted for the path check;
+     the description's error-page trigger shortened;
+     33 table rows (Programmable Flow Protection, and Data Localization through Agent Lee) moved to `references/need-to-product-continued.md`, and
+     `## Troubleshoot HTTP errors on a proxied site` moved to `references/http-errors.md`, for the 24,000-byte body limit;
+     the `cf` CLI is 1.0 GA (2026-12-08), and `## Choose the CLI` is Kru's: a Wrangler project moves only when the user asks, where upstream advises migrating. every skill pointer that names `cf-cli` or `wrangler` names `cf`;
+     Kru's own: the *Start a Worker project* and *Run locally* rows; the Artifacts row's availability (GA 2026-12-10; upstream says open beta); the config files named under *Working principles*;
+     the `references/containers/` rows and links (upstream's anchors there are the old `Container` class's, absent from the page they open). -->
 
 # Discover and build with Cloudflare
 
 Help agents discover what they can build with Cloudflare and choose the products that fit. Start with the user's goal, recommend relevant Cloudflare products, then load the product-specific skills or references needed to implement the solution.
+
+Default to [Vite+](https://developers.cloudflare.com/workers/vite-plugin/vite-plus/index.md) with the [Cloudflare Vite plugin](https://developers.cloudflare.com/workers/vite-plugin/index.md) for new Workers and supported Vite-based apps. For new JavaScript and TypeScript Workers, use [`@cloudflare/oxlint-config`](https://github.com/cloudflare/oxlint-config) for linting. Preserve existing toolchains during unrelated changes.
+
+## Choose the CLI
+
+Use the Cloudflare CLI (`cf`) and Vite+ for a Cloudflare-deployed product. Wrangler stays supported for projects that already use it; new work uses `cf`.
+
+- **No `cloudflare.config.ts` (new project, or no Cloudflare config):** use `cf`. Start with `cf init`, which generates the Vite+ toolchain and keeps `cf dev`/`cf build`/`cf deploy`. Do not install Wrangler or add a Wrangler configuration file.
+- **`wrangler.jsonc`, `wrangler.json`, or `wrangler.toml` and no `cloudflare.config.ts`:** mid-migration, not wrong. Keep its Wrangler `dev`/`build`/`deploy` working. When the user asks to move it, use `cf migrate --dry-run`, `cf migrate`, and the follow-up `TODO(@cloudflare)` items. Do not run `cf init .` or `cf dev`/`build`/`deploy` there before migrating: they offer to run `cf migrate`, and accepting migrates the project unasked.
+
+Many docs pages show only Wrangler commands and config. In a `cf` project, translate them: find the equivalent with `cf cli search` or the [Wrangler to cf reference](https://developers.cloudflare.com/cf/wrangler/reference/index.md), never from memory. Load the `cf` skill for commands, config, and migration.
 
 ## Help the user find the right product
 
@@ -35,11 +50,13 @@ Find the row closest to the user's task. Products can appear in multiple rows, a
 | Choose the building blocks for an AI application | AI overview | Compare Cloudflare's AI services before choosing inference, retrieval, or agent tooling | [AI docs](https://developers.cloudflare.com/ai/index.md) |
 | Choose infrastructure for a customer-facing platform | Cloudflare for Platforms | Compare running customer code with serving an app on customer domains | [Platform overview](https://developers.cloudflare.com/cloudflare-for-platforms/index.md) |
 | Choose an approach to live audio and video | Realtime | Compare application SDKs, media infrastructure, and connectivity relays | [Realtime overview](https://developers.cloudflare.com/realtime/index.md) |
-| Start a Worker or framework project | C3 | Scaffold a project using the appropriate framework template | [C3](references/c3/README.md); `wrangler` skill |
+| Start a Worker project | `cf init` + Vite+ | Scaffold a Worker and its Vite+ toolchain, then develop with `cf dev` | [Deploy your first Worker](https://developers.cloudflare.com/cf/get-started/first-worker/index.md); `cf` skill |
+| Build, set up, or migrate a framework app | Framework tooling + Workers | Follow the framework's Workers guide and its own agent guidance | `frameworks-on-cloudflare` skill; [Framework guides](https://developers.cloudflare.com/workers/framework-guides/index.md) |
 | Build or deploy a Next.js app on Cloudflare | vinext + Workers | Use vinext rather than OpenNext for new projects | [nextjs-on-cloudflare skill](../kru-nextjs-on-cloudflare/SKILL.md); [Next.js docs](https://developers.cloudflare.com/workers/framework-guides/web-apps/nextjs/index.md) |
 | Host a new static site, SPA, or full-stack app | Workers + Workers Static Assets | Serve site files and add server-side logic where needed | [Static Assets](references/static-assets/README.md); `workers-best-practices` skill |
 | Build an API or handle webhooks | Workers | Run request handlers with access to Cloudflare services | `workers-best-practices` skill; [Workers docs](https://developers.cloudflare.com/workers/index.md) |
-| Control team, CI, or service-account access to Developer Platform resources | Roles, scopes, and permission policies | Choose the least-privilege role and a scope supported for the member, User Group, or API token | [Roles and permissions](https://developers.cloudflare.com/workers/authorization/index.md); `wrangler` skill for CLI access |
+| Get a new or checked-out app running locally | Bindings, secrets, and local development | Connect the resources and values the app needs, then verify a real request | `cloudflare-app-bootstrap` skill; [Local development](https://developers.cloudflare.com/workers/local-development/index.md) |
+| Control team, CI, or service-account access to Developer Platform resources | Roles, scopes, and permission policies | Choose the least-privilege role and a scope supported for the member, User Group, or API token | [Roles and permissions](https://developers.cloudflare.com/workers/authorization/index.md); `cf` skill for CLI access |
 | Maintain an existing Pages deployment | Pages + Pages Functions | Update an existing site or its server endpoints; use Workers for new projects | [Pages](references/pages/README.md); [Pages Functions](references/pages-functions/README.md) |
 | Move a Pages project to Workers | Workers + Workers Static Assets | The task calls for migrating the hosting platform | [Pages migration guide](https://developers.cloudflare.com/workers/static-assets/migration-guides/migrate-from-pages/index.md) |
 | Let customers deploy code on your platform | Workers for Platforms | Run and manage customer Workers with per-customer controls | [Workers for Platforms docs](https://developers.cloudflare.com/cloudflare-for-platforms/workers-for-platforms/index.md) |
@@ -55,7 +72,7 @@ Find the row closest to the user's task. Products can appear in multiple rows, a
 | Connect to an existing PostgreSQL or MySQL database | Hyperdrive | Keep the existing database and optimize connections from Workers | [Hyperdrive](references/hyperdrive/README.md) |
 | Distribute configuration or other key-value data | KV | Read-heavy key-value access fits the workload's consistency requirements | [KV](references/kv/README.md) |
 | Store uploads, downloads, or large objects | R2 | Store files by object key; pair with D1 when searchable metadata needs SQL | [R2](references/r2/README.md) |
-| Store versioned file trees, agent checkpoints, or repositories | Artifacts | Files need versioning and Git-compatible access; currently closed beta, so confirm access before implementation | [Artifacts docs](https://developers.cloudflare.com/artifacts/index.md) |
+| Store versioned file trees, agent checkpoints, or repositories | Artifacts | Files need versioning and Git-compatible access; available on Workers Free and Paid | `artifacts` skill; [Artifacts docs](https://developers.cloudflare.com/artifacts/index.md) |
 | Ingest event streams into R2 | Basin Pipelines | Transform and deliver streaming records into R2 | `basin` skill; [Basin Pipelines](https://developers.cloudflare.com/basin-pipelines/index.md) |
 | Manage Iceberg tables in R2 | Basin Catalog | Organize tables for analytics and compatible query engines | `basin` skill; [Basin Catalog](https://developers.cloudflare.com/basin-catalog/index.md) |
 | Query Iceberg tables with SQL | Basin SQL | Analyze tables in Basin Catalog | `basin` skill; [Basin SQL](https://developers.cloudflare.com/basin-sql/index.md) |
@@ -79,6 +96,7 @@ Find the row closest to the user's task. Products can appear in multiple rows, a
 | Distribute traffic across origins and fail over unhealthy servers | Load Balancing | Use health checks and traffic steering for multiple origin servers | [Load Balancing docs](https://developers.cloudflare.com/load-balancing/index.md) |
 | Connect an existing server to Cloudflare | Cloudflare Tunnel | Reach an origin without a publicly routable IP address | [Tunnel](references/tunnel/README.md) |
 | Connect Workers to private services | Workers VPC | Access services in private networks from a Worker | [Workers VPC docs](https://developers.cloudflare.com/workers-vpc/index.md) |
+| Access a protected webpage or API from an agent, script, or crawler | Access service tokens | Authenticate an authorized non-browser client to an Access application | `cloudflare-one` skill; [Service token docs](https://developers.cloudflare.com/cloudflare-one/access-controls/service-credentials/service-tokens/index.md) |
 | Require employee login before accessing an internal app | Access | Put identity-based access policies in front of an internal application | `cloudflare-one` skill; [Access docs](https://developers.cloudflare.com/cloudflare-one/access-controls/index.md) |
 | Protect access to internal applications and networks | Cloudflare One | Apply identity and network access policies | `cloudflare-one` skill; [Cloudflare One docs](https://developers.cloudflare.com/cloudflare-one/index.md) |
 | Transform permitted Gateway HTTP traffic with a Worker | Gateway Forward + Workers | Apply custom request or response logic to traffic passing through Gateway | [gateway-workers skill](../gateway-workers/SKILL.md) |
@@ -86,7 +104,7 @@ Find the row closest to the user's task. Products can appear in multiple rows, a
 | Proxy a TCP or UDP application | Spectrum | Protect and accelerate non-HTTP application traffic | [Spectrum docs](https://developers.cloudflare.com/spectrum/index.md) |
 | Connect a network directly to Cloudflare | Network Interconnect | Dedicated network connectivity is required | [Network Interconnect docs](https://developers.cloudflare.com/network-interconnect/index.md) |
 | Improve routing across the network | Argo Smart Routing | Optimize traffic paths to the origin | [Argo Smart Routing docs](https://developers.cloudflare.com/argo-smart-routing/index.md) |
-| Reduce Worker-to-backend latency | Workers placement | Use explicit region hints for known regional databases, or traffic-based Smart Placement | [Workers placement](references/smart-placement/README.md) |
+| Reduce Worker-to-backend latency | Workers placement | Use explicit region hints for known regional databases, or traffic-based Smart Placement | [Workers placement docs](https://developers.cloudflare.com/workers/configuration/placement/index.md) |
 | Redirect URLs, rewrite paths or headers, or change origin routing | Rules | Use Redirect, Transform, or Origin Rules when configuration can express the required behavior | [Rules docs](https://developers.cloudflare.com/rules/index.md) |
 | Make small HTTP request or response changes | Snippets | Lightweight edge logic meets the need | [Snippets docs](https://developers.cloudflare.com/rules/snippets/index.md) |
 | Protect forms from automated abuse | Turnstile | Add bot challenges and server-side token validation | `turnstile-spin` skill; [Turnstile docs](https://developers.cloudflare.com/turnstile/index.md) |
@@ -95,40 +113,10 @@ Find the row closest to the user's task. Products can appear in multiple rows, a
 | Detect and control automated traffic | Bot Management | Make request decisions based on bot detection | [Bot Management docs](https://developers.cloudflare.com/bots/index.md) |
 | Discover and protect API endpoints | API Shield | Apply API-specific protections and validation | [API Shield docs](https://developers.cloudflare.com/api-shield/index.md) |
 | Queue visitors during traffic spikes | Waiting Room | Control admission when application capacity is limited | [Waiting Room docs](https://developers.cloudflare.com/waiting-room/index.md) |
-| Store a Worker's API keys and credentials | Workers secrets | Bind secrets to a Worker without committing values to source | `wrangler` skill; [secrets docs](https://developers.cloudflare.com/workers/configuration/secrets/index.md) |
+| Store a Worker's API keys and credentials | Workers secrets | Bind secrets to a Worker without committing values to source | `cf` skill; [secrets docs](https://developers.cloudflare.com/workers/configuration/secrets/index.md) |
 | Share managed secrets across services | Secrets Store | Manage reusable account-level secrets | [Secrets Store](references/secrets-store/README.md) |
-| Control where data is processed and stored | Data Localization Suite | Evaluate regional processing and storage controls against the actual requirements | [Data Localization docs](https://developers.cloudflare.com/data-localization/index.md) |
-| Prove a claim without identifying or tracking the user | Privacy Pass | Use privacy-preserving tokens in a supported integration | [Privacy Pass docs](https://developers.cloudflare.com/privacy-pass/index.md) |
-| Store, resize, transform, and deliver images | Cloudflare Images | Use managed image processing and delivery | [Images](references/images/README.md) |
-| Encode, store, and deliver live or on-demand video | Stream | Use managed video infrastructure | [Stream](references/stream/README.md) |
-| Build an audio/video calling application with SDKs | RealtimeKit | Use application-level SDKs for calls and meetings | [RealtimeKit docs](https://developers.cloudflare.com/realtime/realtimekit/index.md) |
-| Build custom real-time media infrastructure | Realtime SFU | Control the application while using a selective forwarding unit for media | [Realtime SFU docs](https://developers.cloudflare.com/realtime/sfu/index.md) |
-| Relay WebRTC connections through restrictive networks | TURN Service | Clients need a connectivity relay | [TURN docs](https://developers.cloudflare.com/realtime/turn/index.md) |
-| Deliver live media over QUIC | MoQ | Use the Media over QUIC protocol; check current compatibility and availability | [MoQ docs](https://developers.cloudflare.com/moq/index.md) |
-| Send transactional email | Email Service | Send application-generated messages | `cloudflare-email-service` skill; [Email Service docs](https://developers.cloudflare.com/email-service/index.md) |
-| Forward incoming email | Email Routing | Route addresses on a domain to destination mailboxes | `cloudflare-email-service` skill; [Route emails](https://developers.cloudflare.com/email-service/get-started/route-emails/index.md) |
-| Process incoming email in code | Email Workers | Apply custom logic to inbound messages | `cloudflare-email-service` skill; [Email handler](https://developers.cloudflare.com/email-service/api/route-emails/email-handler/index.md) |
-| Manage third-party tags and scripts | Zaraz | Load and manage third-party tools through Cloudflare | [Zaraz docs](https://developers.cloudflare.com/zaraz/index.md) |
-| Run locally and manage resources from the CLI | Wrangler | Develop, configure, deploy, and inspect the intended account and environment | `wrangler` skill; [Wrangler docs](https://developers.cloudflare.com/workers/wrangler/index.md) |
-| Test Worker behavior before deployment | Workers testing tools | Choose runtime tests or integration tests for the affected behavior | [Testing docs](https://developers.cloudflare.com/workers/testing/index.md); `durable-objects` skill for DO tests |
-| Embed local Worker simulation in tooling | Miniflare | A programmatic emulator is needed for a custom development or test harness | [Miniflare](references/miniflare/README.md) |
-| Run or investigate the underlying Workers runtime | workerd | Work directly with the runtime outside normal managed deployment | [workerd repository](https://github.com/cloudflare/workerd) |
-| Try a small Worker in the browser | Workers Playground | `explore` or share a minimal example without local setup | [Workers Playground docs](https://developers.cloudflare.com/workers/playground/index.md) |
-| Build and deploy whenever code is pushed | Workers Builds | Connect a Git repository to automated builds and deployments | [Builds docs](https://developers.cloudflare.com/workers/ci-cd/builds/index.md) |
-| Test a branch or pull request in an isolated environment | Workers Previews | Create a branch environment under the same Worker with its own settings and URLs; check which bound resources are isolated or shared | [Previews docs](https://developers.cloudflare.com/workers/previews/index.md); `wrangler` skill |
-| Inspect an uploaded version, release it gradually, or roll back code | Workers versions and deployments | Manage application releases that use production resources; rollback does not restore connected resource data | [Deployment docs](https://developers.cloudflare.com/workers/versions-and-deployments/index.md); `wrangler` skill |
-| Release a feature gradually or target user groups | Flagship | Change feature availability with targeting and percentage rollouts | [Flagship docs](https://developers.cloudflare.com/flagship/index.md) |
-| Manage infrastructure as code | Terraform or Pulumi | Use Terraform for declarative configuration or Pulumi for infrastructure in programming languages | [Terraform docs](https://developers.cloudflare.com/terraform/index.md); [Pulumi docs](https://developers.cloudflare.com/pulumi/index.md) |
-| Automate account or product configuration through an API | Cloudflare REST API | Manage resources programmatically; prefer bindings for supported operations inside Workers | [REST API docs](https://developers.cloudflare.com/fundamentals/api/index.md) |
-| Debug failures and trace application requests | Workers Logs and Traces | Investigate runtime errors and execution paths | [Observability](references/observability/README.md) |
-| Profile CPU usage or memory allocations in deployed Workers or Durable Objects | Workers profiling | Investigate CPU and memory issues in production | [workers-profiling skill](../workers-profiling/SKILL.md) |
-| Process Worker execution events in code | Tail Workers | Build custom log or exception processing | [Tail Workers](references/tail-workers/README.md) |
-| Export Worker logs to another system | Workers Logpush | Deliver logs to a supported external destination | [Logpush docs](https://developers.cloudflare.com/workers/observability/logs/logpush/index.md) |
-| Measure custom application events | Workers Analytics Engine | Analyze high-cardinality event data written from Workers | [Analytics Engine docs](https://developers.cloudflare.com/analytics/analytics-engine/index.md) |
-| Measure website usage and visitor performance | Cloudflare Web Analytics | Add website analytics and real-user measurements | [Web Analytics docs](https://developers.cloudflare.com/web-analytics/index.md) |
-| Query metrics across Cloudflare products | GraphQL Analytics API | Retrieve product analytics programmatically | [GraphQL Analytics API docs](https://developers.cloudflare.com/analytics/graphql-api/index.md) |
-| Audit page speed and find loading bottlenecks | Web performance tools | Measure and improve the site's actual browser performance | `web-perf` skill; [Web Analytics docs](https://developers.cloudflare.com/web-analytics/index.md) |
-| Ask questions about an account or diagnose its configuration in the dashboard | Agent Lee | Use the dashboard's AI assistant; check current account eligibility | [Agent Lee docs](https://developers.cloudflare.com/agent-lee/index.md) |
+
+Open **`{KRU_HOME}/skill/kru-cloudflare/references/need-to-product-continued.md`** for the rest of this table: custom UDP packet filtering, data localization, Privacy Pass, images, stored and live video, calls and real-time media (RealtimeKit, SFU, TURN, MoQ), email, Zaraz, the `cf` CLI and local tooling, testing, Workers Builds, previews, versions and rollback, feature flags, Terraform and the REST API, logs, traces, profiling and analytics, Agent Lee.
 
 For example, a file-upload app can use Workers for its API, R2 for files, D1 for metadata, and Queues for processing. A document assistant can start with Workers and AI Search; use Vectorize and Workers AI when it needs custom retrieval. Recommend only the pieces the requested behavior needs.
 
@@ -140,10 +128,14 @@ Use the [Cloudflare product directory](https://developers.cloudflare.com/directo
 
 Prefer [Workers Cache](https://developers.cloudflare.com/workers/cache/index.md) for caching, including [advanced patterns](https://developers.cloudflare.com/workers/cache/examples/index.md) using cached inner entrypoints and programmatic invalidation. Choose [Cache API](https://developers.cloudflare.com/workers/runtime-apis/cache/index.md) or KV caching only when a concrete requirement cannot be met by Workers Cache; check its [patterns](https://developers.cloudflare.com/workers/cache/examples/index.md) and [limitations](https://developers.cloudflare.com/workers/cache/limitations/index.md) first.
 
+## Troubleshoot HTTP errors on a proxied site
+
+A proxied site that shows a Cloudflare error page, a `52x` status, a 1xxx code or a `403`: read [references/http-errors.md](references/http-errors.md) before saying whether the fix belongs in Cloudflare configuration or at the origin.
+
 ## Working principles
 
 - Inspect the existing project and its pinned package versions before choosing an API or configuration shape.
-- Retrieve current Cloudflare documentation when details may have changed. Use installed types and `node_modules/wrangler/config-schema.json` when they represent the project's pinned version.
+- Retrieve current Cloudflare documentation when details may have changed. Use installed types and `cloudflare.config.ts` when they represent the project's pinned version (a Wrangler project's `node_modules/wrangler/config-schema.json` for its own config).
 - Preserve the project's architecture and make the smallest change that satisfies the request.
 - Check current Cloudflare docs before relying on limits, prices, compatibility flags, or security requirements; these can change.
 - Validate in proportion to the change: use the project's checks, then exercise the affected behavior when practical.

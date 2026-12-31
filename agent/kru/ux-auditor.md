@@ -1,7 +1,7 @@
 ---
 description: Walks a named user flow statically through source — route, loader/action, components, every link, branch and terminal state — and audits it against UX principles, with file:line and a fix each. Use to audit a flow without running it. Rendered breakage is `visual-reviewer`'s. Reports only.
 mode: subagent
-model: opencode/claude-opus-5
+model: vercel/zai/glm-5.4
 temperature: 0.1
 permission:
   "*": deny

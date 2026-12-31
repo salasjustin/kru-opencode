@@ -1,7 +1,7 @@
 ---
 description: Audits the lead's orchestration — checks each dispatch in the hook-captured ledger against the lead contract (routing fit, handoff completeness, grouping, restated blocks); files deviations as [workflow] inbox lines. Hook-invoked at turn end, never routed. The product is `code-reviewer`'s.
 mode: subagent
-model: opencode/claude-haiku-5-5
+model: vercel/zai/glm-5.3-flash
 permission:
   "*": deny
   read: allow

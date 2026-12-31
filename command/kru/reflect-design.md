@@ -1,5 +1,5 @@
 ---
-description: A designer re-reads its own mockups against the part map, the repo's design system and Kru's design rules, fixes what it finds on the canvas and reports the fixes.
+description: A designer walks its own mockups through the twelve steps of the design playbook, fixes each miss from the step that owns it on the canvas or in the part map or build spec, and reports whether every frame was covered, what it measured, and what it fixed or left.
 agent: kru
 ---
 

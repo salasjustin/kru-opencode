@@ -7,11 +7,11 @@ metadata:
 
 Four classes of text, four standards, and a real target almost always carries more than one. **One target, one read, every class that fires — each still under its own standard, none of them restated here.**
 
-**Every hunk in the resulting diff is text** — a comment line, a string the user reads, human doc prose, or agent-doc prose. No code moves, nothing reformats, no imports churn, and no frontmatter `name` or invocation changes. That's the completion criterion, and it's checkable: read `git diff` at the end, and revert anything else the passes or a formatter touched.
+**Every hunk in the resulting diff is text** — a comment line, a string the user reads, human doc prose, or agent-doc prose — or what a cut string leaves empty (`prose-fix` step 3). No other code moves, nothing reformats, no imports churn, and no frontmatter `name` or invocation changes. That's the completion criterion, and it's checkable: read `git diff` at the end, and revert anything else the passes or a formatter touched.
 
 ## Do
 
-1. **Resolve the target** from the invoking task, by the table at `{KRU_HOME}/skill/kru-comment-fix/SKILL.md` → step 1 — the four-row one, and the bound under it that a *diff* target audits what the change wrote while a *path* target means whole files. That bound is what keeps four passes from becoming four sweeps.
+1. **Resolve the target** from the invoking task, by the table at `{KRU_HOME}/skill/kru-comment-fix/SKILL.md` → step 1 — the four-row one, and the bound under it that a *diff* target audits what the change wrote while a *path* target means whole files. That bound is what keeps four passes from becoming four sweeps. A diff target also takes in what the change is the first to show or send (`prose-fix` step 1, *First use*). The task picks the target, and what it leaves out stays out. It can't lower a standard: inside the target, a fix a pass's own file calls required stays required even where the task calls it optional.
 
 2. **Classify every file the target resolved to.** A file firing more than one pass is the normal case, not an edge:
 
@@ -20,14 +20,14 @@ Four classes of text, four standards, and a real target almost always carries mo
    | comment lines, in any language | comments | `{KRU_HOME}/skill/kru-comment-fix/SKILL.md` |
    | strings the user reads or hears — JSX text, `placeholder`/`aria-label`/`alt`/`title`, i18n source locale, form-action errors, toasts, email templates | rendered copy | `{KRU_HOME}/skill/kru-prose-fix/SKILL.md` |
    | `README*`, `CONTRIBUTING*`, `DEPLOY*`, `docs/**`, root-level `*.md` | doc prose | `{KRU_HOME}/skill/kru-doc-fix/SKILL.md` |
-   | `AGENTS.md` | agent docs, always-loaded | `{KRU_HOME}/skill/kru-setup/SKILL.md` → *3. The bars, and the pass* |
+   | `AGENTS.md`, `.agents/rules/*.md`, `AGENTS.md` | agent docs, always-loaded | `{KRU_HOME}/skill/kru-setup/SKILL.md` → *3. The bars, and the pass* |
    | `skill/kru-*/SKILL.md` and the reference files beside them, `agent/kru/*.md`, any doc a pointer names | agent docs, reached by a pointer | `{KRU_HOME}/skill/kru-writing-for-agents/SKILL.md` — plus `SKILL-MECHANICS.md` when the file is a skill, `REFUSALS.md` when the line is a gate's block message |
 
-   A `.ts`/`.tsx`/`.svelte`/`.go`/`.py` file fires **comments**, and also **rendered copy** when it holds a string a user reads. A marketing route's copy is `copy-editing`'s and stays out, as does everything each pass's own file excludes.
+   A `.ts`/`.tsx`/`.svelte`/`.go`/`.py` file fires **comments**, and also **rendered copy** when it holds a string a user reads. A file in the target only by *First use* fires rendered copy alone. A marketing route's copy is `copy-editing`'s and stays out, as does everything each pass's own file excludes.
 
 3. **Run pass by pass, not file by file.** Load one standard, run it over every file that fired it, then move to the next — each pass's classes are a lens, and two cut-lists read at once blur both. A pass no file fired is skipped, and step 6 says so.
 
-4. **The three `-fix` standards carry their own bounds. The agent-doc rows are a standard rather than a pass, so the bounds are here.** Cut what the bars and the levers name: no-ops, duplication, a re-authored rule whose home is elsewhere, cheap caches of what the environment already answers, stale lines, self-description, a prohibition where the positive target reads better, a pointer whose wording is too weak to fire it. Two things stay: **frontmatter `name` and `metadata.opencode/autoinvoke: false`**, which are API rather than prose — a `description` is prose and in scope — and a **vendored body**, upstream's text, whose disclosed deviations are the only part that is ours.
+4. **The three `-fix` standards carry their own bounds. The agent-doc rows are a standard rather than a pass, so the bounds are here.** Cut what the bars and the levers name: no-ops, duplication, a re-authored rule whose home is elsewhere, cheap caches of what the environment already answers, stale lines, self-description, a prohibition where the positive target reads better, a pointer whose wording is too weak to fire it. Two things stay: **frontmatter `name` and `disable-model-invocation`**, which are API rather than prose — a `description` is prose and in scope — and a **vendored body**, upstream's text, whose disclosed deviations are the only part that is ours.
 
    **Fixed wording stays fixed.** In an always-loaded agent doc, a line matching a block under `{KRU_HOME}/skill/kru-setup/sheet.md` → *Fixed wording* is left as written, and the report names each one.
 
@@ -37,7 +37,11 @@ Four classes of text, four standards, and a real target almost always carries mo
 
    One conflict has a winner: `doc-fix` and `prose-fix` ban `—` binary because a human reads that text, and an agent doc is not that text. **The file's class decides**, so a `—` in `README.md` goes and the same character in `AGENTS.md` stays.
 
-6. **Report, one section per pass that ran**, each a counted summary with its notable changes, as its own standard specifies; the per-edit lists with `file:line` on request. Then the passes that were skipped, step 4's fixed-wording lines and sprawl calls, and the code or test fixes `comment-fix` offered under its step 5. Then the union diff check from the top of this file, in a line: what moved, and that it was text only.
+6. **Open the report with the pass line**, first in the message and in plain text, its words up to `·` exactly as here because a merge gate matches them:
+   - `Text-fix: full pass · ran: <pass>, <pass>` when every pass step 2 fired read every file that fired it under its own standard, every fix its standard requires landed, and this context wrote none of the target's text before the pass. A fix the standard only wants reported isn't missing, text a dispatched seat wrote counts as another context's, and one context may run every pass. A pass no file fired isn't missing (`ran: none, no text in the target` when none fired).
+   - `Text-fix: incomplete pass · missing: <what> (<why>), <what> (<why>)` for anything less. `<what>` is a pass and the files it left unread or unfixed, `separate reader` when this context wrote any of the target's text before the pass (a writer reads its own wording as settled; the fixes still land), or `target` when it resolved to no files. A `clean` in the report then names the passes it covers.
+
+   **Then one section per pass that ran**, each a counted summary with its notable changes, as its own standard specifies; the per-edit lists with `file:line` on request. Then the passes that were skipped, step 4's fixed-wording lines and sprawl calls, and the code or test fixes `comment-fix` offered under its step 5. Last, the union diff check from the top of this file, in a line: what moved, and that it was text only.
 
 ## Don't
 

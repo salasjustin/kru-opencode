@@ -1,5 +1,5 @@
 ---
-description: Grill an idea like brief does, grounded in the current codebase, and write nothing until the task approves persist.
+description: Grill an idea like brief does, grounded in the current codebase, and write nothing until the user approves it.
 agent: kru
 ---
 

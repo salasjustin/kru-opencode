@@ -10,6 +10,11 @@ Every mechanism here is a tool the team already runs. A rule the repo's own tool
 prose in its seat.
 
 ## Wiring a row
+- **A Vite+ repo (`vite-plus`) holds rules in the `lint` block of `vite.config.ts`** (Oxlint: rule
+  severities, `overrides`, `jsPlugins`) rather than `biome.json`. A Biome-named row below wires there
+  when Oxlint's docs (oxc.rs) list a rule of the same meaning, scoped by `lint.overrides`; a GritQL plugin has no
+  documented Oxlint counterpart, so its row becomes a JS plugin (`skill/kru-vite-plus/references/migrate.md`
+  → *Biome, by hand*) or stays prose in its seat.
 - **The owner by tool**: Biome, ESLint (brownfield), GritQL plugins, `tsconfig` flags and the
   script rows → `toolchain-engineer`; `ruff`/`mypy` → `python-developer`; `zig fmt` → `zig-developer`; `go vet`/`golangci-lint`
   → `go-fullstack-builder`; `sveltekit({...})` in `vite.config.ts` → `sveltekit-builder`.
@@ -39,9 +44,10 @@ prose in its seat.
 ## TypeScript / JavaScript — GritQL plugins (`biome.json` → `plugins`)
 | rule | pattern | backs |
 |---|---|---|
+| a server-only module reaches client code as types only | value `import … from` the module, the `import type` form excluded, `includes` on client paths (`style/noRestrictedImports` options name paths, import names and patterns, never the import kind) | framework builders' defaults; `postgres-architect`, `sqlite-architect`, `better-auth-specialist` |
 | no `sql.raw` over input | `` `sql.raw($x)` `` | `postgres-architect`, `sqlite-architect`; `drizzle` → queries |
 | no truthy coercion of a string flag | `` `z.coerce.boolean($x)` ``, `` `v.toBoolean()` `` | `zod`, `valibot` |
-| source never branches on the test environment or the deployment stage | `process.env.NODE_ENV` / `VERCEL_ENV` / `import.meta.env.MODE` compared to a stage literal (`'test'`, `'production'`, `'preview'`, `'development'`), `includes` excluding test globs | `code-reviewer` → *Test accommodation in source*, *Stage branching*; `testing` → *Principles* |
+| source stays stage-agnostic and never branches on test/stage or guards key mode | `process.env.STAGE` / `NODE_ENV` / `VERCEL_ENV` / `VERCEL_TARGET_ENV` / `import.meta.env.MODE` compared to a stage literal (`'test'`, `'production'`, `'preview'`, `'development'`, `'staging'`), stage-flag booleans (`is_prod`, `isProd`, `isSandbox`, `isStaging`, `isTest`, `isDev`, `isPreview`), URL/hostname stage sniffing (`.includes('sandbox')` / host checks), hardcoded deployment fallbacks (`env.X ?? 'https://...'`), or app-code test-vs-live key checks (test-key opt-out flags, `sk_test_`/`rk_test_`/`pk_test_`/`sk_live_`/`rk_live_`/`pk_live_` prefix checks); `includes` with a positive glob plus test exclusions (`["**", "!**/*.test.*"]`, Biome ≥ 2.5 — test files stay `test-writer`'s) | `skill/kru-roster/shared-blocks.md` → Block O; `skill/kru-reflect/SKILL.md`; `code-reviewer` → *Test accommodation in source*, *Stage branching*; `testing` → *Principles* |
 | no `<noscript>` fallback | JSX `noscript` element | UI + framework builders → *Scope — build the real path* |
 | no placeholder text ships | string literal matching `lorem ipsum` | UI builders → *Phase 0* |
 | class names are whole literals | template literal inside `class` / `className` | `tailwind` → *The scan is text*; `panda-css` |

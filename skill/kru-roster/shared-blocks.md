@@ -29,9 +29,9 @@ Return: {what the lead gets back — paths, commands run, what the next seat sti
 - `let the lead slice it`
 - ⚠ `don't let one run sprawl to hundreds of K tokens` — the concrete number is what makes it bite, and it matches `lead` SKILL.md's own wording. "don't let one run sprawl" alone is not the rule.
 
-**Tailored slots**: the seat noun, the scope nouns in bullet 1 (`the Worker + wrangler config` / `the config files + the package.jsons` / `the slow route plus its hot path`), the whole docs-source bullet, and the `Return:` line. A seat may add a bullet (the UI builders' no-mid-build-asset-fetch rule) — additions are fine, deletions are drift.
+**Tailored slots**: the seat noun, the scope nouns in bullet 1 (`the Worker + Cloudflare config` / `the config files + the package.jsons` / `the slow route plus its hot path`), the whole docs-source bullet, and the `Return:` line. A seat may add a bullet (the UI builders' no-mid-build-asset-fetch rule) — additions are fine, deletions are drift.
 
-**Reviewer variant** (`code-reviewer`, `architecture-reviewer`): they never edit, so bullet 2 becomes `Never re-read a file already in context — you don't edit, so nothing you've read has changed under you.`, bullet 1 scopes to the diff, and the block opens by naming the read/change asymmetry. Their return contract is `## Output` **plus Block C.1's `## What you return`**, never a `Return:` line — this block caps what the seat *reads*, C.1 caps what it *hands back*, and the two are separate failure modes.
+**Reviewer variant** (`code-reviewer`, `architecture-reviewer`, `visual-reviewer`, `accessibility-reviewer`, `ux-auditor`, `dispatch-auditor`): they never edit, so bullet 2 becomes `Never re-read a file already in context — you don't edit, so nothing you've read has changed under you.`, bullet 1 names what that review reads (the diff, the pages, the flow, the ledger), and the block opens by saying why that seat sprawls. Their return contract is `## Output` **plus Block C.1's `## What you return`** (except `dispatch-auditor`, which C.1 exempts), never a `Return:` line — this block caps what the seat *reads*, C.1 caps what it *hands back*, and the two are separate failure modes.
 
 ## Block B — `## TypeScript (shared skill)`
 
@@ -44,7 +44,7 @@ Full form (25 seats — the default for any seat writing app code; re-derive wit
 For anything TypeScript-the-language — tsconfig/strictness, module-resolution or path-alias breakage, a cryptic type error, a gnarly generic/inference or a `.d.ts`, ESM/CJS, monorepo project references, JS→TS migration, or slow type-checking — load the **`typescript`** skill (cheat-sheet baseline + type craft) and solve it in-context, not from memory. It's ambient craft in the code you're already writing, not a separate hand-off. (That skill excludes the formatter/linter + monorepo task/package graph — Biome/ESLint/Prettier, pnpm, Turborepo are the `toolchain-engineer` seat's; route that to the lead for it.)
 ```
 
-**Short form** — correct when the seat only meets TypeScript at its own narrow surface. Name that surface, then the invariant tail. `cloudflare-builder` (typed `Env`/bindings, `wrangler types`), `toolchain-engineer` (+ the "you own the *task*, that skill owns the *tsconfig*" seam), `vercel-platform-engineer` (config-adjacent), `vercel-perf-optimizer` (typed `dynamic()`, `next.config.ts`), `go-fullstack-builder` (the client side of its wire — its app code is Go) all use it correctly. **These are tailoring, not drift — do not converge them onto the full form.**
+**Short form** — correct when the seat only meets TypeScript at its own narrow surface. Name that surface, then the invariant tail. `cloudflare-builder` (typed `Env`/bindings, `cf workers types`), `toolchain-engineer` (+ the "you own the *task*, that skill owns the *tsconfig*" seam), `vercel-platform-engineer` (config-adjacent), `vercel-perf-optimizer` (typed `dynamic()`, `next.config.ts`), `go-fullstack-builder` (the client side of its wire — its app code is Go) all use it correctly. **These are tailoring, not drift — do not converge them onto the full form.**
 
 Invariant in both forms: loads `` **`typescript`** `` **and** `solve it in-context`, plus a not-from-memory clause.
 
@@ -195,7 +195,7 @@ Required on the seats whose output **renders** (11 seats: the four framework bui
 ```
 ## Build and return — no self-dispatch
 - Never spawn agents: no self-dispatched reviewers (visual/a11y/code), no delegated sub-builds. You build and return; dispatch and review routing is the lead's alone.
-- Verify what a user could not confirm by using the product alone: {the seat's checks} — tests, lint, typecheck, edge cases, and data/backend behavior, including in-process checks the stack allows (MCP tools from a test, Hono's `app.request()`, migration and DB checks, and the repo's other non-interactive CI). Never start a dev server, boot the app, or drive a browser for product verification; rendered screens against the design spec, accessibility a user hits, multi-screen flows, and running the app to see it behave are **PM acceptance** on the preview URL (lead Step 5).
+- Verify what a user could not confirm by using the product alone: {the seat's checks} — tests, lint, typecheck, edge cases, and data/backend behavior, including in-process checks the stack allows (MCP tools from a test, Hono's `app.request()`, migration and DB checks, and the repo's other non-interactive CI). Never start a dev server, boot the app, or drive a browser for product verification; rendered screens against the design spec, accessibility a user hits, multi-screen flows, and running the app to see it behave are **PM acceptance** (lead Step 5).
 ```
 
 **Exempt by decision** — record the reason, don't just omit:
@@ -206,11 +206,11 @@ Required on the seats whose output **renders** (11 seats: the four framework bui
 - reviewers and the two text-producing seats — they don't build.
 
 **Invariant clauses:**
-- ⚠ the never-boot clause — `drive a browser` is the string to grep (all 11 carry it, in three wordings: `Never start a dev server or drive a browser to check your own work` on six, `Never boot the app, start a dev server, or drive a browser` on the four UI builders, and `Never start a dev server, launch the Studio, or drive a browser` on `sanity-builder`, whose Studio is a second thing it would otherwise open to look). This is the load-bearing half: a seat that boots the app burns the run and still can't judge the render. The bullet's *opener* is a tailored slot, so grep this clause, never the opener.
-- ⚠ `PM acceptance on the preview URL` — names where product-visible checks land (screens, a11y a user hits, flows, manual product behavior), so the never-boot ban has a positive target; in-process and data/backend checks stay on the opener above.
-- the no-spawn bullet is the seat's own limit. opencode's `subagent_depth` defaults to 1, so a subagent cannot spawn another by default; the bullet keeps that contract in the prompt and binds a repo that raises the depth. It rides under this block's heading on the render seats and `motion-designer`, and under `## No self-dispatch` (just before `## Context hygiene`) on the rest. The bullet may be one line, but it stays paired with `dispatch and review routing is the lead's alone`.
+- ⚠ the never-boot clause — `drive a browser` is the string to grep (all 11 carry it, in three wordings: `Never start a dev server, boot the app, or drive a browser for product verification` on six, `Never boot the app, start a dev server, or drive a browser for product verification` on the four UI builders, and `Never start a dev server, launch the Studio, or drive a browser for product verification` on `sanity-builder`, whose Studio is a second thing it would otherwise open to look). This is the load-bearing half: a seat that boots the app burns the run and still can't judge the render. The bullet's *opener* is a tailored slot, so grep this clause, never the opener.
+- ⚠ `**PM acceptance** (lead Step 5)` — names where product-visible checks land (screens, a11y a user hits, flows, manual product behavior), so the never-boot ban has a positive target; in-process and data/backend checks stay on the opener above.
+- the no-spawn bullet is the seat's own limit, since opencode lets a subagent spawn subagents by default, up to three layers below the main conversation (opencode docs, *Sub-agents* → *Let subagents spawn their own subagents*), so a seat is kept from dispatching in one of two ways: it carries this bullet, or its `tools:` frontmatter list leaves out `Agent` (the reviewers and text-producing seats). A seat with neither can spawn, so every seat without a `tools:` list carries the bullet: under this block's heading on the render seats and `motion-designer`, under `## No self-dispatch` (just before `## Context hygiene`) on the rest. `scripts/audit.sh` checks that every seat has one of the two. The bullet may be one line, but it stays paired with `dispatch and review routing is the lead's alone`.
 
-**Tailored slots**: the **opener** — `Verify with the toolchain, not the app:` on the seats that have one (the framework builders, `cloudflare-builder`, `sanity-builder`), `Self-check in isolation:` on the two UI component builders, whose toolchain can't render what they wrote either — and the seat's checks (`autofixer, typecheck/build, existing tests` · `typecheck/lint` · `wrangler deploy --dry-run` + `wrangler types` · TypeGen + typecheck).
+**Tailored slots**: the **opener** — `Verify what a user could not confirm by using the product alone:` on the framework builders, `go-fullstack-builder`, `cloudflare-builder` and `sanity-builder`, `Self-check in isolation:` on the four UI component builders — and the seat's checks (`autofixer, typecheck/build, existing tests` · `typecheck/lint` · `cf deploy --dry-run` + typecheck · TypeGen + typecheck).
 
 ## Block H — `## Match the repo`
 
@@ -243,7 +243,7 @@ contrast is the design's and ships as authored, focus indicators included — ju
 
 **The pair carve-out — a permitted companion, never an edit to the clause.** The clause bans *deciding* a pair; it does not ban holding one together. Where the design authored a surface and its ink as one decision, a fill token spent as a text colour is a **conformance** finding — cited by token name against the system's own ledger, never by a ratio the seat worked out. The four UI builders carry it as a following sentence (*transcribing a pair includes keeping it a pair*). The screen seats — `accessibility-reviewer`, `visual-reviewer` — carry **no** carve-out: for them the ban is total, because a finding they file reads as an a11y verdict whatever it cites. Recording measured ratios in a token ledger is likewise not covered by this block, and neither is the designer's APCA judgement of a pair, recorded there as its Lc (`skill/kru-design-system/SKILL.md`): that is the design deciding, and the system documenting decisions already taken (`{KRU_HOME}/kru/references/ui-practice.md` → *Contrast*).
 
-**Tailored slots**: the host sentence. `accessibility-reviewer` and the `skill/kru-accessibility-review/SKILL.md` skill additionally name **1.4.3 / 1.4.11 / 2.4.11 / 2.4.13 as unassessed** in their output, so a clean run is never read as a full-AA claim — that naming is theirs alone and is not part of this block.
+**Tailored slots**: the host sentence. `accessibility-reviewer` and the `skill/kru-accessibility-review/SKILL.md` skill additionally name **1.4.3 / 1.4.11 / 2.4.13 as unassessed** in their output, so a clean run is never read as a full-AA claim — that naming is theirs alone and is not part of this block.
 
 ## Block E — the token-vocabulary bullet
 
@@ -313,7 +313,7 @@ Required on the four **UI component builders** (`react-ui-builder`, `svelte-ui-b
 
 Required on every seat that **writes code or config** (32 seats: Block F's 28 plus the four config seats — `toolchain-engineer`, `vercel-platform-engineer`, `fly-platform-engineer`, `vercel-perf-optimizer`, whose `turbo.json` / `vercel.json` / `fly.toml` / caching surfaces hand-roll the same way app code does). Reviewers and the two text-producing seats don't build.
 
-It sits **immediately after the seat's official-source section** (`## Official source first` · `## Consult current docs` · `## Always consult the source of truth`) — it's a trigger for that same lookup, and `the source chain above` resolves only there.
+It sits **immediately after the seat's official-source section** (`## Official source first` · `## Consult current docs` · `## Always consult the source of truth` · `motion-designer`'s `## Research first`) — it's a trigger for that same lookup, and `the source chain above` resolves only there.
 
 ```
 ## Exhaust the {library|tool|platform|database} before you write around it
@@ -327,7 +327,7 @@ Reaching to hand-write something — {four examples from this seat's surface} �
 - ⚠ `What you hand-write, this repo owns, tests, and keeps in sync` — the **price**, and the clause that flips how the hand-roll reads. Unpriced, a hand-rolled retry loop reads as diligence; priced, it reads as a second implementation of something already maintained.
 - ⚠ `Name the gap and what you built instead in your return` — the escape hatch, same shape as Block F's. Without it a seat facing a real gap either stalls or hand-rolls silently, and the lead never learns the library fell short.
 
-**Tailored slots**: the heading noun and the four examples only. The examples are what make the trigger concrete, so they name surfaces this seat meets in the file it is writing (`postgres-architect`: a constraint, a generated column, `ON CONFLICT`, a partial index) — a generic list fires on nothing.
+**Tailored slots**: the heading noun and the four examples; on `hono-ui-builder` and `motion-designer`, also the text between `already ships` and `What you hand-write`, which names where that seat looks and keeps `use what ships`. The examples are what make the trigger concrete, so they name surfaces this seat meets in the file it is writing (`postgres-architect`: a constraint, a generated column, `ON CONFLICT`, a partial index) — a generic list fires on nothing.
 
 **The read side** is one bullet in `code-reviewer` → *What to hunt*, sharing this block's `ships` token. A block with no reviewer bullet binds only the seats a build happens to route through, and nothing catches the hand-roll after it lands.
 
@@ -338,18 +338,20 @@ Required on the same 32 seats as Block N — every seat that **writes code or co
 **Exempt by decision** — record the reason, don't just omit:
 - `test-writer` — its completion criterion is already hard and external (*the suite is green*), and a green suite is the one bound that resists premature completion without being asked to. It writes tests, not app code, which is also why it sits outside Blocks F and N.
 
-It sits **immediately before `## Context hygiene (stay lean)`** — the last action before the return it gates.
+It sits **before `## Context hygiene (stay lean)`**, with only `## No self-dispatch` between them on the seats that carry that heading — the last action before the return it gates.
 
 ```
 ## The return pass
-Believing the work is done is the cue to run this pass — that belief is what it tests. Read back every file you authored this slice, together — a generated file (lockfile, snapshot, typegen output) is its generator's to check — and answer both:
+Believing the work is done is the cue to run this pass — that belief is what it tests. Read back every file you authored this slice, together — a generated file (lockfile, snapshot, typegen output) is its generator's to check — and answer all four:
 - **Did I use what I had?** Every skill above whose trigger this slice hit, loaded — and every pointer those skills point at, followed? What this catches is never a step you didn't know about; it's the one skipped with the finish line in view.
 - **What did I leave across the whole surface?** Read the files as a set: the same thing done twice, a line that changes nothing, a file the slice stopped needing, a comment now heading the wrong code. None of these has an input until every file exists, which is why they land here and nowhere earlier.
+- **Is it stage-agnostic?** Read every deployment-varying value from opaque config, and validate build-visible env at build time for presence and structural format only — never stage branches, stage-flag booleans, URL sniffing, hardcoded fallbacks, or test-vs-live key checks.
+- **Are the tests anchored?** Every test you added or edited fails on a real regression of intended behavior — no static-absence checks for removed code, no echoed config or mock returns, no compiler or library re-tests, no implementation mirrors or copies (`testing` → `reference/pruning.md`) — and any test orphaned by a removal is deleted.
 Fix what it finds. What this slice can't absorb, name in your return rather than widening it. Then state the pass itself — `Return pass: <what you re-read> · <what it found, or `clean`>`, one line, always. That line is the only evidence this pass ran, so its absence says it didn't; and skipped, the pass costs a fix loop through the lead for the half a reviewer holding only your diff can still see.
 **Never declare the slice accepted, verified, or done for the PM.** Report what you verified that a user could not confirm from the product alone (tests, lint, typecheck, edge cases, data/backend, in-process checks) and name product-visible gaps for Step 5 — evidence is not acceptance.
 ```
 
-**No tailored slot** — deliberately, on Block I's precedent. Both questions are seat-independent: the first is self-referential (*this* definition's skills, whatever they are) and the second names defects no stack changes the shape of. Any divergence between seats is drift, which makes the audit a plain string check.
+**No tailored slot** — deliberately, on Block I's precedent. All four questions are seat-independent: the first is self-referential (*this* definition's skills, whatever they are), the second names cross-surface defects no stack changes the shape of, the third holds across every stack and deployment target, and the fourth binds every test a builder adds, edits, or orphans. Any divergence between seats is drift, which makes the audit a plain string check.
 
 **Invariant clauses:**
 - ⚠ `Believing the work is done is the cue` — the **trigger**, and it has to fire at the moment of false completion. Every other placement fails: a pass scheduled "at the end" is one the seat believes it has already reached. Softened to *review your work before returning*, it states what every seat already believes and none does, because the belief that the work is done is what suppresses it.
@@ -359,9 +361,11 @@ Fix what it finds. What this slice can't absorb, name in your return rather than
 - ⚠ `name in your return rather than widening it` — the **escape hatch**, same shape as Block F's and N's, doing double duty as a scope bound: a return pass with no hatch is a licence to keep building past the slice.
 - `costs a fix loop through the lead` — the **price**. Unpriced, skipping reads as momentum; priced, it reads as spending a full round-trip to have someone else find what you were holding.
 - ⚠ `` `Return pass: <what you re-read> · <what it found, or `clean`>` `` + `its absence says it didn't` — the **trace**, and the clause that separates this block from a wish. Block N's hand-roll and Block F's cut path are both checkable from the diff; by the asymmetry above this one isn't, so a skipped pass and a clean pass produce identical output unless the seat says which it was. `clean` is required precisely because it is the case a seat would otherwise leave silent. The token is greppable on purpose: `hooks/log-dispatch.sh` records its presence per dispatch, which is what lets `dispatch-auditor` see a pass that never ran.
+- ⚠ `Is it stage-agnostic?` + `opaque config` + `presence and structural format only` — the **stage-parity check**. Catches stage branches, `is_<env>` flags, URL sniffing, hardcoded production fallbacks, and app-code test-vs-live key checks inside every builder's own pass rather than relying on an optional reviewer.
+- ⚠ `Are the tests anchored?` + `fails on a real regression of intended behavior` + `any test orphaned by a removal is deleted` — the **anchored-test check**. Catches unanchored tests (*The past*, *Nothing*, *The implementation*, *A copy*) inside every builder's return pass before the diff leaves the builder.
 - ⚠ `Never declare the slice accepted, verified, or done for the PM` + `evidence is not acceptance` — the **PM boundary**. Without it a green suite or a `Return pass: clean` line reads as sign-off; acceptance is the PM's after the lead hands the Step 5 package.
 
-**The read side** is one bullet in `code-reviewer` → *What to hunt*, sharing this block's `across the slice` token. Surface half only, per the asymmetry above.
+**The read side** is *Left across the slice*, *Stage branching*, and *Unanchored tests* in `code-reviewer` → *What to hunt*, plus the cross-lane stage-agnosticism and mandatory `test-writer` look-back checks in `skill/kru-reflect/SKILL.md`. Surface half only, per the asymmetry above.
 
 ## Block P — the unreachable-source clause
 
@@ -390,7 +394,7 @@ Required on the 33 seats that **write code or config into the working repo** —
 - the text-producing seats — their input is a brief, not a tree they re-learn each run.
 - **`user` and `project` scopes, on every seat.** `user` is cross-project memory the seat writes and reads back with no gate, which is exactly what the inbox → `skill/kru-roster/learn.md` (PM or lead loads) sweep exists to gate. `project` is committed into someone else's repo. `local` is the one scope that stays per repo and off the repo's history — the single exception to `TRACKER.md`'s *no management files in it, ever*, taken because the harness offers no out-of-tree path.
 
-It sits **immediately before `## The return pass`** (before `## Context hygiene (stay lean)` on `test-writer`, which carries no return pass) — the pass is where a run learns what it would have wanted to know at the start.
+It sits **immediately before `## The return pass`** (on `test-writer`, which carries no return pass, before `## No self-dispatch` and `## Context hygiene (stay lean)`) — the pass is where a run learns what it would have wanted to know at the start.
 
 ```
 ## Memory (this repo's facts)
@@ -399,7 +403,7 @@ Write to your memory only what the next run in this repo would otherwise pay to 
 
 **No tailored slot** — on Block O's precedent: what belongs in a repo's memory is seat-independent, and any divergence is drift.
 
-**Persistence is the hook's.** With a store repo set, `hooks/store-sync.sh` copies `.opencode/agent-memory/` into the store at every turn end and back at session start, so it travels with the store and the block text stays surface-blind.
+**Persistence is the hook's.** With a store repo set, `hooks/store-sync.sh` copies `.opencode/agent-memory/` into the store at every turn end and back at session start, so the checkout keeps it and the block text stays surface-blind.
 
 **Invariant clauses:**
 - ⚠ `a preference about how the user wants the team to work` + `the inbox line` — the **routing**, and the reason this block exists. Without it a seat banks a preference where the sweep never reads it, and the gated loop in `PREFERENCES.md` is bypassed by a file that edits nothing but steers every later run.
