@@ -683,9 +683,10 @@ function audit() {
   for (const path of walk(ROOT)) {
     if (!/\.(md|sh)$/.test(path)) continue
     const rel = relative(ROOT, path)
-    if (rel === "PORTING.md" || FORK_OWNED.test(rel)) continue
+    if (rel === "PORTING.md") continue
     const src = readF(path)
-    if (!HAND_OWNED.has(rel))
+    const forkTest = FORK_OWNED.test(rel)
+    if (!HAND_OWNED.has(rel) && !forkTest)
       for (const re of FORBIDDEN) {
         const hit = src.match(re)
         if (hit) problems.push(`${rel}: unported \`${hit[0]}\``)
@@ -694,10 +695,11 @@ function audit() {
       if (!existsSync(join(ROOT, "command", "kru", `${m[1]}.md`)))
         problems.push(`${rel}: /kru/${m[1]} has no command file`)
     }
-    for (const re of WATCH) {
-      const hits = src.match(new RegExp(re.source, "g"))
-      if (hits) watched.set(rel, (watched.get(rel) ?? 0) + hits.length)
-    }
+    if (!forkTest)
+      for (const re of WATCH) {
+        const hits = src.match(new RegExp(re.source, "g"))
+        if (hits) watched.set(rel, (watched.get(rel) ?? 0) + hits.length)
+      }
   }
   if (watched.size) {
     log(`\nunportable references (PORTING.md → Hand-owned): ${[...watched.values()].reduce((a, b) => a + b, 0)} in ${watched.size} file(s)`)
