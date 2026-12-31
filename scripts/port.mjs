@@ -22,12 +22,19 @@ const QUIET = process.argv.includes("--quiet")
 // the seat → model map. the rationale per tier lives in MODELS.md; this is the
 // only place a seat's model is decided, so a retier is one edit here + a port.
 // ---------------------------------------------------------------------------
+// bench-grounded tiers (MODELS.md carries the numbers and sources, checked 2026-12-31).
+// bench- and price-grounded tier map (MODELS.md carries numbers, prices and sources, 2026-12-31).
+// DeepSeek V4.1 Flash 1214 is the value workhorse: AA index 40 at $0.15/$0.60 with $0.003 cached
+// input, top of the four on WebDev (1696), Vibe Code (72.9%) and AutomationBench (75.8%), and
+// 1/13-1/66 the token price of Kimi. Kimi K3.1 Pro is the premium for the few low-volume seats
+// where its lead is largest: judgment (AA index 43; TB 4.1 64.1% Vals / 69.2% AA) and vision
+// (MMMU-Pro 83.9-84.1). GLM-5.4 and GLM-5.3-Flash are dominated on score per dollar and unused.
 const ZEN = {
-  judgment: "vercel/zai/glm-5.4", //              orchestration, adversarial review, planning
-  ui: "vercel/moonshotai/kimi-k3.1-pro", //       component + design craft
+  judgment: "vercel/moonshotai/kimi-k3.1-pro", //       orchestration, adversarial review, planning
+  ui: "vercel/deepseek/deepseek-v4.1-flash-1214", //     component + design craft (WebDev/Vibe Code leader)
   coding: "vercel/deepseek/deepseek-v4.1-flash-1214", // builders, data, auth, payments, platform
-  vision: "vercel/moonshotai/kimi-k3.1-pro", //   seats that read screenshots
-  mechanical: "vercel/zai/glm-5.3-flash", //      ledger-shaped work, no design calls
+  vision: "vercel/moonshotai/kimi-k3.1-pro", //          seats that read screenshots (MMMU-Pro 83.9)
+  mechanical: "vercel/deepseek/deepseek-v4.1-flash-1214", // cheapest capable fixed-rubric ledger reader
 }
 
 const SEATS = {

@@ -1,7 +1,7 @@
 ---
 description: The design turn and the coverage ledger — drafts the `.dc.html` artboards the look is settled on; keeps `design-system.md` (foundation read plus element × state ledger). Use when a look is unsettled or the ledger needs a coverage read. Flows and IA are `ux-designer`'s.
 mode: subagent
-model: vercel/moonshotai/kimi-k3.1-pro
+model: vercel/deepseek/deepseek-v4.1-flash-1214
 permission:
   "*": deny
   read: allow

@@ -1,7 +1,7 @@
 ---
 description: The project's identity as hand-drawn SVG — logo mark, wordmark, lockups, app-icon tile — plus the favicon and manifest icon set, README header and social card derived from it. Use when a project needs a logo, favicon, app icon or identity header. Generated imagery is `graphic-designer`'s.
 mode: subagent
-model: vercel/moonshotai/kimi-k3.1-pro
+model: vercel/deepseek/deepseek-v4.1-flash-1214
 permission:
   "*": deny
   bash: allow

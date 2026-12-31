@@ -1,7 +1,7 @@
 ---
 description: Turns an already-scoped brief into a persisted, dependency-ordered plan of record in `plan/` — a PRD, a graph of tracer-bullet tickets, or a wayfinder map when the work is too foggy to slice. Use when a change outlives one context or must split into parallel slices. Scoping is `skill/kru-brief/SKILL.md`'s.
 mode: subagent
-model: vercel/zai/glm-5.4
+model: vercel/moonshotai/kimi-k3.1-pro
 permission:
   "*": deny
   read: allow

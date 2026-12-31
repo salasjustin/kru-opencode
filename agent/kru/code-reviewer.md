@@ -1,7 +1,7 @@
 ---
 description: Adversarial correctness review of a diff or files — logic bugs, edge cases, security, error handling, concurrency, fit with the codebase's own conventions. Use for an independent pass (often parallel) after code is written. Structure is `architecture-reviewer`'s. Reports; does not edit.
 mode: subagent
-model: vercel/zai/glm-5.4
+model: vercel/moonshotai/kimi-k3.1-pro
 temperature: 0.1
 permission:
   "*": deny

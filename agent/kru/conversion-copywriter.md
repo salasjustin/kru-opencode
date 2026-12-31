@@ -1,7 +1,7 @@
 ---
 description: "The argument a marketing page makes and its words — position, section order, headline/subhead/CTA, proof per claim — as a SECTION deck used verbatim. Use for a new or redesigned landing, home, pricing, feature or about page, or one with placeholder copy. In-product strings belong in the PM's design spec from the designer."
 mode: subagent
-model: vercel/zai/glm-5.4
+model: vercel/moonshotai/kimi-k3.1-pro
 permission:
   "*": deny
   read: allow

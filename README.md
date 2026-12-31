@@ -37,10 +37,11 @@ file (`~/.config/opencode/AGENTS.md`), so shipping one would silently shadow you
 ## Requirements
 - **opencode 2.7 or newer**, and **node 22+** for the port and install scripts. The plugin uses
   opencode's v2 plugin API (`export default { id, setup(ctx) }`), verified against 2.7.0.
-- **Vercel AI Gateway access** through opencode (`vercel/*`) to the four models the seats are pinned
-  to: `zai/glm-5.4`, `moonshotai/kimi-k3.1-pro`, `deepseek/deepseek-v4.1-flash-1214` and
-  `zai/glm-5.3-flash`. Retier them in one place — `scripts/port.mjs` → `ZEN` — then re-port. The
-  reasoning per tier is `MODELS.md`.
+- **Vercel AI Gateway access** through opencode (`vercel/*`) to the two models the seats are pinned
+  to: `moonshotai/kimi-k3.1-pro` (judgment and vision) and `deepseek/deepseek-v4.1-flash-1214`
+  (ui, coding, mechanical). `zai/glm-5.4` and `zai/glm-5.3-flash` remain available on the gateway
+  but no tier uses them. Retier in one place — `scripts/port.mjs` → `ZEN` — then re-port. The
+  benchmarks, Token Pass prices and reasoning per tier are `MODELS.md`.
 - **`jq`**, for the shell gates. Without it they fail open and the team still runs, ungated.
 - **The `chrome-devtools` MCP server**, for the visual and accessibility reviewers only; without it they audit from source. In `~/.config/opencode/opencode.json`, keyed exactly `chrome-devtools` (the key is the tool prefix the seats name):
   ```json
