@@ -73,7 +73,7 @@ function materialize(src, home) {
 
 const TEXT = /\.(md|sh|ts|mjs|js|json|txt|html|css|py)$/
 // the repo's own checks: they run from a checkout, never from a config dir
-const DEV_ONLY = new Set(["verify.sh", "verify-tree.mjs", "smoke.sh", "hooks.test.sh", "port.mjs"].map((f) => join(REPO, "scripts", f)))
+const DEV_ONLY = new Set(["verify.sh", "verify-tree.mjs", "smoke.sh", "hooks.test.sh", "kru-store.test.sh", "port.test.sh", "port.mjs"].map((f) => join(REPO, "scripts", f)))
 const version = () => readFileSync(join(REPO, "VERSION"), "utf8").trim()
 const log = (...a) => console.log(...a)
 
@@ -81,9 +81,16 @@ function copyTree(from, to, home, stats) {
   const st = statSync(from)
   if (st.isDirectory()) {
     mkdirSync(to, { recursive: true })
+    const wanted = new Set()
     for (const e of readdirSync(from)) {
       if (e === "node_modules" || e.startsWith(".venv") || e === ".DS_Store" || DEV_ONLY.has(join(from, e))) continue
+      wanted.add(e)
       copyTree(join(from, e), join(to, e), home, stats)
+    }
+    for (const e of readdirSync(to)) {
+      if (wanted.has(e) || e === "node_modules" || e.startsWith(".venv") || e === ".DS_Store") continue
+      rmSync(join(to, e), { recursive: true, force: true })
+      stats.removed++
     }
     return
   }
@@ -120,7 +127,7 @@ function install() {
     console.error(`refusing to install an un-normalized tree:\n${problem}\nrun: node scripts/port.mjs   (or --force)`)
     process.exit(1)
   }
-  const stats = { written: 0, same: 0 }
+  const stats = { written: 0, same: 0, removed: 0 }
   for (const [from, to] of LAYOUT) {
     const src = join(REPO, from)
     if (!existsSync(src)) continue
@@ -128,8 +135,17 @@ function install() {
   }
   // every skill, each under its own kru- directory so the loader's name check
   // passes and nothing of the user's own is claimed
-  for (const dir of readdirSync(join(REPO, "skill")).filter((d) => d.startsWith("kru-")))
+  const repoSkills = new Set(readdirSync(join(REPO, "skill")).filter((d) => d.startsWith("kru-")))
+  for (const dir of repoSkills)
     copyTree(join(REPO, "skill", dir), join(home, "skill", dir), home, stats)
+  const skillRoot = join(home, "skill")
+  if (existsSync(skillRoot)) {
+    for (const e of readdirSync(skillRoot)) {
+      if (!e.startsWith("kru-") || repoSkills.has(e)) continue
+      rmSync(join(skillRoot, e), { recursive: true, force: true })
+      stats.removed++
+    }
+  }
 
   // the shared state store: briefs, plans, tickets, todos, the learnings inbox.
   mkdirSync(join(STORE, "management"), { recursive: true })
@@ -137,7 +153,7 @@ function install() {
   writeConfig(home)
 
   log(`installed kru ${version()} → ${home}`)
-  log(`  ${stats.written} file(s) written, ${stats.same} unchanged`)
+  log(`  ${stats.written} file(s) written, ${stats.same} unchanged${stats.removed ? `, ${stats.removed} path(s) removed` : ""}`)
   log(`  agents: kru (primary) + kru/<seat> · commands: /kru/<name> · skills: kru-<name>`)
   log(`\nnext: opencode, then tab to the \`kru\` agent`)
 }

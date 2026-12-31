@@ -13,7 +13,7 @@ import { execFileSync } from "node:child_process"
 import { parse as parseYaml, parseAllDocuments } from "yaml"
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..")
-const SEAT_COUNT = 45
+const SEAT_COUNT = 41
 // upstream's tools: allowlist carries no Edit/Write for these; the port turns
 // that into `"*": deny` with no edit key (scripts/port.mjs → portAgents)
 const READ_ONLY = [
@@ -24,7 +24,6 @@ const READ_ONLY = [
   "dispatch-auditor",
   "planner",
   "ux-auditor",
-  "ux-designer",
   "visual-reviewer",
 ]
 const WRITE_PERMS = ["edit", "write", "patch", "multiedit", "apply_patch", "*"]
@@ -228,7 +227,7 @@ for (const p of files) {
 // files that name claude code on purpose: the fork's own docs, the rewriter,
 // these checks and the official-source map (PATHS_ONLY in
 // port.mjs), and the update sweep, whose claude ground is a PORTING.md known gap
-const ABOUT_CLAUDE = /^(README\.md|PORTING\.md|MODELS\.md|SOURCES\.md|scripts\/port\.mjs|scripts\/verify(-tree\.mjs|\.sh)|skill\/kru-update\/)/
+const ABOUT_CLAUDE = /^(README\.md|PORTING\.md|MODELS\.md|SOURCES\.md|scripts\/port\.mjs|scripts\/port\.test\.sh|scripts\/verify(-tree\.mjs|\.sh)|skill\/kru-update\/)/
 // the old store path is legal only where the move happens and where it's explained
 const STORE_MOVE = /^(PORTING\.md|scripts\/verify-tree\.mjs)$/
 const SCANS = [

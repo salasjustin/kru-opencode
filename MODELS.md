@@ -14,13 +14,13 @@ its lead is real.
 
 | tier | model | seats |
 |---|---|---|
-| **judgment** | `vercel/moonshotai/kimi-k3.1-pro` | the lead (primary), `planner`, `code-reviewer`, `architecture-reviewer`, `ux-auditor`, `ux-designer`, `conversion-copywriter` |
-| **ui** | `vercel/deepseek/deepseek-v4.1-flash-1214` | `react-ui-builder`, `svelte-ui-builder`, `web-components-builder`, `hono-ui-builder`, `motion-designer`, `ui-designer`, `graphic-designer`, `brand-designer` |
+| **judgment** | `vercel/moonshotai/kimi-k3.1-pro` | the lead (primary), `planner`, `code-reviewer`, `architecture-reviewer`, `ux-auditor`, `conversion-copywriter` |
+| **ui** | `vercel/deepseek/deepseek-v4.1-flash-1214` | `react-ui-builder`, `svelte-ui-builder`, `web-components-builder`, `hono-ui-builder`, `motion-designer` |
 | **coding** | `vercel/deepseek/deepseek-v4.1-flash-1214` | the remaining 28 seats — frameworks, APIs, data, auth, payments, integrations, platform, tooling, tests |
 | **vision** | `vercel/moonshotai/kimi-k3.1-pro` | `visual-reviewer`, `accessibility-reviewer` |
 | **mechanical** | `vercel/deepseek/deepseek-v4.1-flash-1214` | `dispatch-auditor` |
 
-37 of 45 subagents (ui + coding + mechanical) run on `deepseek/deepseek-v4.1-flash-1214`; 8
+34 of 41 subagents (ui + coding + mechanical) run on `deepseek/deepseek-v4.1-flash-1214`; 7
 (judgment + vision) run on `moonshotai/kimi-k3.1-pro`, plus the `kru` lead on Kimi.
 `zai/glm-5.4` and `zai/glm-5.3-flash` are still on the gateway and one line away in `ZEN`/`SEATS`,
 but no tier uses them (see *Why not GLM*).
@@ -67,10 +67,10 @@ Terminal-Bench 4.1), both rows are kept rather than averaged.
 
 ## Why each tier is where it is
 
-**Judgment — Kimi K3.1 Pro for the 6 seats that decide, plus the lead.** It leads the four on the
+**Judgment: Kimi K3.1 Pro for the 5 seats that decide, plus the lead.** It leads the four on the
 AA Intelligence Index (43), Terminal-Bench 4.1 on both Vals (64.1%) and Artificial Analysis
 (69.2%), AutomationBench-AA (73.3%) and MMMU-Pro (84.1%). A judgment call that is wrong costs a
-whole build, and these seats run once per turn — 7 of the ~45 Kru agents — so the premium is the
+whole build, and these seats run once per turn (6 of the 42 Kru agents), so the premium is the
 smallest slice of the bill and buys the largest lead (19–24 pts on Terminal-Bench over DeepSeek,
 10% on the index). The trade is speed: Kimi streams ~39–36 tok/s at max effort against DeepSeek's
 ~225 tok/s.
@@ -80,7 +80,7 @@ It tops the four on LMArena WebDev (1696), Vibe Code Bench (72.9% vs Kimi 71.5%,
 LiveBench coding (67.3%) and AutomationBench-AA (75.8%), and is at or near the top on FrontierCode
 (28.4 vs GLM 28.2, Kimi 25.5). On Terminal-Bench its vendor score is 61.1% (Vals 44.95%, AA 55.6%)
 against Kimi's 68.2/64.1/69.2 — the one board where Kimi is clearly ahead — but DeepSeek is 13–17x
-cheaper on tokens and 66x on cached input, which is what multi-turn agents burn. 36 of 45 seats are
+cheaper on tokens and 66x on cached input, which is what multi-turn agents burn. 33 of 41 seats are
 builders dispatched repeatedly: the value tier carries the volume.
 
 **Vision — Kimi K3.1 Pro for the 2 seats that read screenshots.** `visual-reviewer` and
@@ -131,7 +131,7 @@ here.
 
 Two things worth knowing before a retier:
 
-- **The cheap tier is where the volume is.** 37 of 45 seats are DeepSeek, and a build dispatches them
+- **The cheap tier is where the volume is.** 34 of 41 seats are DeepSeek, and a build dispatches them
   repeatedly. A change to `coding` or `ui` moves the bill far more than `judgment`, which runs once
   per turn.
 - **A model id that no longer exists fails at dispatch, not at install.** Nothing in the port validates

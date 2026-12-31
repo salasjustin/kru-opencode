@@ -22,7 +22,6 @@ const QUIET = process.argv.includes("--quiet")
 // the seat → model map. the rationale per tier lives in MODELS.md; this is the
 // only place a seat's model is decided, so a retier is one edit here + a port.
 // ---------------------------------------------------------------------------
-// bench-grounded tiers (MODELS.md carries the numbers and sources, checked 2026-12-31).
 // bench- and price-grounded tier map (MODELS.md carries numbers, prices and sources, 2026-12-31).
 // DeepSeek V4.1 Flash 1214 is the value workhorse: AA index 40 at $0.15/$0.60 with $0.003 cached
 // input, top of the four on WebDev (1696), Vibe Code (72.9%) and AutomationBench (75.8%), and
@@ -43,7 +42,6 @@ const SEATS = {
   "code-reviewer": { model: ZEN.judgment, temperature: 0.1 },
   "architecture-reviewer": { model: ZEN.judgment, temperature: 0.1 },
   "ux-auditor": { model: ZEN.judgment, temperature: 0.1 },
-  "ux-designer": { model: ZEN.judgment },
   "conversion-copywriter": { model: ZEN.judgment },
   // ui + design craft
   "react-ui-builder": { model: ZEN.ui },
@@ -51,13 +49,10 @@ const SEATS = {
   "web-components-builder": { model: ZEN.ui },
   "hono-ui-builder": { model: ZEN.ui },
   "motion-designer": { model: ZEN.ui },
-  "ui-designer": { model: ZEN.ui },
-  "graphic-designer": { model: ZEN.ui },
-  "brand-designer": { model: ZEN.ui },
   // vision
   "visual-reviewer": { model: ZEN.vision, temperature: 0.1 },
   "accessibility-reviewer": { model: ZEN.vision, temperature: 0.1 },
-  // mechanical — no temperature: claude-haiku-5-5 rejects the parameter (400, "deprecated for this model")
+  // mechanical
   "dispatch-auditor": { model: ZEN.mechanical },
 }
 const DEFAULT_SEAT = { model: ZEN.coding }
@@ -88,7 +83,7 @@ const TOOLS = {
   Task: "subagent",
   Agent: "subagent",
   TodoWrite: "todowrite",
-  Artifact: null, // claude.ai publishing; the canvas becomes a local .dc.html
+  Artifact: null, // claude.ai publishing has no opencode equivalent
   SendUserFile: null,
 }
 
@@ -123,6 +118,8 @@ const REWRITES = [
   // in-tree path references that survived as bare relative paths
   [/(^|[\s`('"])skills\/([a-z0-9-]+)\/SKILL\.md/g, "$1skill/kru-$2/SKILL.md"],
   [/(^|[\s`('"])skills\/([a-z0-9-]+)\//g, "$1skill/kru-$2/"],
+  [/(^|[\s`('"])(?<!─ )skills\/(<[a-z0-9-]+>)\//g, "$1skill/kru-$2/"],
+  [/first-party skill under `skills\/`/g, "first-party skill under `skill/kru-*/`"],
   [/(^|[\s`('"])agents\/([a-z0-9-]+)\.md/g, "$1agent/kru/$2.md"],
   [/(^|[\s`('"])agents\/(\*|<[a-z0-9-]+>)\.md/g, "$1agent/kru/$2.md"],
   [/`agents\/`/g, "`agent/kru/`"],
@@ -197,16 +194,12 @@ const REWRITES = [
   // both spellings named one file upstream, so the pair collapses to one branch
   [/(`?)AGENTS\.md\1\s*(?:\/|,|\bor\b)\s*\1AGENTS\.md\1/g, "$1AGENTS.md$1"],
   [/\ba (`?)AGENTS\.md/g, "an $1AGENTS.md"],
-  // the design chain: opencode reaches no canvas editor and no claude.ai design
-  // project, so the surface is the `ui-designer` seat's own artboards. the one
-  // phrase kept is "Claude Design canvas", which ui-practice.md spends once to
-  // say what upstream does and this fork doesn't.
-  [/Claude Design \(`\/design`\)/g, "the design turn (`kru/ui-designer`)"],
+  // claude.ai's design canvas has no opencode equivalent. rewrite that surface
+  // to the design turn / draft; PORTING.md documents what upstream has and
+  // this fork doesn't.
   [/\*\*Claude Design\*\*(?! canvas)/g, "**the design draft**"],
   [/Claude Design's(?! canvas)/g, "the design draft's"],
   [/\bClaude Design\b(?! canvas)/g, "the design turn"],
-  [/`\/design`/g, "`kru/ui-designer`"],
-  [/(^|[\s(])\/design\b(?!-)/g, "$1`kru/ui-designer`"],
   // install shape: a copy into an opencode config dir. nothing resolves
   // differently per load, and the installed tree is a build `kru-oc sync`
   // overwrites, which is the reason the inbox stays in the home dir.
@@ -256,16 +249,27 @@ const REWRITES = [
     "**`~/.kru/`**: the home both forks of this team share, so a plan started in one harness continues in the other. A store this fork's earlier versions kept under `.claude` is moved there once, by `plugin/kru.ts` at load and by `kru-oc install`, and never over a store already there."],
   // the harness itself
   [/\bClaude Code\b/g, "opencode"],
-  // opencode ships no bundled design skill; the design turn is the fork's own
-  // canvas (doop when configured, else local artboards)
+  // opencode ships no bundled design skill; the design turn is the designer
+  // skill on a doop canvas (`skill/kru-doop/`)
   [/(the )?bundled opencode `design` skill \(designer loads\)/g, "$1designer's canvas (`skill/kru-designer/SKILL.md`)"],
   [/(the )?bundled opencode `design` skill/g, "$1designer's canvas"],
-  [/claude's bundled canvas surface, which opencode cannot reach/g, "the fork's own artboard surface"],
+  [/claude's bundled canvas surface, which opencode cannot reach/g, "the designer's canvas"],
   // opencode names an MCP tool `<server>_<tool>`, sanitizing the server; claude
   // spelled it `mcp__<server>__<tool>`. a bare `mcp__` is prose about the
   // convention itself, so it becomes the word rather than an empty backtick.
   [/\bmcp__[A-Za-z0-9_-]*/g, (m) => m.slice(5).replace(/__/g, "_") || "MCP"],
 ]
+
+// the fork's own `update` row in ROSTER.md (its scope names opencode, not Claude Code)
+const ROSTER_UPDATE_ROW =
+  "- **`update`** (`skill/kru-update/`) — **self-contained user-invoked maintenance skill**: `/kru/update [opencode|vendored|libs]` sweeps the three grounds that move under the plugin — the opencode releases above the mark (`opencode.md`), each vendored copy's provenance sha against upstream's head (`vendored.md`), each first-party skill's `Reproduced on` pin against the registry and the release notes for the range (`libs.md`) — and returns a verdict per change with the file it lands in. **The thing on disk is the authority and the announcement is the lead**: a candidate frontmatter key is confirmed in `opencode debug agent <name>`, a subcommand against its `--help`, an upstream commit against its diff, a release note against the identifiers the skill claims. It writes `reviewed.md` and nothing else — one section per ground, declines recorded with their reason so the next sweep doesn't re-litigate them; wiring an adoption is `/kru/roster`'s, a re-sync or re-verification is `/kru/roster author <name>` → *Refresh*. **User-invoked** for the same reason as `todo`/`issue`: a sweep the agent can fire is a network fetch and a prompt-text rewrite nobody asked for."
+
+// the fork's Model tiers section, kept verbatim over upstream's Claude tiers
+const ROSTER_MODEL_TIERS = `Every seat names its own model: the work decides the tier, not the session. The map is \`scripts/port.mjs\` → \`ZEN\` + \`SEATS\`, and **\`MODELS.md\`** carries the five tiers, what each costs and why each seat sits where it does. A seat absent from \`SEATS\` runs the \`coding\` tier, so a new builder needs no model decision. The lead is pinned like any other seat.
+
+Retier in that one place, then \`node scripts/port.mjs && node bin/kru-oc.mjs sync\` — every seat's frontmatter follows. A \`model:\` edited by hand in \`agent/kru/<seat>.md\` is overwritten by the next port.
+
+Temperature rides the same map: \`0.1\` on the review seats, the provider default everywhere else.`
 
 // files whose claude-code references are about claude-the-product rather than
 // the harness this fork runs on; they stay hand-owned (PORTING.md).
@@ -275,7 +279,7 @@ const HAND_OWNED = new Set(["skill/kru-update/SKILL.md", "PORTING.md", "MODELS.m
 
 // the fork's own checks and the store move: they name claude's vocabulary in
 // order to look for it, so normalizing them would blind the scan
-const FORK_OWNED = /^scripts\/(verify-tree\.mjs|verify\.sh|smoke\.sh|hooks\.test\.sh)$/
+const FORK_OWNED = /^scripts\/(verify-tree\.mjs|verify\.sh|smoke\.sh|hooks\.test\.sh|port\.test\.sh)$/
 
 // the official-source map names claude's surfaces on purpose (its design and
 // harness rows say what upstream uses and what this fork does instead), so only
@@ -297,6 +301,7 @@ const DROP = [
   "skill/kru-eval-review",
   "skill/kru-sky",
   "skill/kru-claude-code-delegation",
+  "skill/kru-update/claude.md",
   "references/design-sync.md",
   "references/update-log.md",
   "scripts/audit.sh",
@@ -597,6 +602,19 @@ function portText() {
     let src = HAND_OWNED.has(rel)
       ? before
       : rewrite(before, seats, { sh: rel.endsWith(".sh"), pathsOnly: PATHS_ONLY.has(rel), keepClaude: CLAUDE_SUBJECT.test(rel) })
+    if (rel === "ROSTER.md") {
+      src = src.replace(/(^## Model tiers\n)[\s\S]*?(?=^## |(?![\s\S]))/m, `$1${ROSTER_MODEL_TIERS}\n\n`)
+      src = src.replace(/^- \*\*`update`\*\*.*$/m, ROSTER_UPDATE_ROW)
+      for (const skill of skillNames()) {
+        const base = skill.replace(/^kru-/, "")
+        src = src.replace(new RegExp("(^|[\\s`('\"])skills/" + base + "(?=$|[\\s`'\"),.;:])", "g"), `$1skill/${skill}`)
+      }
+      for (const skill of DROP) {
+        const name = skill.replace(/^skill\/kru-/, "")
+        if (!/^[a-z0-9-]+$/.test(name)) continue
+        src = src.replace(new RegExp("^- \\*\\*`" + name + "`\\*\\*[^\\n]*(?:\\n(?![-#\\n]).*)*\\n?", "gm"), "")
+      }
+    }
     // a file at a skill's root links a sibling as `../<name>/`; upstream's dirs
     // are bare, this fork's carry the kru- prefix. deeper files resolve `../`
     // inside their own skill, so the pass is scoped to the root only
@@ -666,7 +684,8 @@ function audit() {
     const rel = relative(ROOT, path)
     if (rel === "PORTING.md") continue
     const src = readF(path)
-    if (!HAND_OWNED.has(rel))
+    const forkTest = FORK_OWNED.test(rel)
+    if (!HAND_OWNED.has(rel) && !forkTest)
       for (const re of FORBIDDEN) {
         const hit = src.match(re)
         if (hit) problems.push(`${rel}: unported \`${hit[0]}\``)
@@ -675,10 +694,11 @@ function audit() {
       if (!existsSync(join(ROOT, "command", "kru", `${m[1]}.md`)))
         problems.push(`${rel}: /kru/${m[1]} has no command file`)
     }
-    for (const re of WATCH) {
-      const hits = src.match(new RegExp(re.source, "g"))
-      if (hits) watched.set(rel, (watched.get(rel) ?? 0) + hits.length)
-    }
+    if (!forkTest)
+      for (const re of WATCH) {
+        const hits = src.match(new RegExp(re.source, "g"))
+        if (hits) watched.set(rel, (watched.get(rel) ?? 0) + hits.length)
+      }
   }
   if (watched.size) {
     log(`\nunportable references (PORTING.md → Hand-owned): ${[...watched.values()].reduce((a, b) => a + b, 0)} in ${watched.size} file(s)`)

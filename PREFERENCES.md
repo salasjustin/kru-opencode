@@ -22,7 +22,7 @@ any project (cwd = someone's repo)         the cross-project root
                                               ▼
                               the plugin, versioned + shared
                                 agent/kru/<seat>.md              (targeted prompt edits)
-                                skills/<owner>/SKILL.md       (incl. lead — orchestration-wide rules)
+                                skill/kru-<owner>/SKILL.md       (incl. lead — orchestration-wide rules)
                                 → commit + tag  (minor bump)
                                               │
                                      `skill/kru-setup/SKILL.md`      (loaded in a repo)

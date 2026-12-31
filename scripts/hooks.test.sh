@@ -16,8 +16,12 @@ export HOME="$sandbox/home" KRU_HOME="$sandbox/store"
 unset KRU_NO_GATE KRU_NO_LEAD_GATE KRU_NO_AUDIT KRU_STORE_REPO KRU_PROJECT KRU_PROJECT_STORE CLAUDE_CODE_REMOTE
 cfg="$sandbox/config"
 work="$sandbox/acme-web"
-mkdir -p "$HOME" "$work"
+mkdir -p "$HOME" "$work" "$cfg/agent/kru" "$cfg/skill/kru-artboards" "$cfg/skill/my-custom-skill" "$cfg/kru/scripts"
 git -C "$work" init -q 2>/dev/null
+printf 'stale seat\n' > "$cfg/agent/kru/ui-designer.md"
+printf 'stale skill\n' > "$cfg/skill/kru-artboards/SKILL.md"
+printf 'user skill\n' > "$cfg/skill/my-custom-skill/SKILL.md"
+printf 'dev test\n' > "$cfg/kru/scripts/port.test.sh"
 
 node "$repo/bin/kru-oc.mjs" install --dir "$cfg" >/dev/null || { echo "FAIL: install into $cfg"; exit 1; }
 hooks="$cfg/kru/hooks"
@@ -27,9 +31,19 @@ check() {
   local name=$1; shift
   if "$@"; then pass=$((pass + 1)); else fail=$((fail + 1)); printf 'FAIL: %s\n' "$name"; fi
 }
-not() { ! "$@"; }
+# require a clean no-match/false exit (1), not a command or missing-file error (2+)
+not() {
+  local rc
+  "$@" >/dev/null 2>&1; rc=$?
+  [ "$rc" -eq 1 ]
+}
 
-# --- install materialized every placeholder ---------------------------------
+# --- install materialized every placeholder and pruned stale kru files ------
+check "install excludes repo test scripts (port.test.sh)" test ! -e "$cfg/kru/scripts/port.test.sh"
+check "install excludes repo test scripts (kru-store.test.sh)" test ! -e "$cfg/kru/scripts/kru-store.test.sh"
+check "install prunes retired kru seats" test ! -e "$cfg/agent/kru/ui-designer.md"
+check "install prunes retired kru skills" test ! -e "$cfg/skill/kru-artboards"
+check "install keeps non-kru user skills" test -f "$cfg/skill/my-custom-skill/SKILL.md"
 # grep exits 1 on no match and 2 on an error, and only 1 is a pass
 check "no {KRU_*} placeholder left after install" bash -c 'grep -rlE "\{KRU_(HOME|STORE|TMP)\}" "$1/agent" "$1/command" "$1/skill" "$1/kru" "$1/plugin" >/dev/null; [ $? -eq 1 ]' _ "$cfg"
 # a read-only seat reaches the store at its materialized root, and its

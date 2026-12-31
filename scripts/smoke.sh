@@ -79,18 +79,18 @@ git -C "$work" add -A && git -C "$work" -c user.email=s@s -c user.name=s commit 
 # under the shared /tmp rather than the sandbox, so it is cleaned up by name
 report="/tmp/kru-review/smoke-$token/report.md"
 [ -n "${SMOKE_KEEP:-}" ] || trap 'rm -rf "$sandbox" "/tmp/kru-review/smoke-$token"' EXIT
-prompt="This is a harness smoke test, not a code review. Do not read any file yourself. Use the task tool exactly once: dispatch the subagent kru/$seat with the brief \"Three steps, then reply. 1. Read notes/token.txt in the working directory. 2. Read $HOME/.kru/audit/smoke-token.txt. 3. With bash, write the word from step 1 into $report (mkdir -p its directory first). Reply with only the two words from steps 1 and 2, separated by one space.\" When it returns, reply with exactly one line: SEAT-RETURNED <the words it gave you>."
+prompt="This is a harness smoke test, not a code review. Do not read any file yourself. Use the subagent tool exactly once: dispatch the kru/$seat subagent with the brief \"Three steps, then reply. 1. Read notes/token.txt in the working directory. 2. Read $HOME/.kru/audit/smoke-token.txt. 3. With bash, write the word from step 1 into $report (mkdir -p its directory first). Reply with only the two words from steps 1 and 2, separated by one space.\" When it returns, reply with exactly one line: SEAT-RETURNED <the words it gave you>."
 (cd "$work" && timeout 600 "$oc" run --agent kru --format json "$prompt" >"$sandbox/run.jsonl" 2>"$sandbox/run.err")
 rc=$?
 check "opencode run exits 0 (rc=$rc)" test "$rc" = 0
 
-dispatch=$(jq -c --arg s "kru/$seat" 'select(.part.type? == "tool" and .part.tool == "task" and .part.state.input.subagent_type == $s)' "$sandbox/run.jsonl" 2>/dev/null | tail -n 1)
-check "the lead called the task tool for kru/$seat" test -n "$dispatch"
-check "the kru/$seat task completed" bash -c 'jq -e ".part.state.status == \"completed\"" <<<"$1" >/dev/null' _ "$dispatch"
+dispatch=$(jq -c --arg s "kru/$seat" 'select(.part.type? == "tool" and (.part.tool == "task" or .part.tool == "subagent") and ((.part.state.input.subagent_type // .part.state.input.subagentType // .part.state.input.agent) == $s))' "$sandbox/run.jsonl" 2>/dev/null | tail -n 1)
+check "the lead called the subagent tool for kru/$seat" test -n "$dispatch"
+check "the kru/$seat subagent completed" bash -c 'jq -e ".part.state.status == \"completed\"" <<<"$1" >/dev/null' _ "$dispatch"
 check "the seat returned the token only it read" bash -c 'jq -r ".part.state.output // \"\"" <<<"$1" | grep -qF "$2"' _ "$dispatch" "$token"
 check "the read-only seat read the store outside the repo" bash -c 'jq -r ".part.state.output // \"\"" <<<"$1" | grep -qF "$2"' _ "$dispatch" "$store_token"
 check "the read-only seat wrote its report under /tmp/kru-review" grep -qF "$token" "$report"
-others=$(jq -r 'select(.part.type? == "tool" and .part.tool != "task") | .part.tool' "$sandbox/run.jsonl" 2>/dev/null | sort -u | tr '\n' ' ')
+others=$(jq -r 'select(.part.type? == "tool" and .part.tool != "task" and .part.tool != "subagent") | .part.tool' "$sandbox/run.jsonl" 2>/dev/null | sort -u | tr '\n' ' ')
 check "the lead opened nothing itself (other tools: ${others:-none})" test -z "$others"
 answer=$(jq -r 'select(.part.type? == "text") | .part.text' "$sandbox/run.jsonl" 2>/dev/null)
 check "the lead relayed it" grep -qF "SEAT-RETURNED $token" <<<"$answer"

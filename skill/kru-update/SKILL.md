@@ -10,12 +10,12 @@ Three grounds move under this plugin, each on its own schedule:
 | Ground | What moves | Where the team's copy is pinned | Sweep |
 |---|---|---|---|
 | **opencode** | a frontmatter key, a config surface, a plugin hook, or a CLI verb that makes a seat cheaper or the lead's routing more direct | `reviewed.md` → *opencode* → *Swept through* | `opencode.md` |
-| **Vendored skills** | the upstream file a `skills/<name>/` was copied verbatim from | the provenance comment at the top of its `SKILL.md` (repo · ref · sha), else its `SOURCES.md` → *Vendored resources* row | `vendored.md` |
+| **Vendored skills** | the upstream file a `skill/kru-<name>/` was copied verbatim from | the provenance comment at the top of its `SKILL.md` (repo · ref · sha), else its `SOURCES.md` → *Vendored resources* row | `vendored.md` |
 | **Libraries** | the package a first-party skill's claims were reproduced on — a minor that renames a `future` export, a major that moves the whole premise | the *Reproduced on `pkg@x.y.z`* line beneath the skill's frontmatter, or its *As of `<date>`* dist-tag claim | `libs.md` |
 
 Each sweep reads what shipped, keeps only what touches a surface the team stands on, and records a verdict so the next sweep starts where this one stopped.
 
-**Verdicts, not edits.** A sweep is reads — the binary, a diff, a registry, release notes — and it writes one file: `reviewed.md`, beside it. Everything it surfaces lands through `skills/roster/SKILL.md` (PM loads): an opencode adoption is a wiring change (`skills/roster/SKILL.md` → *Wiring map*); a vendored re-sync or a library re-verification is PM loads `skills/roster/author.md` (scope: <name>) → *Refresh*, the session that downloads, installs and reproduces. A `Reproduced on` pin and a provenance sha move only there.
+**Verdicts, not edits.** A sweep is reads — the binary, a diff, a registry, release notes — and it writes one file: `reviewed.md`, beside it. Everything it surfaces lands through `skill/kru-roster/SKILL.md` (PM loads): an opencode adoption is a wiring change (`skill/kru-roster/SKILL.md` → *Wiring map*); a vendored re-sync or a library re-verification is PM loads `skill/kru-roster/author.md` (scope: <name>) → *Refresh*, the session that downloads, installs and reproduces. A `Reproduced on` pin and a provenance sha move only there.
 
 **The thing on disk is the authority; the announcement is the lead.** A changelog entry can be gated off this install, an upstream commit can touch only files the copy excludes, a release note can name an API the skill never claims. Every candidate is confirmed against the binary, the diff, or the skill's own lines before it reaches a verdict.
 
@@ -36,7 +36,7 @@ A bare version number (`1.19.6`) is `opencode 1.19.6`.
 
 Each sweep file names its own **action** verdict (*Adopt* · *Re-sync* · *Re-verify*) and the cases that fall short of it; these three are shared, and every verdict names the file it lands in:
 
-- **Consider** — return to the PM as this sweep's result; action verdicts run through `skills/roster/SKILL.md` only after the task approves. Real value at a cost the PM decides: money, a machine constraint, a UX change to a skill, a reproduction session.
+- **Consider** — return to the PM as this sweep's result; action verdicts run through `skill/kru-roster/SKILL.md` only after the task approves. Real value at a cost the PM decides: money, a machine constraint, a UX change to a skill, a reproduction session.
 - **Decline** — with the one-line reason, so the next sweep doesn't re-litigate it.
 - **Current** — nothing moved that the copy carries; the mark advances.
 

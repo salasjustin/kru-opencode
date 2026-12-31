@@ -298,7 +298,8 @@ export default {
     })
 
     await ctx.tool.hook("execute.after", async (event: any) => {
-      if (!DISPATCH_TOOLS.has(String(event.tool ?? ""))) return
+      const tool = String(event.tool ?? "")
+      if (!DISPATCH_TOOLS.has(tool)) return
       const args = (event.input && typeof event.input === "object" ? event.input : {}) as Json
       const seat = seatOf(args)
       if (!seat.startsWith("kru/")) return
@@ -325,9 +326,10 @@ export default {
                   .join("\n")
               : ""
       // upstream checks the return at subagentstop and keeps the seat running
-      // once to state its pass. opencode's task is synchronous and cannot be
-      // kept running, so the ask goes to the lead with the return, and a second
-      // miss from the same seat is what reaches the ledger.
+      // once to state its pass. opencode's execute.after hook inspects the
+      // tool call's returned payload and cannot hold the seat open, so the ask
+      // goes to the lead on the result, and a second miss from the same seat
+      // is what reaches the ledger.
       const ret = { ...base, agent_type: seat, last_assistant_message: outputText }
       const key = `${event.sessionID}:${seat}`
       const missing = json(runHook("log-return.sh", { ...ret, stop_hook_active: false }, directory).stdout)?.decision === "block"
@@ -341,11 +343,16 @@ export default {
         return
       }
       unstated.add(key)
-      if (event.status === "completed")
+      if (event.status === "completed") {
+        const resumeHint =
+          tool === "task"
+            ? "a `task` call with the seat's returned `task_id`"
+            : "a `subagent` call with the seat's returned `sessionID`"
         appendToResult(
           event.result,
-          `\n\nkru: ${seat} carries \`## The return pass\` and this return states no \`Return pass:\` line — the slice arrives unread as a whole. Ask that seat for the pass (a \`task\` call with the same \`task_id\`) before routing on this return.`,
+          `\n\nkru: ${seat} carries \`## The return pass\` and this return states no \`Return pass:\` line — the slice arrives unread as a whole. Ask that seat for the pass (${resumeHint}) before routing on this return.`,
         )
+      }
     })
 
     const controller = new AbortController()

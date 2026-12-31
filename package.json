@@ -1,7 +1,7 @@
 {
   "name": "kru-opencode",
   "type": "module",
-  "description": "kru for opencode \u2014 a versioned engineering team of 45 specialist subagents, Vercel AI Gateway models per seat. A port of github.com/ap-justin/kru.",
+  "description": "kru for opencode \u2014 a versioned engineering team of 41 specialist subagents, Vercel AI Gateway models per seat. A port of github.com/ap-justin/kru.",
   "scripts": {
     "port": "node scripts/port.mjs",
     "check": "node scripts/port.mjs --check",

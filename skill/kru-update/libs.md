@@ -12,7 +12,7 @@ A first-party library skill is a set of runs on one specific version (`skill/kru
    grep -H -m1 '^As of 20' skill/kru-*/SKILL.md                               # dist-tag claims (drizzle, panda-css): what `latest` resolved to on a date
    ```
 
-   From each line: the primary package, its companions, the date, and the skill's own **threshold** — *after a major bump* for most, *after a minor bump* where the skill says so (`conform`: its `future` half breaks on minors). A library skill with no such line can't be judged by this sweep → note it for `/kru/roster audit`. `modern-css` pins Baseline years, not a package; its own +30-months formula is its check, outside this sweep. Done when every first-party skill under `skills/` that names a package is on the list, with a pin or an audit note.
+   From each line: the primary package, its companions, the date, and the skill's own **threshold** — *after a major bump* for most, *after a minor bump* where the skill says so (`conform`: its `future` half breaks on minors). A library skill with no such line can't be judged by this sweep → note it for `/kru/roster audit`. `modern-css` pins Baseline years, not a package; its own +30-months formula is its check, outside this sweep. Done when every first-party skill under `skill/kru-*/` that names a package is on the list, with a pin or an audit note.
 2. **Read latest, without installing.**
 
    ```bash
@@ -35,7 +35,7 @@ A first-party library skill is a set of runs on one specific version (`skill/kru
 5. **Grep the range for the skill's claims.** Every backticked identifier the skill names is a claim; every release line naming one is a candidate.
 
    ```bash
-   grep -rhoE '`[A-Za-z_$][A-Za-z0-9_.$]*(\(\))?`' skills/<name>/ | tr -d '`()' | sort -u > <scratchpad>/<name>-ids.txt
+   grep -rhoE '`[A-Za-z_$][A-Za-z0-9_.$]*(\(\))?`' skill/kru-<name>/ | tr -d '`()' | sort -u > <scratchpad>/<name>-ids.txt
    grep -nwF -f <scratchpad>/<name>-ids.txt <scratchpad>/<pkg>-releases.md
    ```
 
