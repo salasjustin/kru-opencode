@@ -350,6 +350,8 @@ const SH_REWRITES = [
   // a sheet written by another harness's kru names its seats kru:<seat>. the
   // slash is escaped because awk reads this between slashes
   [/kru:\[a-z-\]\+/g, "kru[:\\/][a-z-]+"],
+  // the slash in a backticked kru/<seat> would make the name a directory
+  [/if \(d !~ \/\^@\/\)/g, "if (d !~ /^(@|kru\\/)/)"],
   // a read-only seat: upstream reads the tools: allowlist, here the permission block
   [/grep -m1 '\^tools:' "\$plugin_root\/agent\/kru\/\$seat\.md" \| grep -qvE '\\b\(Edit\|Write\)\\b' && readonly_seat=true/g,
     `grep -q '^  "\\*": deny' "$plugin_root/agent/kru/$seat.md" && ! grep -q '^  edit: allow' "$plugin_root/agent/kru/$seat.md" && readonly_seat=true`],

@@ -297,7 +297,7 @@ for f in "$cwd/.agents/rules/kru.md" "$cwd/AGENTS.md"; do
     owner = substr($0, RSTART + 4, RLENGTH - 4); rest = $0
     while (match(rest, /`[^` ]+\/[^` ]*`/)) {
       d = substr(rest, RSTART + 1, RLENGTH - 2); sub(/\/+$/, "", d)
-      if (d !~ /^@/) print d, owner; rest = substr(rest, RSTART + RLENGTH)
+      if (d !~ /^(@|kru\/)/) print d, owner; rest = substr(rest, RSTART + RLENGTH)
     }
   }' | while read -r d o; do [ -f "$plugin_root/agent/kru/$o.md" ] && printf '%s %s\n' "$d" "$o"; done)
 "
