@@ -39,6 +39,8 @@ const WRITE_TOOLS = new Set(["edit", "write", "patch", "multiedit", "apply_patch
 const GO = /^\s*(go|brief it)([^a-z0-9]|$)/i
 
 type HookResult = { blocked?: string; stdout?: string }
+const DISPATCH_TOOLS = new Set(["subagent", "task"])
+const seatOf = (args: Json): string => String(args.agent ?? args.subagent_type ?? args.subagentType ?? "")
 type Json = Record<string, any>
 
 // every verb has to read, or the gate stands — and anything the test cannot
@@ -255,8 +257,8 @@ export default {
         return
       }
 
-      if (tool === "task") {
-        const seat = String(args.subagent_type ?? args.subagentType ?? "")
+      if (DISPATCH_TOOLS.has(tool)) {
+        const seat = seatOf(args)
         if (seat.startsWith("kru/")) {
           const { blocked, stdout } = runHook(
             "check-handoff.sh",
@@ -296,9 +298,9 @@ export default {
     })
 
     await ctx.tool.hook("execute.after", async (event: any) => {
-      if (event.tool !== "task") return
+      if (!DISPATCH_TOOLS.has(String(event.tool ?? ""))) return
       const args = (event.input && typeof event.input === "object" ? event.input : {}) as Json
-      const seat = String(args.subagent_type ?? args.subagentType ?? "")
+      const seat = seatOf(args)
       if (!seat.startsWith("kru/")) return
       const base = { session_id: event.sessionID, cwd: directory }
       runHook(

@@ -29,7 +29,7 @@ const READ_ONLY = [
 ]
 const WRITE_PERMS = ["edit", "write", "patch", "multiedit", "apply_patch", "*"]
 const PERMISSION_KEYS = new Set([
-  "*", "read", "edit", "glob", "grep", "list", "bash", "task", "skill", "lsp", "todoread", "todowrite",
+  "*", "read", "edit", "glob", "grep", "list", "bash", "task", "subagent", "skill", "lsp", "todoread", "todowrite",
   "webfetch", "websearch", "codesearch", "question", "external_directory", "doom_loop",
 ])
 const MCP_KEY = /^(context7|chrome-devtools)_[a-z0-9_-]+$/

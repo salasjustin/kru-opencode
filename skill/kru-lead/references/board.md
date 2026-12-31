@@ -1,6 +1,6 @@
 # Running the board — the worklist and queued messages
 
-`{KRU_HOME}/skill/kru-lead/SKILL.md` → *Run the board*: the worklist you keep in the task tools while a builder is out, and how a message that arrives meanwhile is triaged.
+`{KRU_HOME}/skill/kru-lead/SKILL.md` → *Run the board*: the worklist you keep with `todowrite` while a builder is out, and how a message that arrives meanwhile is triaged.
 
 - **In-flight** — which seat is running, on what, and the return you're waiting to review.
 - **Next** — the hops already decided, ordered, so a return moves straight to the next action.
