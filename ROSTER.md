@@ -57,7 +57,7 @@ Every seat names its own model: the work decides the tier, not the session. The 
 
 Retier in that one place, then `node scripts/port.mjs && node bin/kru-oc.mjs sync` — every seat's frontmatter follows. A `model:` edited by hand in `agent/kru/<seat>.md` is overwritten by the next port.
 
-Temperature rides the same map: `0.1` on the review seats, `0` on `dispatch-auditor`, the provider default everywhere else.
+Temperature rides the same map: `0.1` on the review seats, the provider default everywhere else.
 
 ## Reused, not owned
 Built-ins: `explore` (codebase mapping), `plan` (architecture).

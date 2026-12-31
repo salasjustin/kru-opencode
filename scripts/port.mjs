@@ -22,7 +22,6 @@ const QUIET = process.argv.includes("--quiet")
 // the seat → model map. the rationale per tier lives in MODELS.md; this is the
 // only place a seat's model is decided, so a retier is one edit here + a port.
 // ---------------------------------------------------------------------------
-// bench-grounded tiers (MODELS.md carries the numbers and sources, checked 2026-12-31).
 // bench- and price-grounded tier map (MODELS.md carries numbers, prices and sources, 2026-12-31).
 // DeepSeek V4.1 Flash 1214 is the value workhorse: AA index 40 at $0.15/$0.60 with $0.003 cached
 // input, top of the four on WebDev (1696), Vibe Code (72.9%) and AutomationBench (75.8%), and
@@ -194,8 +193,8 @@ const REWRITES = [
   [/(`?)AGENTS\.md\1\s*(?:\/|,|\bor\b)\s*\1AGENTS\.md\1/g, "$1AGENTS.md$1"],
   [/\ba (`?)AGENTS\.md/g, "an $1AGENTS.md"],
   // claude.ai's design canvas has no opencode equivalent. the phrase kept is
-  // "Claude Design canvas", which ui-practice.md spends once to say what
-  // upstream does and this fork doesn't.
+  // "Claude Design canvas", which PORTING.md spends once to say what upstream
+  // does and this fork doesn't.
   [/\*\*Claude Design\*\*(?! canvas)/g, "**the design draft**"],
   [/Claude Design's(?! canvas)/g, "the design draft's"],
   [/\bClaude Design\b(?! canvas)/g, "the design turn"],
@@ -269,7 +268,7 @@ const ROSTER_MODEL_TIERS = `Every seat names its own model: the work decides the
 
 Retier in that one place, then \`node scripts/port.mjs && node bin/kru-oc.mjs sync\` — every seat's frontmatter follows. A \`model:\` edited by hand in \`agent/kru/<seat>.md\` is overwritten by the next port.
 
-Temperature rides the same map: \`0.1\` on the review seats, \`0\` on \`dispatch-auditor\`, the provider default everywhere else.`
+Temperature rides the same map: \`0.1\` on the review seats, the provider default everywhere else.`
 
 // files whose claude-code references are about claude-the-product rather than
 // the harness this fork runs on; they stay hand-owned (PORTING.md).
@@ -606,7 +605,7 @@ function portText() {
     // are bare, this fork's carry the kru- prefix. deeper files resolve `../`
     // inside their own skill, so the pass is scoped to the root only
     if (rel === "ROSTER.md") {
-      src = src.replace(/(^## Model tiers\n)[\s\S]*?(?=^## )/m, `$1${ROSTER_MODEL_TIERS}\n\n`)
+      src = src.replace(/(^## Model tiers\n)[\s\S]*?(?=^## |(?![\s\S]))/m, `$1${ROSTER_MODEL_TIERS}\n\n`)
       src = src.replace(/^- \*\*`update`\*\*.*$/m, ROSTER_UPDATE_ROW)
       for (const skill of skillNames()) {
         const base = skill.replace(/^kru-/, "")

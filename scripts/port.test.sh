@@ -17,7 +17,9 @@ cat > "$sandbox/ROSTER.md" <<'ROSTER'
 The lead loads `skills/seo-review`, another plugin's `skills/lead` or `skills/designer`, and `skills/typescript/`.
 
 ## Model tiers
-Every seat names `claude-opus-5-6`, `effort:` and `experimental.cacheTtl`; the upstream harness picks the rest.
+Every seat names `claude-opus-5-6`, `claude-sonnet-5-6`, `effort:` and `experimental.cacheTtl`; the upstream harness picks the rest.
+
+A second paragraph names `claude-haiku-5-5` and `inherit`.
 
 ## Reused, not owned
 - **`eval-review`** (`skills/eval-review/`) — dropped skill row.
@@ -34,19 +36,45 @@ check() {
   local name=$1; shift
   if "$@"; then pass=$((pass + 1)); else fail=$((fail + 1)); printf 'FAIL: %s\n' "$name"; fi
 }
-not() { ! "$@"; }
+# grep exits 2 on error; only a clean no-match (1) passes a negative check
+not() {
+  local rc
+  "$@" >/dev/null 2>&1; rc=$?
+  [ "$rc" -eq 1 ]
+}
 
 check "bare skill path gains skill/ prefix" grep -qF 'loads `skill/kru-seo-review`' "$sandbox/ROSTER.md"
 check "every bare skill path gains skill/ prefix" grep -qF 'another plugin'\''s `skill/kru-lead` or `skill/kru-designer`' "$sandbox/ROSTER.md"
 check "trailing-slash skill path stays skill/kru-<name>/" grep -qF '`skill/kru-typescript/`' "$sandbox/ROSTER.md"
+check "Model tiers heading is kept" grep -qxF '## Model tiers' "$sandbox/ROSTER.md"
 check "Model tiers keeps the fork's section" grep -qF '`scripts/port.mjs` → `ZEN` + `SEATS`' "$sandbox/ROSTER.md"
-check "Model tiers drops upstream's Claude prose" not grep -qF 'claude-opus-5-6' "$sandbox/ROSTER.md"
+for token in 'claude-opus-5-6' 'claude-sonnet-5-6' 'claude-haiku-5-5' 'experimental.cacheTtl'; do
+  check "Model tiers drops upstream's $token" not grep -qF "$token" "$sandbox/ROSTER.md"
+done
 check "update row keeps the fork's scope" grep -qF '`/kru/update [opencode|vendored|libs]`' "$sandbox/ROSTER.md"
 check "update row drops upstream's claude command" not grep -qF 'claude plugin validate' "$sandbox/ROSTER.md"
-check "DROP removes a dropped skill's row" not grep -qF '**`eval-review`**' "$sandbox/ROSTER.md"
+check "DROP removes a dropped skill's row marker" not grep -qF '**`eval-review`**' "$sandbox/ROSTER.md"
+check "DROP removes a dropped skill's row tail" not grep -qF 'dropped skill row.' "$sandbox/ROSTER.md"
 check "DROP removes a dropped skill's wrapped row" not grep -qF 'skill row with a continuation.' "$sandbox/ROSTER.md"
 check "DROP keeps a present skill's row" grep -qF '**`reflect`**' "$sandbox/ROSTER.md"
 check "port is idempotent on the ported ROSTER" node "$sandbox/scripts/port.mjs" --check
+
+# a Model tiers section at EOF has no following heading to stop the replacement
+cat > "$sandbox/ROSTER.md" <<'ROSTER'
+# Roster
+
+## Reused, not owned
+- **`reflect`** (`skills/reflect/`) — kept row.
+
+## Model tiers
+Every seat names `claude-opus-5-6`, `claude-sonnet-5-6`, `effort:` and `experimental.cacheTtl`.
+
+A second paragraph names `claude-haiku-5-5` and `inherit`.
+ROSTER
+node "$sandbox/scripts/port.mjs" --quiet || { echo "FAIL: port.mjs exited non-zero on EOF layout"; exit 1; }
+check "Model tiers is replaced when it ends the file" grep -qF '`scripts/port.mjs` → `ZEN` + `SEATS`' "$sandbox/ROSTER.md"
+check "EOF Model tiers drops upstream tokens" not grep -qF 'claude-opus-5-6' "$sandbox/ROSTER.md"
+check "port is idempotent on the EOF layout" node "$sandbox/scripts/port.mjs" --check
 
 if [ "$fail" -gt 0 ]; then
   printf 'port.test: %d of %d checks failed\n' "$fail" "$((pass + fail))"

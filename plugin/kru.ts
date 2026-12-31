@@ -344,7 +344,7 @@ export default {
       if (event.status === "completed")
         appendToResult(
           event.result,
-          `\n\nkru: ${seat} carries \`## The return pass\` and this return states no \`Return pass:\` line — the slice arrives unread as a whole. Ask that seat for the pass (a \`task\` call with the same \`task_id\`) before routing on this return.`,
+          `\n\nkru: ${seat} carries \`## The return pass\` and this return states no \`Return pass:\` line — the slice arrives unread as a whole. Ask that seat for the pass (a \`subagent\` call with the same \`sessionID\`) before routing on this return.`,
         )
     })
 

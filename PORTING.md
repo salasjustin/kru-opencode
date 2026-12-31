@@ -92,9 +92,8 @@ Mechanical, all of it in `scripts/port.mjs`:
 - **The design seats** — upstream removed the four design subagents in v0.156.0, and this fork carries the same 41 seats as upstream; what opencode lacks for a designer session is below.
 
 The script also **warns** (never rewrites) on references to surfaces opencode cannot reach, so a merge
-that reintroduces one is seen. The residue today is intentional: `SOURCES.md` and
-`references/ui-practice.md` each spend a few lines saying what upstream uses and what this fork does
-instead.
+that reintroduces one is seen. The residue today is intentional: `SOURCES.md` spends a few lines
+saying what upstream uses and what this fork does instead.
 
 ## What opencode has no equivalent for
 
@@ -116,9 +115,9 @@ artifact's database. Here the switches are env vars only, and the store is alway
 git sync `KRU_STORE_REPO` drives).
 
 **A seat kept running for its return pass.** Upstream's `log-return.sh` holds a seat at
-`SubagentStop` until it states its `Return pass:` line. opencode's `task` returns synchronously and
-nothing can hold it open, so the plugin appends the ask to the return for the lead to make (same
-`task_id`), and a second miss from that seat is what reaches the ledger.
+`SubagentStop` until it states its `Return pass:` line. opencode's `subagent` call returns
+synchronously and nothing can hold it open, so the plugin appends the ask to the return for the
+lead to make (same `sessionID`), and a second miss from that seat is what reaches the ledger.
 
 **`/verify`, `/run`, `/simplify`, `/research`** — Claude Code bundled skills. Their references resolve
 to what this fork has: the suite (`kru-testing`), the browser (`kru-local-browser`), the
@@ -139,13 +138,12 @@ human read. `scripts/port.mjs` → `HAND_OWNED` holds the list the rules skip en
 | `skill/kru-update/SKILL.md` | hand-owned: its "Claude Code" ground is about the *other* harness's releases — this fork's equivalent ground is opencode's. The fork keeps its own `opencode.md`/`reviewed.md`/`vendored.md`; `scripts/port.mjs`'s `DROP` removes upstream's `claude.md` |
 | `skill/kru-setup/references/grants.md` | upstream writes Claude permission/settings docs; this fork states opencode `opencode.json` permissions and the user-level store grants |
 | `ROSTER.md` → `update` row | follows the fork's `skill/kru-update/` (opencode ground, `/kru/update`); `scripts/port.mjs` keeps the fork's row over upstream's `claude\|vendored\|libs` line |
-| `ROSTER.md` → `Model tiers` | upstream argues Claude tiers, `effort:` and prompt-cache TTL; `scripts/port.mjs` keeps the fork's three paragraphs pointing at `scripts/port.mjs` + `MODELS.md` |
+| `ROSTER.md` → `Model tiers` | upstream argues Claude tiers, `effort:` and prompt-cache TTL; `scripts/port.mjs` keeps the fork's three paragraphs pointing at its `ZEN`/`SEATS` map and `MODELS.md`, since neither key has an opencode equivalent |
 | `references/store.md` | upstream adds cloud-session and artifact backends; this fork is local files only and keeps the user-level `~/.kru` store |
 | `plugin/kru.ts` → the lead gate and the brainstorm lock | upstream's `require-lead.sh` and `brainstorm-guard.sh` read the session transcript, which opencode does not expose, so their state is tracked in TS (a `kru-lead` load, a `/kru/brainstorm` run, the user's go). Both call upstream's `hooks/readonly-bash.sh` for the read-only test, so an edit to its verb lists needs no mirror |
 | `hooks/check-handoff.sh` → the user rules files | opencode loads `~/.config/opencode/AGENTS.md` or `~/.claude/CLAUDE.md`, so the machine-budget and shingle scans read both |
 | `skill/kru-roster/audit.md` → assertion 1 | upstream dropped the seat-count check with its tagline; this fork still states a count |
 | `skill/kru-sky/`, `skill/kru-claude-code-delegation/` | dropped (`DROP`): they describe another harness, not this one |
-| `ROSTER.md` → *Model tiers* | upstream argues Claude tiers, `effort:` and prompt-cache TTL; here the section is three lines pointing at `MODELS.md`, and `effort:`/`cacheTtl` have no opencode equivalent |
 | `skill/kru-roster/audit.md` → assertion 8 | upstream measures context load with `claude plugin details`; opencode reports none, so the assertion counts description bytes instead |
 | `SOURCES.md` → *Orchestration / harness mechanics* | the lead's own official source: opencode's docs and Context7, not `claude-code-guide` |
 
