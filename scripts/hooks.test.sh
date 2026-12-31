@@ -59,9 +59,29 @@ check "the refusal names the coordinate" grep -q 'coordinates' <<<"$out"
 handoff kru/node-developer "Add a --json flag to the export command (the \`exportCommand\` handler in src/cli.ts) and cover it with a test."
 check "check-handoff passes a clean brief" test "$code" = 0
 check "check-handoff supplies the learnings channel" bash -c 'jq -e ".hookSpecificOutput.updatedInput.prompt | contains(\"inbox.md\")" <<<"$1" >/dev/null' _ "$out"
+# the grouping scan only logs, so an error in it refuses nothing: hold the log
+# line it writes, for a sheet in either harness's spelling
+mkdir -p "$work/.agents/rules"
+for sep in / :; do
+  file=apps/api/export$([ "$sep" = / ] && echo -slash || echo -colon).ts
+  printf -- '- **api** → `kru%shono-builder` — `apps/api/`\n- **cli** → `kru%snode-developer` — `apps/cli/`\n' "$sep" "$sep" >"$work/.agents/rules/kru.md"
+  handoff kru/node-developer "Add a --json flag to the \`exportCommand\` handler in $file and cover it with a test."
+  check "a file in another seat's directory is logged (kru${sep}<seat> sheet)" grep -qs "$file.*hono-builder" "$KRU_HOME/refusals.jsonl"
+  own=${file/api/cli}
+  handoff kru/node-developer "Add a --json flag to the \`exportCommand\` handler in $own and cover it with a test."
+  check "a seat's own file is not logged (kru${sep}<seat> sheet)" not grep -qs "$own" "$KRU_HOME/refusals.jsonl"
+done
+# a seat with no directory on the sheet is never checked, and a directory on a
+# skill's line belongs to nobody
+printf -- '- **api** → `kru/hono-builder` — `apps/api/`\n- **tests** → `kru/test-writer`\n- **skills** → `kru:hono` — `apps/cli/`\n' >"$work/.agents/rules/kru.md"
+handoff kru/test-writer "Cover the \`exportCommand\` handler in apps/api/export-tests.ts."
+check "a seat with no directories is not logged" not grep -qs "apps/api/export-tests.ts" "$KRU_HOME/refusals.jsonl"
+handoff kru/hono-builder "Add a --json flag to the \`exportCommand\` handler in apps/cli/export-skill.ts."
+check "a skill on the sheet owns no directory" not grep -qs "apps/cli/export-skill.ts" "$KRU_HOME/refusals.jsonl"
+rm -rf "$work/.agents"
 handoff kru/no-such-seat "anything at src/cli.ts:42"
 check "check-handoff ignores a seat that is not on the team" test "$code" = 0
-check "refusal logged to the store" test -s "$KRU_HOME/refusals.jsonl"
+check "refusal logged to the store" bash -c 'jq -se "any(.refused)" "$1" >/dev/null' _ "$KRU_HOME/refusals.jsonl"
 
 # --- log-dispatch --------------------------------------------------------------
 jq -n --arg cwd "$work" '{tool_name:"Task", tool_input:{subagent_type:"kru/code-reviewer", prompt:"review the diff", description:"r"}, session_id:"s2", cwd:$cwd}' |
