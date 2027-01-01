@@ -1,4 +1,4 @@
-<!-- kru v0.4.0+kru0.354.0 · derived 2026-12-31 · /kru/setup to re-derive -->
+<!-- kru v0.4.0+kru0.355.0 · derived 2026-12-31 · /kru/setup to re-derive -->
 ## Team
 
 Load **`kru-lead`** before building, reviewing, or dispatching a seat — it carries how the team works.
